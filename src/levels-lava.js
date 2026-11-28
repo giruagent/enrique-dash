@@ -10,6 +10,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -137,7 +141,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 16756794, platform: 3811878 },
-    signature: 'Slag Slope: a cinder at the top, a geyser at 48, and four hazard groups stacked over three molten gaps.', designHook: 'Slag Slope lays four hazard groups across magma spike, obsidian block and fire jet, opens three lava gaps, raises one geyser at 48 and posts a cinder at 9.8.',
+    signature: 'Slag Slope: a cinder at the top, a geyser at 48, and four hazard groups stacked over three molten gaps.',
     designHook: 'Slag Slope lays out 5 magma spike groups, 3 open gaps and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[17.36, 2, 'magma-spike'], [42.16, 1, 'obsidian-block'], [66.96, 2, 'fire-jet'], [82.16, 1, 'magma-spike']],
@@ -148,5 +152,31 @@ export const lavaLevels = [
     collectibles: [{ at: 8.72, height: 1.85 }],
     decor: {  },
     music: { bpm: 112, root: 64, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [5, null, 7, 10, null, 7, 5, null, 10, null, 7, 5, null, 3, 5, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-06-obsidian-gallery',
+    name: 'Obsidian Gallery',
+    zone: 'OBSIDIAN GALLERY',
+    campaign: 'lava',
+    color: 7232122,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.3,
+    length: 96,
+    environment: 'lava-06-obsidian-gallery',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 7232122, platform: 3811878 },
+    signature: 'Two geysers, a hopping flame at 79.8 and a cinder at 34.6 across the obsidian glass.', designHook: 'Obsidian Gallery raises geysers at 25 and 70, posts a cinder at 34.6 and a spark hopper at 79.8, drops a float portal at 40.2 and strings three shards in an arc over the second gap.',
+    designHook: 'Obsidian Gallery lays out 4 magma spike groups, 4 open gaps, 1 portal (float) and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[17.61, 2, 'magma-spike'], [62.81, 2, 'obsidian-block']],
+    gaps: [{ at: 9.96, width: 2.5 }, { at: 38.13, width: 2.5 }, { at: 55.16, width: 2.5 }, { at: 83.54, width: 2.5 }],
+    platforms: [{ at: 70, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }, { at: 25, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 40.17, type: 'float' }],
+    enemies: [{ at: 34.64, type: 'cinder' }, { at: 79.84, type: 'spark-hopper' }],
+    collectibles: [{ at: 9.8, height: 1.85 }, { at: 26.91, height: 1.21, arc: 2 }, { at: 28.57, height: 1.41 }],
+    decor: {  },
+    music: { bpm: 116, root: 59, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [3, null, 5, 7, null, 5, 3, null, 7, null, 5, 3, null, 2, 3, null] },
   },
 ];

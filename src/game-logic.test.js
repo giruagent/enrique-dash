@@ -109,7 +109,13 @@ test('the three new enemy silhouettes reuse the two shipped collision profiles',
   assert.equal(getEnemyProfile('moth').width, .72);
   assert.equal(getEnemyProfile('moth').height, .68);
   assert.equal(getEnemyProfile('moth').altitude, 1.12);
-  assert.deepEqual(Object.keys(enemyProfiles).sort(), ['beetle', 'bunny', 'cinder', 'crawler', 'drone', 'ember-moth', 'magma-hound', 'moth']);
+  // The hopping flame is the fourth silhouette on the ground body.
+  assert.deepEqual(getEnemyProfile('spark-hopper'), getEnemyProfile('crawler'));
+  assert.equal(getEnemyProfile('spark-hopper').stompable, true);
+  assert.deepEqual(
+    Object.keys(enemyProfiles).sort(),
+    ['beetle', 'bunny', 'cinder', 'crawler', 'drone', 'ember-moth', 'magma-hound', 'moth', 'spark-hopper'],
+  );
 });
 
 test('a moth at its maximum wing offset is cleared by exactly the drone jump', () => {

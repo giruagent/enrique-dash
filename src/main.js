@@ -616,6 +616,13 @@ function moveFeatureGroup(group, dt, speed, removeFeature) {
       }
       feature.mesh.rotation.y += dt * (feature.mesh.userData.rotationSpeed ?? 1);
       if (feature.type === 'drone' || feature.type === 'ember-moth') feature.mesh.position.y = feature.baseY + Math.sin(simulationTime * 2.2 + feature.phase) * enemyTuning.droneBob;
+      // A hopping flame: |sin| reads as a bounce (land, leap), and the squash sells the landing.
+      if (feature.type === 'spark-hopper') {
+        const hop = Math.abs(Math.sin(simulationTime * 3.4 + feature.phase));
+        feature.mesh.position.y = feature.baseY + hop * .14;
+        feature.mesh.scale.set(1 + hop * .06, 1 + hop * .12, 1 + hop * .06);
+        if (feature.mesh.userData.flame) feature.mesh.userData.flame.scale.y = 1.12 - hop * .16;
+      }
       if (!reducedMotion) {
         // New silhouettes animate only their inner body/wings; the collision group never moves, so
         // the auto-player's fixed profile stays exact. All offsets stay inside the profile box.
@@ -1304,6 +1311,28 @@ function createEnemyObject(type) {
     }
     group.add(body);
     group.userData.body = body;
+    return group;
+  }
+  if (type === 'spark-hopper') {
+    // A flame with legs of its own: a bright core inside a soft tongue. The hop below is presentation
+    // only — the collision body stays the ground profile, so the verifier is untouched.
+    const core = new THREE.MeshStandardMaterial({ color: 0xFFC24A, emissive: 0xFF8A1F, emissiveIntensity: 1.1, roughness: .4 });
+    const tongue = new THREE.MeshStandardMaterial({ color: 0xFF5A1F, emissive: 0xFF5A1F, emissiveIntensity: .9, roughness: .6, transparent: true, opacity: .85 });
+    const body = new THREE.Group();
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(.34, .8, 8), tongue);
+    flame.position.y = .3;
+    body.add(flame);
+    const heart = new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 6), core);
+    heart.position.y = .16;
+    body.add(heart);
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.04, 6, 5), material);
+      eye.position.set(side * .09, .2, .2);
+      body.add(eye);
+    }
+    group.add(body);
+    group.userData.body = body;
+    group.userData.flame = flame;
     return group;
   }
   if (type === 'magma-hound') {

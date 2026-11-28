@@ -297,6 +297,9 @@ function placeHover(level, index, catalog, config) {
 // enemy, portal or shard, and never with a shard of its own (the launch is the reward).
 function bouncePadQuota(index, config) {
   if (config.id !== 'wool' && config.id !== 'lava') return 0;
+  // Lava leans on the launcher: the geyser is the campaign's verb, so it earns a second pad a tier
+  // earlier than Wool Road does.
+  if (config.id === 'lava') return config.tierFor(index) <= 1 ? 1 : 2;
   return config.tierFor(index) <= 2 ? 1 : 2;
 }
 
@@ -842,7 +845,7 @@ function applyWoolVocabulary(level, index, catalog, config) {
 // ---------------------------------------------------------------------------
 
 const LAVA_SKINS = ['magma-spike', 'obsidian-block', 'fire-jet', 'cinder-beam'];
-const LAVA_ENEMIES = ['cinder', 'ember-moth', 'magma-hound'];
+const LAVA_ENEMIES = ['cinder', 'spark-hopper', 'ember-moth', 'magma-hound'];
 
 const LAVA_TWINS = {
   crawler: ['cinder', 'magma-hound'],
