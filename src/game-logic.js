@@ -433,6 +433,12 @@ const hazardProfiles = Object.freeze({
   'felt-block': Object.freeze({ shape: 'felt-block', width: .86, height: .9, clearanceHeight: .9 }),
   'button-bomb': Object.freeze({ shape: 'button-bomb', width: .82, height: .82, clearanceHeight: .82 }),
   'thread-arch': Object.freeze({ shape: 'thread-arch', width: 1.35, height: .16, offsetY: 1.05, clearanceHeight: 1.15 }),
+  // Lava Road skins. These copy the same shipped collision boxes as their wool siblings; the
+  // silhouettes are fire, but the spacing maths stays the maths of the profile they borrow.
+  'magma-spike': Object.freeze({ shape: 'magma-spike', width: 1.14, height: .95, clearanceHeight: .95 }),
+  'obsidian-block': Object.freeze({ shape: 'obsidian-block', width: .86, height: .9, clearanceHeight: .9 }),
+  'fire-jet': Object.freeze({ shape: 'fire-jet', width: .82, height: .82, clearanceHeight: .82 }),
+  'cinder-beam': Object.freeze({ shape: 'cinder-beam', width: 1.35, height: .16, offsetY: 1.05, clearanceHeight: 1.15 }),
 });
 
 export function getHazardProfile(style = 'spike') {
@@ -488,6 +494,9 @@ export const enemyProfiles = Object.freeze({
   bunny: groundEnemy,
   drone: flyerEnemy,
   moth: flyerEnemy,
+  cinder: groundEnemy,
+  'magma-hound': groundEnemy,
+  'ember-moth': flyerEnemy,
 });
 
 export function getEnemyProfile(type = 'crawler') {

@@ -40,6 +40,34 @@ test('every wool hazard skin copies its base collision box exactly', () => {
   assert.equal(getHazardProfile('thread-arch').offsetY, 1.05);
 });
 
+test('every lava hazard skin copies its base collision box exactly', () => {
+  const skins = {
+    'magma-spike': 'spike',
+    'obsidian-block': 'pixel-block',
+    'fire-jet': 'vent',
+    'cinder-beam': 'circuit-beam',
+  };
+  for (const [skin, base] of Object.entries(skins)) {
+    const skinProfile = getHazardProfile(skin);
+    const baseProfile = getHazardProfile(base);
+    assert.equal(skinProfile.width, baseProfile.width, `${skin} width drifted from ${base}`);
+    assert.equal(skinProfile.height, baseProfile.height, `${skin} height drifted from ${base}`);
+    assert.equal(skinProfile.clearanceHeight, baseProfile.clearanceHeight, `${skin} clearance drifted from ${base}`);
+    assert.equal(skinProfile.offsetY, baseProfile.offsetY, `${skin} offset drifted from ${base}`);
+    assert.notEqual(skinProfile.shape, baseProfile.shape, `${skin} needs its own silhouette`);
+  }
+  assert.equal(getHazardProfile('cinder-beam').offsetY, 1.05);
+});
+
+test('every lava enemy silhouette reuses a wool profile exactly', () => {
+  for (const type of ['cinder', 'magma-hound']) {
+    assert.deepEqual(getEnemyProfile(type), getEnemyProfile('crawler'), `${type} must reuse the crawler profile`);
+    assert.equal(getEnemyProfile(type).stompable, true);
+  }
+  assert.deepEqual(getEnemyProfile('ember-moth'), getEnemyProfile('drone'), 'ember-moth must reuse the drone profile');
+  assert.equal(getEnemyProfile('ember-moth').stompable, false);
+});
+
 test('a mixed-style course resolves each group style and keeps that group window identical', () => {
   const mixed = woolLevels.find(({ id }) => id === 'wool-thimble-meadow');
   const windows = beatWindows(mixed).filter(({ kind }) => kind === 'hazard');
@@ -81,7 +109,7 @@ test('the three new enemy silhouettes reuse the two shipped collision profiles',
   assert.equal(getEnemyProfile('moth').width, .72);
   assert.equal(getEnemyProfile('moth').height, .68);
   assert.equal(getEnemyProfile('moth').altitude, 1.12);
-  assert.deepEqual(Object.keys(enemyProfiles).sort(), ['beetle', 'bunny', 'crawler', 'drone', 'moth']);
+  assert.deepEqual(Object.keys(enemyProfiles).sort(), ['beetle', 'bunny', 'cinder', 'crawler', 'drone', 'ember-moth', 'magma-hound', 'moth']);
 });
 
 test('a moth at its maximum wing offset is cleared by exactly the drone jump', () => {

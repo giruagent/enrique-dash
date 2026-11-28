@@ -432,7 +432,7 @@ export const levels = [
 ];
 
 const portalTypes = new Set(['spring', 'dash', 'float', 'shield', 'phase']);
-const enemyTypes = new Set(['crawler', 'drone', 'beetle', 'moth', 'bunny']);
+const enemyTypes = new Set(['crawler', 'drone', 'beetle', 'moth', 'bunny', 'cinder', 'magma-hound', 'ember-moth']);
 const platformKinds = new Set(['kerb', 'shelf', 'island', 'hover', 'perch', 'bounce']);
 const archAnchors = new Set(['checkpoint', 'finish']);
 

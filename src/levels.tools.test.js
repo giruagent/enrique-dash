@@ -5,6 +5,7 @@ import { analyzeLevel } from '../tools/level-report.mjs';
 import { airTime, beatWindows, jumpApexHeight, jumpFallTime, jumpReach, jumpRiseTime } from '../tools/level-physics.mjs';
 import { jumpTuning, motionTuning } from './game-logic.js';
 import { woolLevels } from './levels-wool.js';
+import { lavaLevels } from './levels-lava.js';
 
 function fixture(overrides = {}) {
   return {
@@ -174,4 +175,20 @@ test('a moth at its maximum wing offset needs the same jump as a drone', () => {
   assert.equal(droneRun.completed, true);
   assert.equal(mothRun.jumps, droneRun.jumps);
   assert.equal(mothRun.tightestMargin, droneRun.tightestMargin);
+});
+
+test('lavaGaps changes the picture only: the beat windows stay identical', () => {
+  const lava = lavaLevels.find(({ lavaGaps }) => lavaGaps === true);
+  assert.ok(lava, 'the lava campaign needs a course with lavaGaps');
+  const plain = { ...lava, lavaGaps: false };
+  const project = (level) => beatWindows(level).map(({ id, kind, at, start, end, courseStart, courseEnd, clearance, width }) => ({
+    id, kind, at, start, end, courseStart, courseEnd, clearance, width,
+  }));
+  assert.deepEqual(project(plain), project(lava));
+  const lavaRun = playLevel(lava);
+  const plainRun = playLevel(plain);
+  assert.equal(lavaRun.completed, plainRun.completed);
+  assert.equal(lavaRun.deaths, plainRun.deaths);
+  assert.equal(lavaRun.jumps, plainRun.jumps);
+  assert.equal(lavaRun.tightestMargin, plainRun.tightestMargin);
 });

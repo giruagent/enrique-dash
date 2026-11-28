@@ -1,6 +1,6 @@
 # Enrique Dash
 
-**Current test version: 1.3.2** — a touch-first Three.js rhythm platformer with twenty core courses and twenty Wool Road courses. This is a test build: course data and mechanics are in place, while end-to-end playtesting of every course and physical iPad/iPhone validation remain in progress. The exact package version is visible in the page header, footer, and game HUD, including fullscreen.
+**Current test version: 2.0.0** — a touch-first Three.js rhythm platformer with twenty core courses, twenty Wool Road courses and the first Lava Road course. This is a test build: course data and mechanics are in place, while end-to-end playtesting of every course and physical iPad/iPhone validation remain in progress. The exact package version is visible in the page header, footer, and game HUD, including fullscreen.
 
 ## Play locally
 
@@ -40,6 +40,8 @@ Each level has its own speed, obstacle sequence, color palette, tempo, scale, ch
 
 **Wool Road** (second campaign): W1-01 Thimble Meadow and W1-02 Button Bush — soft meadow courses with their own palette, sage accents and no grid. Wool Road now carries its own vocabulary: per-group hazard skins, beetle, bunny and moth silhouettes, shard arcs sampled from the real jump trace, and non-colliding thread arches and pom-poms.
 
+**Lava Road** (third campaign): L1-01 Cinder Steps — charred basalt, three glowing lava gaps, rising embers, rock arches and a geyser launcher, all on a minor-pentatonic 100 BPM track. Lava Road hazards stay crimson and shards stay gold; the molten surface is the environment, never a pickup or a danger. The campaign's tools write `src/levels-lava.js` and `LEVEL_DESIGN_PLAN_LAVA.md`; `npm run levels:compose:lava` rebuilds its layouts.
+
 See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the auto-player, fair-spacing rules, and catalogue report.
 
 ## What changed in v0.3.0
@@ -50,6 +52,15 @@ See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the auto-playe
 - Added a mute toggle and start audio only following a user gesture.
 - Deferred loading Three.js and the 2.6 MB character atlas until the first play action, retaining a static preview and cube fallback.
 - Added Node's built-in test runner for level validation, collision/progress rules, and music theory helpers.
+
+### v2.0.0
+
+- Added **Lava Road**, a third campaign with its own shelf patch, completion count, chapter header and last-played course. It opens with **Cinder Steps**; the other campaigns keep every course unchanged.
+- Added `src/levels-lava.js`, with the same structure as the wool catalogue, plus `tools/lava-blueprint.mjs` (20 future entries, course 1 enabled), a `--campaign lava` composer path and `npm run levels:compose:lava`.
+- Lava courses carry the charred palette (`0x2A0B08` sky, `0x241A18` lane, `0xFF7A2F` accent, `0x3A2A26` platform), warm low lights, `12 → 38` fog and no grid. `lavaGaps: true` draws each hole as an emissive molten plane (`0xC7301A`) with a `0xFFB03A` rim, pulsing its emissive intensity between .55 and .85 at 0.7 Hz without touching collision. Eighteen pooled ember quads rise and fade behind the lane, and dark basalt arches with ember-lit undersides mark checkpoints and finishes.
+- Added the fire vocabulary: hazard skins `magma-spike`, `obsidian-block`, `fire-jet` and `cinder-beam` copy the spike, pixel-block, vent and circuit-beam collision boxes exactly; enemies `cinder` and `magma-hound` reuse the crawler body and `ember-moth` reuses the drone body; the **geyser** is a bounce pad with a cracked-vent skin and unchanged physics, so the auto-player inherits it.
+- **Cinder Steps**: 76 units at speed 7.8, three hazard groups across two skins, three lava gaps, one geyser, one shard, no portals or enemies, 100 BPM pentatonic minor, target 0.62 inputs/s.
+- The shelf is now three patches: stacked at 320 px and one row from 560 px. Tests cover the third catalogue, the lava shard spacing, the shelf rule and the proof that `lavaGaps` cannot change a single beat window.
 
 ### v1.3.0
 
