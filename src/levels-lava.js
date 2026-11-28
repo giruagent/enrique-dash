@@ -14,6 +14,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -167,7 +171,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 7232122, platform: 3811878 },
-    signature: 'Two geysers, a hopping flame at 79.8 and a cinder at 34.6 across the obsidian glass.', designHook: 'Obsidian Gallery raises geysers at 25 and 70, posts a cinder at 34.6 and a spark hopper at 79.8, drops a float portal at 40.2 and strings three shards in an arc over the second gap.',
+    signature: 'Two geysers, a hopping flame at 79.8 and a cinder at 34.6 across the obsidian glass.',
     designHook: 'Obsidian Gallery lays out 4 magma spike groups, 4 open gaps, 1 portal (float) and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[17.61, 2, 'magma-spike'], [62.81, 2, 'obsidian-block']],
@@ -178,5 +182,31 @@ export const lavaLevels = [
     collectibles: [{ at: 9.8, height: 1.85 }, { at: 26.91, height: 1.21, arc: 2 }, { at: 28.57, height: 1.41 }],
     decor: {  },
     music: { bpm: 116, root: 59, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [3, null, 5, 7, null, 5, 3, null, 7, null, 5, 3, null, 2, 3, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-07-molten-mile',
+    name: 'Molten Mile',
+    zone: 'OBSIDIAN GALLERY',
+    campaign: 'lava',
+    color: 8368841,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.4,
+    length: 100,
+    environment: 'lava-07-molten-mile',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 8368841, platform: 3811878 },
+    signature: 'Molten Mile: a hopper on the first stitch, geysers at 24 and 46, and a spring that throws you over the burn.', designHook: 'Molten Mile raises geysers at 24 and 46 before a spring at 64.7, posts a spark hopper at 10.1 and a cinder at 89.1, and strings four hazard groups across three skins with three shards.',
+    designHook: 'Molten Mile lays out 5 magma spike groups, 3 open gaps, 1 portal (spring), 1 crawler and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[17.78, 2, 'magma-spike'], [42.29, 1, 'obsidian-block'], [63.49, 2, 'fire-jet'], [81.38, 1, 'magma-spike']],
+    gaps: [{ at: 34.58, width: 2.5 }, { at: 55.79, width: 2.5 }, { at: 73.63, width: 2.5 }],
+    platforms: [{ at: 24, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }, { at: 46, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 64.71, type: 'spring' }],
+    enemies: [{ at: 89.12, type: 'cinder' }, { at: 10.08, type: 'spark-hopper' }],
+    collectibles: [{ at: 8.91, height: 1.85 }, { at: 32.9, height: 1.38, arc: 2 }, { at: 34.51, height: 1.85 }],
+    decor: {  },
+    music: { bpm: 118, root: 61, scale: [0, 3, 5, 7, 10], progression: [0, 2, 4, 3], motif: [7, null, 5, 3, null, 7, 5, null, 3, null, 7, 5, null, 3, 2, null] },
   },
 ];
