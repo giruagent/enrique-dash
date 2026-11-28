@@ -37,11 +37,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 108 BPM with the existing sixteen-step procedural motif.
 
 ### 04 — Ashfall Run (89 units)
-- **Signature:** A magma spike run of 4 hazard groups over 3 open gaps, every landing clear.
+- **Signature:** Ashfall Run: a cinder on the first stitch, a geyser at 15, and three lava gaps under a sky of falling ash.
 - **Rhythm:** 1 + 1 + 2 + 2 + 1 input beats; target 0.64 inputs/s, measured 0.64; 3 open gaps and 1 geyser.
 - **Design hook:** Ashfall Run lays out 4 magma spike groups, 3 open gaps and 1 shard.
 - **Layout:** Hazard groups at 51.26 [magma-spike], 71.81 (double) [obsidian-block], 79.28 [fire-jet]; gaps at 26.73 (2.5), 43.74 (2.5), 64.29 (2.5); platforms: bounce at 15, width 3.5, height 0.35; portals: none; enemies: cinder at 9.72; shards: 8.6 (height 1.85). arches: none; pom-poms: 0
 - **Audio:** 110 BPM with the existing sixteen-step procedural motif.
+
+### 05 — Slag Slope (92 units)
+- **Signature:** A magma spike run of 5 hazard groups over 3 open gaps, every landing clear.
+- **Rhythm:** 2 + 2 + 2 + 2 input beats; target 0.71 inputs/s, measured 0.71; 3 open gaps and 1 geyser.
+- **Design hook:** Slag Slope lays out 5 magma spike groups, 3 open gaps and 1 shard.
+- **Layout:** Hazard groups at 17.36 (double) [magma-spike], 42.16 [obsidian-block], 66.96 (double) [fire-jet], 82.16 [magma-spike]; gaps at 34.58 (2.5), 59.38 (2.5), 74.58 (2.5); platforms: bounce at 48, width 3.5, height 0.35; portals: none; enemies: cinder at 9.84; shards: 8.72 (height 1.85). arches: none; pom-poms: 0
+- **Audio:** 112 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
