@@ -22,6 +22,13 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Layout:** Hazard groups at 9.36 [magma-spike], 33.86 [fire-jet], 56.95 [magma-spike]; gaps at 26.52 (2.5), 49.61 (2.5), 64.14 (2.5); platforms: bounce at 15, width 3.5, height 0.35; portals: none; enemies: none; shards: 8.36 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 100 BPM with the existing sixteen-step procedural motif.
 
+### 02 — Ember Stair (82 units)
+- **Signature:** A magma spike run of 4 hazard groups over 3 open gaps, every landing clear.
+- **Rhythm:** 1 + 1 + 1 + 2 + 2 input beats; target 0.67 inputs/s, measured 0.67; 3 open gaps and 1 geyser.
+- **Design hook:** Ember Stair lays out 4 magma spike groups, 3 open gaps and 1 shard.
+- **Layout:** Hazard groups at 9.48 [magma-spike], 43.16 [obsidian-block], 57.84 [fire-jet], 72.52 [magma-spike]; gaps at 28.44 (2.5), 50.44 (2.5), 65.12 (2.5); platforms: bounce at 16, width 3.5, height 0.35; portals: none; enemies: none; shards: 8.36 (height 1.85). arches: none; pom-poms: 0
+- **Audio:** 104 BPM with the existing sixteen-step procedural motif.
+
 ## Playtest checklist
 
 1. Confirm a single jump can clear each authored gap from its marked approach and that the destination has a clean landing window.
