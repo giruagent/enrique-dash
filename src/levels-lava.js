@@ -2,6 +2,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -77,7 +81,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 16747069, platform: 3811878 },
-    signature: 'A geyser at 21 launches the bend, and a cinder waits where the basalt folds — three skins, three molten gaps.', designHook: 'Basalt Bend lays four hazard groups across magma spike, obsidian block and fire jet, opens three lava gaps, raises one geyser at 21 and posts a cinder at the fold.',
+    signature: 'A geyser at 21 launches the bend, and a cinder waits where the basalt folds — three skins, three molten gaps.',
     designHook: 'Basalt Bend lays out 4 magma spike groups, 3 open gaps and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[29.9, 1, 'magma-spike'], [67.06, 2, 'obsidian-block'], [76.4, 1, 'fire-jet']],
@@ -88,5 +92,31 @@ export const lavaLevels = [
     collectibles: [{ at: 8.48, height: 1.85 }],
     decor: {  },
     music: { bpm: 108, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [5, null, 3, 7, null, 5, 3, null, 7, null, 5, 3, null, 2, 3, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-04-ashfall-run',
+    name: 'Ashfall Run',
+    zone: 'CINDER STEPS',
+    campaign: 'lava',
+    color: 11745838,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.1,
+    length: 89,
+    environment: 'lava-04-ashfall-run',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 11745838, platform: 3811878 },
+    signature: 'Ashfall Run: a cinder on the first stitch, a geyser at 15, and three lava gaps under a sky of falling ash.', designHook: 'Ashfall Run lays four hazard groups across magma spike, obsidian block and fire jet, opens three lava gaps, raises one geyser at 15 and posts a cinder at 9.7.',
+    designHook: 'Ashfall Run lays out 4 magma spike groups, 3 open gaps and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[51.26, 1, 'magma-spike'], [71.81, 2, 'obsidian-block'], [79.28, 1, 'fire-jet']],
+    gaps: [{ at: 26.73, width: 2.5 }, { at: 43.74, width: 2.5 }, { at: 64.29, width: 2.5 }],
+    platforms: [{ at: 15, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [],
+    enemies: [{ at: 9.72, type: 'cinder' }],
+    collectibles: [{ at: 8.6, height: 1.85 }],
+    decor: {  },
+    music: { bpm: 110, root: 61, scale: [0, 3, 5, 7, 10], progression: [0, 3, 4, 2], motif: [null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3, 5] },
   },
 ];
