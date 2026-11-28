@@ -103,6 +103,8 @@ export const campaignConfigs = {
     levelsPath: LEVELS_PATH,
     planPath: PLAN_PATH,
     levelsLabel: 'src/levels.js',
+    exportName: 'levels',
+    header: '',
     tierFor: coreTierFor,
     bridgeCap: coreBridgeCap,
     openGapMinimum: coreOpenGapMinimum,
@@ -119,6 +121,10 @@ export const campaignConfigs = {
     levelsPath: WOOL_LEVELS_PATH,
     planPath: WOOL_PLAN_PATH,
     levelsLabel: 'src/levels-wool.js',
+    exportName: 'woolLevels',
+    header: `// Wool Road is a second campaign. Its courses carry their palette and scenery
+// explicitly so a wool course can never inherit a core environment by accident.
+`, 
     tierFor: woolTierFor,
     bridgeCap: woolBridgeCap,
     openGapMinimum: woolOpenGapMinimum,
@@ -374,7 +380,15 @@ function placeShards(level, brief) {
       options.push({ at, height, score: height - Math.abs(at - apexAt) * .0001 });
     }
     options.sort((a, b) => b.score - a.score);
-    const shard = options.find(({ at }) => candidates.every((existing) => Math.abs(existing.at - at) >= 1));
+    // Two shards a unit apart are a smear on screen. Ask for a readable gap, then relax it only as
+    // far as the course forces us to: below 1.8 the arc reads as one blob, so that is the floor.
+    // Ask for a readable gap, relax it only as far as the course forces, and if even the floor does
+    // not fit take the best-scoring option: a course that silently keeps its previous layout is
+    // worse than one shard pair sitting closer than we would like.
+    const shard = candidates.length === 0
+      ? options[0]
+      : [2.6, 2.2, 1.8].map((gap) => options.find(({ at }) => candidates.every((existing) => Math.abs(existing.at - at) >= gap)))
+        .find(Boolean) ?? options[0];
     if (shard) candidates.push({ at: round(shard.at), height: round(shard.height, 2) });
     if (candidates.length === brief.shards) break;
   }
@@ -771,12 +785,50 @@ function quote(value) {
 }
 
 function formatValue(value) {
+  if (value === undefined) return 'undefined';
+  if (value === null) return 'null';
   if (Array.isArray(value)) return `[${value.map(formatValue).join(', ')}]`;
   if (typeof value === 'object') {
-    return `{ ${Object.entries(value).map(([key, entry]) => `${key}: ${formatValue(entry)}`).join(', ')} }`;
+    return `{ ${Object.entries(value).filter(([, entry]) => entry !== undefined).map(([key, entry]) => `${key}: ${formatValue(entry)}`).join(', ')} }`;
   }
   if (typeof value === 'string') return quote(value);
   return String(value);
+}
+
+// Line surgery on a data file is fragile: one wrapped line leaves a fragment behind and the next
+// run merges two courses. A full render treats the file as what it is — generated data — and rewrites
+// every block from the composed objects, so a stale fragment cannot survive.
+const LEVEL_FIELD_ORDER = [
+  'id', 'name', 'zone', 'campaign', 'color', 'background', 'floor', 'speed', 'length',
+  'checkpointMinimumLength', 'environment', 'scenery', 'palette', 'signature', 'designHook',
+  'hazardStyle', 'obstacles', 'gaps', 'platforms', 'portals', 'enemies', 'collectibles', 'decor', 'music',
+];
+
+export function renderLevelFile(composed, { exportName, header = '', source = '' } = {}) {
+  const blocks = composed.map(({ level }) => {
+    const entries = [];
+    for (const key of LEVEL_FIELD_ORDER) {
+      if (level[key] === undefined) continue;
+      entries.push(`${key}: ${formatValue(level[key])}`);
+    }
+    const first = entries.shift();
+    const rest = entries.map((entry) => `    ${entry},`).join('\n');
+    return `  {\n    ...emptyCourse, ${first.replace(': ', ': ')},\n${rest}\n  },`;
+  });
+  const array = `export const ${exportName} = [\n${blocks.join('\n')}\n];`;
+  // Replace only the array body: a level file also carries the shared helpers and, for the core
+  // campaign, the validator exports. Regenerating the whole file deleted those and broke the build.
+  const start = source.indexOf(`export const ${exportName} = [`);
+  if (start >= 0) {
+    const end = source.indexOf('\n];', start);
+    return `${header}${source.slice(0, start)}${array}${source.slice(end + 3)}`;
+  }
+  return `${header || ''}const pentatonicMajor = [0, 2, 4, 7, 9];
+const motif = (...steps) => steps;
+const emptyCourse = { gaps: [], platforms: [], portals: [], enemies: [], collectibles: [] };
+
+${array}
+`;
 }
 
 export function rewriteLevels(source, composed, label = 'src/levels.js') {
@@ -891,7 +943,13 @@ function main() {
   const plan = readFileSync(config.planPath, 'utf8');
   const checklist = plan.slice(plan.indexOf('## Playtest checklist'));
   if (!checklist) throw new Error(`${config.planPath.pathname} is missing its Playtest checklist.`);
-  writeFileSync(config.levelsPath, rewriteLevels(source, composed, config.levelsLabel));
+  const full = process.argv.includes('--full');
+  writeFileSync(
+    config.levelsPath,
+    full
+      ? renderLevelFile(composed, { exportName: config.exportName, header: config.header, source })
+      : rewriteLevels(source, composed, config.levelsLabel),
+  );
   writeFileSync(config.planPath, renderDesignPlan(composed, checklist, config));
   for (const { level, metrics } of composed) {
     console.log(`${level.id}: ${metrics.beats} inputs | ${metrics.inputsPerSecond.toFixed(3)} inputs/s | ${metrics.result.deaths} deaths | ${metrics.deadBandViolations.length} dead-band violations`);
