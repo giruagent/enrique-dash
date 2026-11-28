@@ -51,11 +51,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 112 BPM with the existing sixteen-step procedural motif.
 
 ### 06 — Obsidian Gallery (96 units)
-- **Signature:** A magma spike group into an open gap.
+- **Signature:** Two geysers, a hopping flame at 79.8 and a cinder at 34.6 across the obsidian glass.
 - **Rhythm:** 2 + 2 + 2 + 2 input beats; target 0.70 inputs/s, measured 0.69; 4 open gaps and 2 geysers.
 - **Design hook:** Obsidian Gallery lays out 4 magma spike groups, 4 open gaps, 1 portal (float) and 1 shard.
 - **Layout:** Hazard groups at 17.61 (double) [magma-spike], 62.81 (double) [obsidian-block]; gaps at 9.96 (2.5), 38.13 (2.5), 55.16 (2.5), 83.54 (2.5); platforms: bounce at 70, width 3.5, height 0.35; bounce at 25, width 3.5, height 0.35; portals: float at 40.17; enemies: cinder at 34.64, spark-hopper at 79.84; shards: 9.8 (height 1.85), 26.91 (height 1.21, arc of 2), 28.57 (height 1.41). arches: none; pom-poms: 0
 - **Audio:** 116 BPM with the existing sixteen-step procedural motif.
+
+### 07 — Molten Mile (100 units)
+- **Signature:** A magma spike run of 5 hazard groups over 3 open gaps, every landing clear.
+- **Rhythm:** 2 + 2 + 2 + 1 + 1 + 1 input beats; target 0.76 inputs/s, measured 0.76; 3 open gaps and 2 geysers.
+- **Design hook:** Molten Mile lays out 5 magma spike groups, 3 open gaps, 1 portal (spring), 1 crawler and 1 shard.
+- **Layout:** Hazard groups at 17.78 (double) [magma-spike], 42.29 [obsidian-block], 63.49 (double) [fire-jet], 81.38 [magma-spike]; gaps at 34.58 (2.5), 55.79 (2.5), 73.63 (2.5); platforms: bounce at 24, width 3.5, height 0.35; bounce at 46, width 3.5, height 0.35; portals: spring at 64.71; enemies: cinder at 89.12, spark-hopper at 10.08; shards: 8.91 (height 1.85), 32.9 (height 1.38, arc of 2), 34.51 (height 1.85). arches: none; pom-poms: 0
+- **Audio:** 118 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
