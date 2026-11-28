@@ -44,11 +44,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 110 BPM with the existing sixteen-step procedural motif.
 
 ### 05 — Slag Slope (92 units)
-- **Signature:** A magma spike run of 5 hazard groups over 3 open gaps, every landing clear.
+- **Signature:** Slag Slope: a cinder at the top, a geyser at 48, and four hazard groups stacked over three molten gaps.
 - **Rhythm:** 2 + 2 + 2 + 2 input beats; target 0.71 inputs/s, measured 0.71; 3 open gaps and 1 geyser.
 - **Design hook:** Slag Slope lays out 5 magma spike groups, 3 open gaps and 1 shard.
 - **Layout:** Hazard groups at 17.36 (double) [magma-spike], 42.16 [obsidian-block], 66.96 (double) [fire-jet], 82.16 [magma-spike]; gaps at 34.58 (2.5), 59.38 (2.5), 74.58 (2.5); platforms: bounce at 48, width 3.5, height 0.35; portals: none; enemies: cinder at 9.84; shards: 8.72 (height 1.85). arches: none; pom-poms: 0
 - **Audio:** 112 BPM with the existing sixteen-step procedural motif.
+
+### 06 — Obsidian Gallery (96 units)
+- **Signature:** A magma spike group into an open gap.
+- **Rhythm:** 2 + 2 + 2 + 2 input beats; target 0.70 inputs/s, measured 0.69; 4 open gaps and 2 geysers.
+- **Design hook:** Obsidian Gallery lays out 4 magma spike groups, 4 open gaps, 1 portal (float) and 1 shard.
+- **Layout:** Hazard groups at 17.61 (double) [magma-spike], 62.81 (double) [obsidian-block]; gaps at 9.96 (2.5), 38.13 (2.5), 55.16 (2.5), 83.54 (2.5); platforms: bounce at 70, width 3.5, height 0.35; bounce at 25, width 3.5, height 0.35; portals: float at 40.17; enemies: cinder at 34.64, spark-hopper at 79.84; shards: 9.8 (height 1.85), 26.91 (height 1.21, arc of 2), 28.57 (height 1.41). arches: none; pom-poms: 0
+- **Audio:** 116 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 

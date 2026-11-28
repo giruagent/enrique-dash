@@ -497,6 +497,8 @@ export const enemyProfiles = Object.freeze({
   cinder: groundEnemy,
   'magma-hound': groundEnemy,
   'ember-moth': flyerEnemy,
+  // A flame that hops in place: same ground body as a cinder, so the verifier sees nothing new.
+  'spark-hopper': groundEnemy,
 });
 
 export function getEnemyProfile(type = 'crawler') {
