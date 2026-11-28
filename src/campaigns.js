@@ -1,5 +1,6 @@
 import { levels as coreLevels } from './levels.js';
 import { woolLevels } from './levels-wool.js';
+import { lavaLevels } from './levels-lava.js';
 
 export const campaigns = [
   { id: 'core', label: 'NEON ROAD', levels: coreLevels, chapters: null },
@@ -8,6 +9,12 @@ export const campaigns = [
       { at: 5, name: 'PATCHWORK VILLAGE' },
       { at: 10, name: 'YARNSTORM' },
       { at: 15, name: 'THE ATTIC' },
+    ] },
+  { id: 'lava', label: 'LAVA ROAD', levels: lavaLevels, chapters: [
+      { at: 0, name: 'CINDER STEPS' },
+      { at: 5, name: 'OBSIDIAN GALLERY' },
+      { at: 10, name: 'MAGMA FALLS' },
+      { at: 15, name: 'THE CRUCIBLE' },
     ] },
 ];
 

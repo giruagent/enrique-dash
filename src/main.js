@@ -85,6 +85,8 @@ const checkpointFlags = [];
 // gameplay update. Arch groups scroll with the course; pom-poms are a still, warm-lit backdrop.
 const sceneryObjects = [];
 const pomPoms = [];
+const lavaEmbers = [];
+const LAVA_EMBER_COUNT = 18;
 let collectedCount = 0;
 const DEFAULT_RUN_MESSAGE = 'TAP / CLICK / SPACE TO JUMP · P TO PAUSE';
 const PORTAL_ANNOUNCEMENT_SECONDS = 1.6;
@@ -217,8 +219,9 @@ finishChip?.addEventListener('animationend', () => {
 function initScene() {
   scene = new THREE.Scene();
   const palette = level.palette ?? null;
+  const lava = level.scenery === 'lava';
   scene.background = new THREE.Color(palette?.sky ?? level.background);
-  scene.fog = new THREE.Fog(palette?.sky ?? level.background, palette ? 14 : 15, palette ? 44 : 47);
+  scene.fog = new THREE.Fog(palette?.sky ?? level.background, lava ? 12 : palette ? 14 : 15, lava ? 38 : palette ? 44 : 47);
   camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
   camera.position.set(0, 5.6, 15);
   camera.lookAt(0, 0, 0);
@@ -233,13 +236,16 @@ function initScene() {
   renderer.setSize(stage.clientWidth, stage.clientHeight);
   stage.appendChild(renderer.domElement);
   hemisphereLight = new THREE.HemisphereLight(
-    palette ? 0xFFF3E2 : 0x99c5ff,
-    palette ? 0x5A4436 : 0x251c4a,
-    palette ? 1.5 : 2,
+    lava ? 0xFFB27A : palette ? 0xFFF3E2 : 0x99c5ff,
+    lava ? 0x2A0B08 : palette ? 0x5A4436 : 0x251c4a,
+    lava ? 1.1 : palette ? 1.5 : 2,
   );
   scene.add(hemisphereLight);
-  directionalLight = new THREE.DirectionalLight(palette ? 0xFFF6EA : 0xffffff, palette ? 1.6 : 2.2);
-  directionalLight.position.set(palette ? -4 : -3, palette ? 9 : 8, palette ? 8 : 7);
+  directionalLight = new THREE.DirectionalLight(
+    lava ? 0xFF8A4A : palette ? 0xFFF6EA : 0xffffff,
+    lava ? 1.4 : palette ? 1.6 : 2.2,
+  );
+  directionalLight.position.set(lava ? -5 : palette ? -4 : -3, lava ? 8 : palette ? 9 : 8, lava ? 6 : palette ? 8 : 7);
   scene.add(directionalLight);
   floorMaterial = new THREE.MeshStandardMaterial({ color: palette?.lane ?? level.floor, roughness: .86 });
   floor = new THREE.Mesh(new THREE.PlaneGeometry(130, 18), floorMaterial);
@@ -561,6 +567,10 @@ function moveFeatureGroup(group, dt, speed, removeFeature) {
     if (feature.decorations) {
       for (const decoration of feature.decorations) decoration.position.x = feature.center;
     }
+    if (group === gaps && feature.lavaMaterial && !reducedMotion) {
+      // 0.7 Hz between .55 and .85: the only thing that moves in a gap, and never collision.
+      feature.lavaMaterial.emissiveIntensity = .7 + Math.sin(simulationTime * Math.PI * 2 * .7) * .15;
+    }
     if (!reducedMotion && group === platforms && feature.bob > 0) {
       feature.currentHeight = feature.height + Math.sin(simulationTime * 2 + feature.phase) * feature.bob;
       feature.mesh.position.y = laneY + feature.currentHeight - .14;
@@ -572,6 +582,11 @@ function moveFeatureGroup(group, dt, speed, removeFeature) {
         feature.mesh.scale.y = .82;
       } else if (feature.mesh.scale.y !== 1) {
         feature.mesh.scale.y = 1;
+      }
+      if (feature.flame && !reducedMotion) {
+        const pulse = 1 + Math.sin(simulationTime * 6.5 + feature.phase) * .16;
+        feature.flame.scale.set(pulse, 1 + Math.sin(simulationTime * 8.1 + feature.phase) * .22, pulse);
+        feature.flame.material.opacity = .62 + Math.sin(simulationTime * 7.4 + feature.phase) * .12;
       }
     }
     if (group === checkpointFlags) {
@@ -600,7 +615,7 @@ function moveFeatureGroup(group, dt, speed, removeFeature) {
         }
       }
       feature.mesh.rotation.y += dt * (feature.mesh.userData.rotationSpeed ?? 1);
-      if (feature.type === 'drone') feature.mesh.position.y = feature.baseY + Math.sin(simulationTime * 2.2 + feature.phase) * enemyTuning.droneBob;
+      if (feature.type === 'drone' || feature.type === 'ember-moth') feature.mesh.position.y = feature.baseY + Math.sin(simulationTime * 2.2 + feature.phase) * enemyTuning.droneBob;
       if (!reducedMotion) {
         // New silhouettes animate only their inner body/wings; the collision group never moves, so
         // the auto-player's fixed profile stays exact. All offsets stay inside the profile box.
@@ -1035,6 +1050,73 @@ function createWoolHazard(profile) {
   return group;
 }
 
+// Lava Road skins are the fire vocabulary: crimson hazard material stays the danger signal, while
+// charred basalt and ember seams make the silhouette read as molten rock. Collision boxes are the
+// same shipped profiles, so the composer and the auto-player cannot tell the skins apart.
+function createLavaHazard(profile) {
+  const material = hazardMaterial();
+  const charred = new THREE.MeshStandardMaterial({ color: 0x241A18, metalness: .12, roughness: .92, flatShading: true });
+  const ember = new THREE.MeshStandardMaterial({
+    color: 0xFF7A2F,
+    emissive: 0xFF7A2F,
+    emissiveIntensity: .9,
+    metalness: .05,
+    roughness: .6,
+  });
+  const group = new THREE.Group();
+  if (profile.shape === 'magma-spike') {
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .5, profile.height, 6), material);
+    group.add(spire);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(profile.width * .52, profile.width * .6, .18, 6), charred);
+    base.position.y = -profile.height / 2 + .09;
+    group.add(base);
+    for (const side of [-1, 1]) {
+      const crack = new THREE.Mesh(new THREE.BoxGeometry(.045, profile.height * .5, .06), ember);
+      crack.position.set(side * profile.width * .16, profile.height * .04, profile.width * .38);
+      crack.rotation.z = side * .14;
+      group.add(crack);
+    }
+    return group;
+  }
+  if (profile.shape === 'obsidian-block') {
+    const block = new THREE.Mesh(new THREE.BoxGeometry(profile.width, profile.height, .72), charred);
+    group.add(block);
+    const core = new THREE.Mesh(new THREE.BoxGeometry(profile.width * .62, profile.height * .7, .76), material);
+    group.add(core);
+    for (const side of [-1, 1]) {
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(.05, profile.height * .78, .78), ember);
+      seam.position.x = side * profile.width * .28;
+      group.add(seam);
+    }
+    return group;
+  }
+  if (profile.shape === 'fire-jet') {
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(profile.width * .46, profile.width * .54, .2, 8), charred);
+    vent.position.y = -profile.height / 2 + .1;
+    group.add(vent);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .42, profile.height * .86, 7), material);
+    flame.position.y = .06;
+    group.add(flame);
+    const inner = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .2, profile.height * .58, 6), ember);
+    inner.position.y = .04;
+    group.add(inner);
+    return group;
+  }
+  // cinder-beam: a hot horizontal bar over a charred sleeve.
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, profile.width, 6), charred);
+  sleeve.rotation.z = Math.PI / 2;
+  group.add(sleeve);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, profile.width * .92, 6), material);
+  bar.rotation.z = Math.PI / 2;
+  group.add(bar);
+  for (const side of [-1, 1]) {
+    const emberTip = new THREE.Mesh(new THREE.SphereGeometry(.11, 6, 5), ember);
+    emberTip.position.x = side * profile.width * .46;
+    group.add(emberTip);
+  }
+  return group;
+}
+
 function spawnObstacles() {
   for (const [distanceAlongTrack, count, style] of level.obstacles) {
     const profile = getObstacleProfile(level, [distanceAlongTrack, count, style]);
@@ -1042,6 +1124,8 @@ function spawnObstacles() {
       let mesh;
       if (['yarn-spike', 'felt-block', 'button-bomb', 'thread-arch'].includes(profile.shape)) {
         mesh = createWoolHazard(profile);
+      } else if (['magma-spike', 'obsidian-block', 'fire-jet', 'cinder-beam'].includes(profile.shape)) {
+        mesh = createLavaHazard(profile);
       } else {
         let geometry;
         switch (profile.shape) {
@@ -1194,6 +1278,88 @@ function createEnemyObject(type) {
     group.userData.body = body;
     return group;
   }
+  if (type === 'cinder') {
+    const charred = new THREE.MeshStandardMaterial({ color: 0x241A18, metalness: .12, roughness: .9, flatShading: true });
+    const ember = new THREE.MeshStandardMaterial({ color: 0xFF7A2F, emissive: 0xFF7A2F, emissiveIntensity: .85, roughness: .6 });
+    const body = new THREE.Group();
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(.4, 8, 6), charred);
+    dome.scale.set(1.05, .68, .92);
+    body.add(dome);
+    for (const side of [-1, 1]) {
+      const crack = new THREE.Mesh(new THREE.BoxGeometry(.035, .32, .05), ember);
+      crack.position.set(side * .14, .08, .24);
+      crack.rotation.z = side * .35;
+      body.add(crack);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 5), material);
+      eye.position.set(side * .16, .13, .34);
+      body.add(eye);
+    }
+    for (let leg = 0; leg < 6; leg++) {
+      const side = leg % 2 === 0 ? -1 : 1;
+      const row = Math.floor(leg / 2) - 1;
+      const limb = new THREE.Mesh(new THREE.BoxGeometry(.28, .045, .045), charred);
+      limb.position.set(side * .34, -.24, row * .18);
+      limb.rotation.z = side * .35;
+      body.add(limb);
+    }
+    group.add(body);
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'magma-hound') {
+    const charred = new THREE.MeshStandardMaterial({ color: 0x2A0B08, metalness: .1, roughness: .94, flatShading: true });
+    const ember = new THREE.MeshStandardMaterial({ color: 0xFF7A2F, emissive: 0xFF7A2F, emissiveIntensity: .8, roughness: .55 });
+    const body = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(.36, 0), charred);
+    torso.scale.set(1.12, .82, .9);
+    body.add(torso);
+    const jaw = new THREE.Mesh(new THREE.BoxGeometry(.34, .18, .3), charred);
+    jaw.position.set(.28, -.1, 0);
+    body.add(jaw);
+    for (let spike = 0; spike < 3; spike++) {
+      const ridge = new THREE.Mesh(new THREE.ConeGeometry(.075, .24, 5), ember);
+      ridge.position.set(-.16 + spike * .16, .3, 0);
+      body.add(ridge);
+    }
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.05, 6, 5), material);
+      eye.position.set(.22, .08, side * .15);
+      body.add(eye);
+      const foreleg = new THREE.Mesh(new THREE.BoxGeometry(.1, .34, .1), charred);
+      foreleg.position.set(.22, -.28, side * .2);
+      body.add(foreleg);
+      const hindleg = new THREE.Mesh(new THREE.BoxGeometry(.1, .3, .1), charred);
+      hindleg.position.set(-.24, -.26, side * .2);
+      body.add(hindleg);
+    }
+    group.add(body);
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'ember-moth') {
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .3, 4, 8), material);
+    group.add(body);
+    const wings = [];
+    const wingMaterial = new THREE.MeshStandardMaterial({
+      color: 0xFFB27A,
+      emissive: 0xFF7A2F,
+      emissiveIntensity: .85,
+      metalness: .05,
+      roughness: .55,
+      side: THREE.DoubleSide,
+      flatShading: true,
+    });
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Mesh(new THREE.CircleGeometry(.32, 7), wingMaterial);
+      wing.rotation.y = Math.PI / 2;
+      wing.scale.set(1.15, .72, 1);
+      wing.position.x = side * .18;
+      group.add(wing);
+      wings.push(wing);
+    }
+    group.userData.wings = wings;
+    return group;
+  }
   const mesh = type === 'drone'
     ? new THREE.Mesh(new THREE.OctahedronGeometry(.43, 0), material)
     : new THREE.Mesh(new THREE.DodecahedronGeometry(.42, 0), material);
@@ -1310,6 +1476,54 @@ function createThreadArch() {
   return group;
 }
 
+function createRockArch() {
+  const group = new THREE.Group();
+  const rockColor = level.palette?.platform ?? 0x3A2A26;
+  const ember = level.palette?.accent ?? 0xFF7A2F;
+  const rock = new THREE.MeshStandardMaterial({
+    color: rockColor,
+    emissive: rockColor,
+    emissiveIntensity: .08,
+    metalness: .08,
+    roughness: .96,
+    flatShading: true,
+  });
+  const lit = new THREE.MeshStandardMaterial({
+    color: ember,
+    emissive: ember,
+    emissiveIntensity: .8,
+    metalness: .05,
+    roughness: .55,
+    side: THREE.DoubleSide,
+  });
+  const radius = 1.72;
+  for (const side of [-1, 1]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.17, .27, 2.15, 5), rock);
+    post.position.set(side * radius, 1.075, 0);
+    post.rotation.z = side * .05;
+    group.add(post);
+    const rubble = new THREE.Mesh(new THREE.DodecahedronGeometry(.22, 0), rock);
+    rubble.position.set(side * radius, .1, 0);
+    group.add(rubble);
+  }
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(radius, .21, 5, 12, Math.PI), rock);
+  arch.position.y = 2.1;
+  group.add(arch);
+  // The underside is a separate ember-lit band, so the arch glows from beneath without becoming
+  // a shard or a hazard: it is decorative scenery and never enters a collision list.
+  const underside = new THREE.Mesh(new THREE.TorusGeometry(radius - .2, .045, 4, 16, Math.PI), lit);
+  underside.position.y = 2.08;
+  group.add(underside);
+  for (let chunk = 0; chunk < 4; chunk++) {
+    const angle = Math.PI * (.14 + chunk * .24);
+    const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(.18, 0), rock);
+    stone.position.set(Math.cos(angle) * (radius - .08), 2.1 + Math.sin(angle) * (radius - .08), 0);
+    stone.rotation.set(angle, angle, 0);
+    group.add(stone);
+  }
+  return group;
+}
+
 // Decorative arches are spawned with the course and scroll with it, but they are never pushed to
 // obstacles, gaps, platforms, portals, enemies or collectibles, so no collision code can see them.
 function spawnSceneryObjects() {
@@ -1317,7 +1531,7 @@ function spawnSceneryObjects() {
   for (const anchor of level.decor?.arches ?? []) {
     const at = anchor === 'finish' ? finishGateDistance(level) : checkpointDistance;
     if (!Number.isFinite(at)) continue;
-    const mesh = createThreadArch();
+    const mesh = level.scenery === 'lava' ? createRockArch() : createThreadArch();
     mesh.position.set(at - 3, laneY, -.2);
     scene.add(mesh);
     sceneryObjects.push({ center: at - 3, width: 3.6, mesh });
@@ -1347,6 +1561,61 @@ function spawnPomPoms() {
   }
 }
 
+// A fixed pool of 18 ember quads behind the lane. Nothing is allocated while the course runs:
+// a dead ember is re-seeded in place, and a request beyond the pool is simply dropped.
+function createLavaEmbers() {
+  lavaEmbers.length = 0;
+  const color = level.palette?.accent ?? 0xFF7A2F;
+  for (let index = 0; index < LAVA_EMBER_COUNT; index++) {
+    const material = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: .55,
+      depthWrite: false,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+    });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(.11, .11), material);
+    mesh.renderOrder = 1;
+    sceneryGroup.add(mesh);
+    const ember = { mesh, material, life: 0, maxLife: 1, rise: .5, drift: .2, phase: index * 1.3 };
+    lavaEmbers.push(ember);
+    seedEmber(ember, true);
+  }
+}
+
+function seedEmber(ember, initial) {
+  ember.life = 1.6 + Math.random() * 2.4;
+  ember.maxLife = ember.life;
+  ember.rise = .45 + Math.random() * .55;
+  ember.drift = .12 + Math.random() * .18;
+  ember.mesh.position.set(
+    -16 + Math.random() * 34,
+    laneY + (initial ? Math.random() * 3.2 : -.3),
+    -1.8 - Math.random() * 3.4,
+  );
+  ember.mesh.scale.setScalar(.55 + Math.random() * .8);
+  ember.material.opacity = initial ? .15 + Math.random() * .5 : .7;
+  ember.mesh.visible = true;
+}
+
+function updateLavaEmbers(dt) {
+  for (const ember of lavaEmbers) {
+    if (reducedMotion) {
+      ember.material.opacity = .55;
+      continue;
+    }
+    ember.life -= dt;
+    ember.mesh.position.y += ember.rise * dt;
+    ember.mesh.position.x -= ember.drift * level.speed * dt;
+    const ratio = Math.max(0, ember.life / ember.maxLife);
+    // Fade in over the first fifth of life, then out; the quad stays tiny so it reads as a spark.
+    ember.material.opacity = Math.min(1, (1 - ratio) * 5) * Math.min(1, ratio * 2.2) * .8;
+    ember.mesh.scale.setScalar(.55 + ratio * .55);
+    if (ember.life <= 0 || ember.mesh.position.y > laneY + 3.8) seedEmber(ember, false);
+  }
+}
+
 function updateScenery(dt) {
   if (reducedMotion) return;
   for (const pomPom of pomPoms) {
@@ -1355,12 +1624,46 @@ function updateScenery(dt) {
     pomPom.mesh.position.x = x;
     pomPom.mesh.position.y = pomPom.baseY + Math.sin(simulationTime * 1.1 + pomPom.phase) * .045;
   }
+  if (lavaEmbers.length) updateLavaEmbers(dt);
 }
 
 function spawnCourseFeatures() {
   checkpointDistance = safeCheckpointDistance(level);
   for (const definition of level.gaps ?? []) {
     const center = definition.at - 3 + definition.width / 2;
+    if (level.lavaGaps && level.scenery === 'lava') {
+      // Molten rock instead of the void. The rim top is the lane top here; the molten surface
+      // sits 0.06 below it so the gap still reads as a recess, not a shard or a hazard.
+      const surfaceY = laneY + .02;
+      const rimY = laneY + .05;
+      const lavaMaterial = new THREE.MeshStandardMaterial({
+        color: 0xC7301A,
+        emissive: 0xC7301A,
+        emissiveIntensity: .7,
+        metalness: .08,
+        roughness: .55,
+      });
+      const molten = new THREE.Mesh(new THREE.PlaneGeometry(definition.width, 2.7), lavaMaterial);
+      molten.rotation.x = -Math.PI / 2;
+      molten.position.set(center, surfaceY, 0);
+      scene.add(molten);
+      const rimMaterial = new THREE.MeshBasicMaterial({ color: 0xFFB03A, toneMapped: false });
+      const decorations = [];
+      for (const z of [-1.29, 1.29]) {
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(definition.width, .06, .12), rimMaterial.clone());
+        rim.position.set(center, rimY, z);
+        scene.add(rim);
+        decorations.push(rim);
+      }
+      for (const side of [-1, 1]) {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(.12, .06, 2.7), rimMaterial.clone());
+        cap.position.set(center + side * (definition.width / 2 - .06), rimY, 0);
+        scene.add(cap);
+        decorations.push(cap);
+      }
+      gaps.push({ center, width: definition.width, mesh: molten, decorations, lavaMaterial });
+      continue;
+    }
     const hole = new THREE.Mesh(
       new THREE.BoxGeometry(definition.width, .06, 2.7),
       new THREE.MeshBasicMaterial({ color: 0x02040b }),
@@ -1390,7 +1693,61 @@ function spawnCourseFeatures() {
       roughness: .48,
     });
     let mesh;
-    if (kind === 'bounce') {
+    const geyser = kind === 'bounce' && (definition.skin === 'geyser' || level.scenery === 'lava');
+    if (geyser) {
+      // The geyser is the lava pad: a cracked basalt vent with an ember crater and a flame plume.
+      // It shares the bounce pad's collision box and physics exactly; only the silhouette differs.
+      material.dispose();
+      const rockColor = level.palette?.platform ?? 0x3A2A26;
+      const rockMaterial = new THREE.MeshStandardMaterial({
+        color: rockColor,
+        emissive: rockColor,
+        emissiveIntensity: .06,
+        metalness: .1,
+        roughness: .95,
+        flatShading: true,
+      });
+      const ember = level.palette?.accent ?? 0xFF7A2F;
+      const emberMaterial = new THREE.MeshStandardMaterial({
+        color: ember,
+        emissive: ember,
+        emissiveIntensity: .85,
+        metalness: .05,
+        roughness: .6,
+      });
+      const flameMaterial = new THREE.MeshStandardMaterial({
+        color: 0xFF8A3A,
+        emissive: 0xFF7A2F,
+        emissiveIntensity: 1.1,
+        transparent: true,
+        opacity: .72,
+        depthWrite: false,
+        flatShading: true,
+      });
+      mesh = new THREE.Group();
+      const vent = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.72, .32, 9), rockMaterial);
+      mesh.add(vent);
+      const crater = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, .07, 9), emberMaterial);
+      crater.position.y = .17;
+      mesh.add(crater);
+      // Five fractured slabs break the silhouette so it reads as rock, not a wool cushion.
+      for (let crack = 0; crack < 5; crack++) {
+        const slab = new THREE.Mesh(new THREE.DodecahedronGeometry(.2 + (crack % 2) * .05, 0), rockMaterial);
+        const angle = crack * Math.PI * 2 / 5;
+        slab.position.set(Math.cos(angle) * 1.38, .16, Math.sin(angle) * 1.38);
+        slab.rotation.set(angle, angle * .6, .4);
+        mesh.add(slab);
+        const seam = new THREE.Mesh(new THREE.BoxGeometry(.06, .04, .32), emberMaterial);
+        seam.position.set(Math.cos(angle) * 1.05, .19, Math.sin(angle) * 1.05);
+        seam.rotation.y = -angle;
+        mesh.add(seam);
+      }
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(.68, 1.45, 7), flameMaterial);
+      flame.position.y = .9;
+      mesh.add(flame);
+      mesh.userData.flame = flame;
+      mesh.position.set(center, laneY + height - .16, -.12);
+    } else if (kind === 'bounce') {
       // A stitched cushion: a squat accent cylinder, a darker rim torus and a cream stitch line.
       material.dispose(); // The cushion below builds its own accent/rim materials.
       const accent = level.palette?.accent ?? level.color;
@@ -1460,6 +1817,8 @@ function spawnCourseFeatures() {
       phase: center * .17,
       squashTimer: 0,
       mesh,
+      geyser,
+      flame: mesh.userData.flame ?? null,
     });
   }
 
@@ -1608,6 +1967,7 @@ function resumeCourseFromCheckpoint() {
 function renderScenery() {
   if (!sceneryGroup) return;
   pomPoms.length = 0;
+  lavaEmbers.length = 0;
   for (const part of [...sceneryGroup.children]) {
     sceneryGroup.remove(part);
     part.geometry?.dispose();
@@ -1632,7 +1992,21 @@ function renderScenery() {
     const groveEnvironments = ['gravity-garden', 'mosslight-hollow', 'clockwork-orchard', 'verdant-greenhouse'];
     const crystalEnvironments = ['crystal-cavern', 'shatterglass'];
     const foundryEnvironments = ['tidal-foundry', 'magnetar-forge'];
-    if (environment === 'wool-meadow' || environment === 'wool-button-bush') {
+    if (level.scenery === 'lava') {
+      // Jagged basalt crags with the occasional ember fissure, low enough to stay behind the lane.
+      const spire = addPart(new THREE.ConeGeometry(.62 + (index % 3) * .18, height * 1.35, 5), muted, x, groundY + height * .62);
+      spire.rotation.z = (index % 2 ? 1 : -1) * .08;
+      if (index % 2 === 0) {
+        addPart(new THREE.ConeGeometry(.3, height * .7, 4), muted, x - .55, groundY + height * .32, -6.1);
+      }
+      if (index % 3 === 0) {
+        addPart(new THREE.BoxGeometry(.055, height * .46, .04), accent, x + .2, groundY + height * .52, -4.88);
+      }
+      if (index % 4 === 0) {
+        const pool = addPart(new THREE.BoxGeometry(1.9, .035, .42), accent, x, groundY + .02, -6.8);
+        pool.rotation.y = .2;
+      }
+    } else if (environment === 'wool-meadow' || environment === 'wool-button-bush') {
       // Soft thimble mounds and stitch flowers, kept low so the empty
       // foreground lane stays the calmest part of the frame.
       const mound = addPart(new THREE.SphereGeometry(.52 + (index % 3) * .12, 9, 7), index % 2 ? accent : muted, x, groundY + .2);
@@ -1706,31 +2080,33 @@ function renderScenery() {
   }
   accent.dispose();
   muted.dispose();
-  spawnPomPoms();
+  if (level.scenery === 'lava') createLavaEmbers();
+  else spawnPomPoms();
 }
 
 function updateTheme() {
   const palette = level.palette ?? null;
+  const lava = level.scenery === 'lava';
   const accent = palette?.accent ?? level.color;
   document.documentElement.style.setProperty('--level-accent', `#${accent.toString(16).padStart(6, '0')}`);
   if (!scene || !floorMaterial || !trackEdgeMaterial) return;
   const sky = palette?.sky ?? level.background;
   scene.background.setHex(sky);
   scene.fog.color.setHex(sky);
-  scene.fog.near = palette ? 14 : 15;
-  scene.fog.far = palette ? 44 : 47;
+  scene.fog.near = lava ? 12 : palette ? 14 : 15;
+  scene.fog.far = lava ? 38 : palette ? 44 : 47;
   floorMaterial.color.setHex(palette?.lane ?? level.floor);
   trackEdgeMaterial.color.setHex(accent);
   if (grid) grid.visible = !palette;
   if (hemisphereLight) {
-    hemisphereLight.color.setHex(palette ? 0xFFF3E2 : 0x99c5ff);
-    hemisphereLight.groundColor.setHex(palette ? 0x5A4436 : 0x251c4a);
-    hemisphereLight.intensity = palette ? 1.5 : 2;
+    hemisphereLight.color.setHex(lava ? 0xFFB27A : palette ? 0xFFF3E2 : 0x99c5ff);
+    hemisphereLight.groundColor.setHex(lava ? 0x2A0B08 : palette ? 0x5A4436 : 0x251c4a);
+    hemisphereLight.intensity = lava ? 1.1 : palette ? 1.5 : 2;
   }
   if (directionalLight) {
-    directionalLight.color.setHex(palette ? 0xFFF6EA : 0xffffff);
-    directionalLight.intensity = palette ? 1.6 : 2.2;
-    directionalLight.position.set(palette ? -4 : -3, palette ? 9 : 8, palette ? 8 : 7);
+    directionalLight.color.setHex(lava ? 0xFF8A4A : palette ? 0xFFF6EA : 0xffffff);
+    directionalLight.intensity = lava ? 1.4 : palette ? 1.6 : 2.2;
+    directionalLight.position.set(lava ? -5 : palette ? -4 : -3, lava ? 8 : palette ? 9 : 8, lava ? 6 : palette ? 8 : 7);
   }
   const fallbackMaterial = player?.userData.fallback?.material;
   fallbackMaterial?.color.setHex(accent);
@@ -1765,6 +2141,7 @@ function showOverlay(title, instructions, showNext = false) {
 
 function courseLabel(campaign, index) {
   if (campaign.id === 'wool') return `W1-${String(index + 1).padStart(2, '0')}`;
+  if (campaign.id === 'lava') return `L1-${String(index + 1).padStart(2, '0')}`;
   return String(index + 1).padStart(2, '0');
 }
 
@@ -2069,7 +2446,7 @@ function renderLevelCards() {
     if (percent > 0) details.push(`best ${percent} percent`);
     if (totalShards > 0) details.push(`${shards} of ${totalShards} shards`);
     if (medal) details.push(`${medal} medal`);
-    const playLabel = activeCampaign.id === 'wool'
+    const playLabel = activeCampaign.id === 'wool' || activeCampaign.id === 'lava'
       ? `Play ${courseLabel(activeCampaign, index)}`
       : `Play level ${index + 1}`;
     button.setAttribute('aria-label', `${playLabel}: ${item.name}${details.length ? `, ${details.join(', ')}` : ''}`);
@@ -2324,6 +2701,10 @@ if (import.meta.env.DEV) {
       capacity: particlePool?.capacity ?? 0,
       active: particlePool?.activeCount() ?? 0,
       rings: particlePool?.ringCount() ?? 0,
+    },
+    lava: {
+      embers: lavaEmbers.length,
+      gapIntensity: gaps.find(({ lavaMaterial }) => lavaMaterial)?.lavaMaterial?.emissiveIntensity ?? null,
     },
     shardStreak,
   });

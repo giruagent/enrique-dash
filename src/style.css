@@ -40,8 +40,9 @@
 @media(prefers-reduced-motion:reduce){.effect-pill-fill{transition:none}}
 @media(forced-colors:active){.effect-pill{border-color:CanvasText;background:Canvas}.effect-pill-name{color:CanvasText}.effect-pill-track,.effect-pill-fill{background:CanvasText}}
 
-/* Campaign shelf: two equal patches above the course grid. */
-.campaign-switcher{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+/* Campaign shelf: three patches. They stack on narrow screens and sit in one row from 560 px. */
+.campaign-switcher{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 14px}
+@media(min-width:560px){.campaign-switcher{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .campaign-tab{min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:8px 12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:#a4b0c5;font-family:inherit;font-size:10px;letter-spacing:1.2px;font-weight:700;cursor:pointer;text-align:left}
 .campaign-tab:hover{border-color:rgba(200,255,82,.4)}
 .campaign-tab[aria-pressed="true"]{border-color:var(--level-accent);color:#f7fbff;background:rgba(255,255,255,.06)}

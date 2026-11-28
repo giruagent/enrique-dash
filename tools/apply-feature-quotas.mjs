@@ -36,6 +36,10 @@ const QUOTAS = [
 // sentence; this table is the human layer, and it is written against the mix this pass leaves
 // behind (gaps, kerbs, enemies, portals and shards as listed in the design plan).
 const COPY = {
+  'lava-01-cinder-steps': {
+    signature: 'Charred basalt, three molten gaps and a geyser that throws you past the ember-lit steps.',
+    designHook: 'Cinder Steps lays out 3 hazard groups (magma spike and fire jet), 3 lava gaps, 1 geyser, 1 shard and rock arches at the checkpoint and finish.',
+  },
   'wool-thimble-meadow': {
     signature: 'Three open gaps in the meadow, a yarn-and-felt hazard mix and one shard arc over the middle hole.',
     designHook: 'Thimble Meadow lays out 3 hazard groups, 3 open gaps, 1 shard arc and 1 shard.',
@@ -288,12 +292,16 @@ function placeHover(level, index, catalog, config) {
   return placePlainPlatform(level, index, catalog, config, 'hover', 4.5, .45);
 }
 
-// A plush bounce pad is a wool-only accent. It belongs in a rest: half a jump reach of clear track
-// on each side, never over a gap, hazard, enemy, portal or shard, and never with a shard of its own
-// (the launch is the reward). Every candidate is replayed through the auto-player before it is kept.
+// A plush bounce pad is a wool-only accent; Lava Road uses the same physics for its geyser.
+// It belongs in a rest: half a jump reach of clear track on each side, never over a gap, hazard,
+// enemy, portal or shard, and never with a shard of its own (the launch is the reward).
 function bouncePadQuota(index, config) {
-  if (config.id !== 'wool') return 0;
+  if (config.id !== 'wool' && config.id !== 'lava') return 0;
   return config.tierFor(index) <= 2 ? 1 : 2;
+}
+
+function bouncePadSkin(config) {
+  return config.id === 'lava' ? 'geyser' : undefined;
 }
 
 function placeBouncePad(level, index, catalog, config) {
@@ -320,6 +328,7 @@ function placeBouncePad(level, index, catalog, config) {
         width,
         height: .35,
         kind: 'bounce',
+        ...(bouncePadSkin(config) ? { skin: bouncePadSkin(config) } : {}),
       });
       if (keep(catalog, trial, index, config)) return trial;
     }
@@ -345,7 +354,7 @@ function convertPlatformToPad(level, index, catalog, config) {
     const trial = clone(level);
     trial.platforms = trial.platforms.map((entry) => (
       entry.at === platform.at && entry.kind === platform.kind
-        ? { at: round(center - width / 2), width, height: .35, kind: 'bounce' }
+        ? { at: round(center - width / 2), width, height: .35, kind: 'bounce', ...(bouncePadSkin(config) ? { skin: bouncePadSkin(config) } : {}) }
         : entry
     ));
     if (keep(catalog, trial, index, config)) return trial;
@@ -542,13 +551,13 @@ function enemyTypesOf(level) {
   return [...new Set(level.enemies.map(({ type }) => type))];
 }
 
-function skinStylesFor(level, quota, vocabulary) {
+function skinStylesFor(level, quota, vocabulary, candidates = WOOL_SKINS) {
   if (Array.isArray(vocabulary.skins) && vocabulary.skins.length) {
     return level.obstacles.map((_, index) => vocabulary.skins[index] ?? level.hazardStyle);
   }
   const distinct = Math.min(level.obstacles.length, quota.skins[1]);
   const styles = [level.hazardStyle ?? 'spike'];
-  for (const skin of WOOL_SKINS) {
+  for (const skin of candidates) {
     if (styles.length >= distinct) break;
     if (!styles.includes(skin)) styles.push(skin);
   }
@@ -825,6 +834,104 @@ function applyWoolVocabulary(level, index, catalog, config) {
   return next;
 }
 
+// ---------------------------------------------------------------------------
+// Lava vocabulary pass
+//
+// Lava Road reuses the wool vocabulary machinery but dresses every beat as fire. It keeps the
+// same rule: hazards, shards and portals keep their gameplay colours; only the surface changes.
+// ---------------------------------------------------------------------------
+
+const LAVA_SKINS = ['magma-spike', 'obsidian-block', 'fire-jet', 'cinder-beam'];
+const LAVA_TWINS = {
+  crawler: ['cinder', 'magma-hound'],
+  drone: ['ember-moth'],
+  cinder: ['magma-hound'],
+  'magma-hound': ['cinder'],
+  'ember-moth': ['ember-moth'],
+};
+
+function lavaVocabularyQuota(index, config) {
+  const tier = config.tierFor(index);
+  if (tier <= 1) return { skins: [2, 3], enemies: 1, arcs: [0, 0], arches: 0 };
+  if (tier === 2) return { skins: [3, 3], enemies: 2, arcs: [1, 1], arches: 0 };
+  if (tier === 3) return { skins: [4, 4], enemies: 2, arcs: [1, 2], arches: 1 };
+  return { skins: [4, 4], enemies: 3, arcs: [2, 2], arches: 2 };
+}
+
+function retypeLavaEnemies(level) {
+  if (!level.enemies.length) return level;
+  const used = new Set();
+  let changed = false;
+  const enemies = level.enemies.map((enemy) => {
+    const twins = LAVA_TWINS[enemy.type] ?? [enemy.type];
+    const pick = twins.find((type) => !used.has(type)) ?? twins[0];
+    used.add(pick);
+    if (pick !== enemy.type) changed = true;
+    return { ...enemy, type: pick };
+  });
+  if (!changed) return level;
+  const next = clone(level);
+  next.enemies = enemies;
+  return next;
+}
+
+function applyLavaVocabulary(level, index, catalog, config) {
+  const brief = config.blueprint[index] ?? {};
+  const vocabulary = brief.vocabulary ?? {};
+  const quota = lavaVocabularyQuota(index, config);
+  let next = level;
+
+  // Any silhouette that survived the generic pass is re-typed to a fire twin with the same profile.
+  next = retypeLavaEnemies(next);
+
+  // Hazard skins. Course 1 names two skins across its three groups.
+  const styled = withHazardSkins(next, index, catalog, config, skinStylesFor(next, quota, vocabulary, LAVA_SKINS));
+  if (styled) next = styled;
+
+  // Shard arcs, sampled from the auto-player's own trajectory when a brief asks for one.
+  const specs = Array.isArray(vocabulary.arcs)
+    ? vocabulary.arcs
+    : Array.from({ length: quota.arcs[1] }, () => ({ count: 3 }));
+  const usedTimes = new Set();
+  let arcPlaced = false;
+  for (const spec of specs) {
+    for (const source of (spec.source ? [spec.source] : ['gap', 'pad', 'jump'])) {
+      const placed = placeArc(
+        next,
+        { ...spec, source, replaceShards: spec.replaceShards ?? vocabulary.replaceShards },
+        index,
+        catalog,
+        config,
+        usedTimes,
+      );
+      if (placed) { next = placed; arcPlaced = true; break; }
+    }
+  }
+  if (!arcPlaced && specs.length) {
+    for (const spec of specs) {
+      for (const source of (spec.source ? [spec.source] : ['gap', 'pad', 'jump'])) {
+        const placed = placeArc(
+          next,
+          { ...spec, source, replaceShards: true },
+          index,
+          catalog,
+          config,
+          usedTimes,
+        );
+        if (placed) { next = placed; arcPlaced = true; break; }
+      }
+      if (arcPlaced) break;
+    }
+  }
+
+  // Rock arches only: Lava Road has embers instead of pom-poms.
+  const arches = Array.isArray(vocabulary.arches)
+    ? [...vocabulary.arches]
+    : quota.arches >= 2 ? ['checkpoint', 'finish'] : quota.arches === 1 ? ['finish'] : [];
+  next.decor = arches.length ? { arches } : {};
+  return next;
+}
+
 function applyFeaturePass(catalog, base, index, config) {
   const quota = QUOTAS[tierOf(index, config)];
   let level = clone(base);
@@ -861,7 +968,7 @@ function applyFeaturePass(catalog, base, index, config) {
   // Wool courses keep one rest free for the plush pad: it is the campaign's signature object, and a
   // pad that loses the race for space to a kerb is a worse course than one with one kerb fewer.
   const slots = desiredPlatforms(index);
-  if (config.id === 'wool') slots.pop();
+  if (config.id === 'wool' || config.id === 'lava') slots.pop();
   for (const slot of slots) {
     const before = level;
     let next = null;
@@ -917,6 +1024,7 @@ function applyFeaturePass(catalog, base, index, config) {
 
   // 5. Wool vocabulary: per-group skins, new enemy silhouettes, sampled shard arcs and scenery.
   if (config.id === 'wool') level = applyWoolVocabulary(level, index, catalog, config);
+  else if (config.id === 'lava') level = applyLavaVocabulary(level, index, catalog, config);
 
   const copy = COPY[level.id];
   if (copy) {
@@ -952,7 +1060,9 @@ function designHookFor(level) {
   if (level.gaps.length) parts.push(plural(level.gaps.length, 'gap'));
   const counts = archetypeCounts(level);
   const platforms = Object.entries(counts).map(([kind, count]) => (
-    plural(count, kind === 'bounce' ? 'bounce pad' : kind)
+    plural(count, kind === 'bounce'
+      ? (level.scenery === 'lava' ? 'geyser' : 'bounce pad')
+      : kind)
   ));
   if (platforms.length) parts.push(listPhrase(platforms));
   if (level.portals.length) {
@@ -972,7 +1082,8 @@ function designHookFor(level) {
   }
   if (level.decor?.arches?.length) {
     const count = level.decor.arches.length;
-    parts.push(`${count} thread arch${count === 1 ? '' : 'es'}`);
+    const noun = level.scenery === 'lava' ? 'rock arch' : 'thread arch';
+    parts.push(`${count} ${noun}${count === 1 ? '' : 'es'}`);
   }
   return `${level.name} lays out ${listPhrase(parts)}.`;
 }

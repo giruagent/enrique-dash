@@ -3,15 +3,19 @@ import { fileURLToPath } from 'node:url';
 import { jumpTuning, motionTuning, portalEffects } from '../src/game-logic.js';
 import { levels, validateLevels } from '../src/levels.js';
 import { woolLevels } from '../src/levels-wool.js';
+import { lavaLevels } from '../src/levels-lava.js';
 import { playLevel } from './auto-player.mjs';
 import { analyzeLevel } from './level-report.mjs';
 import { beatWindows, courseSpeedTimeline, jumpHeightAt, jumpReach, jumpRiseTime } from './level-physics.mjs';
 import { woolBlueprint, woolTiers } from './wool-blueprint.mjs';
+import { lavaBlueprint, lavaTiers } from './lava-blueprint.mjs';
 
 const LEVELS_PATH = new URL('../src/levels.js', import.meta.url);
 const PLAN_PATH = new URL('../LEVEL_DESIGN_PLAN.md', import.meta.url);
 const WOOL_LEVELS_PATH = new URL('../src/levels-wool.js', import.meta.url);
 const WOOL_PLAN_PATH = new URL('../LEVEL_DESIGN_PLAN_WOOL.md', import.meta.url);
+const LAVA_LEVELS_PATH = new URL('../src/levels-lava.js', import.meta.url);
+const LAVA_PLAN_PATH = new URL('../LEVEL_DESIGN_PLAN_LAVA.md', import.meta.url);
 const INTRO_SECONDS = 1.2;
 const OUTRO_SECONDS = 1.2;
 const COMBO_MAX = .8;
@@ -83,6 +87,17 @@ function woolBridgeCap(index) {
   return index < 5 ? 0 : index < 10 ? 1 : 2;
 }
 
+function lavaTierFor(index) {
+  if (index < 5) return 1;
+  if (index < 10) return 2;
+  if (index < 15) return 3;
+  return 4;
+}
+
+function lavaBridgeCap(index) {
+  return index < 5 ? 0 : index < 10 ? 1 : 2;
+}
+
 function coreOpenGapMinimum(index) {
   return index >= 4 ? 2 : 0;
 }
@@ -91,9 +106,15 @@ function woolOpenGapMinimum(index) {
   return index >= 5 ? 2 : 0;
 }
 
+function lavaOpenGapMinimum(index) {
+  return index >= 5 ? 2 : 0;
+}
+
 const CORE_INTRO = 'Run `npm run levels:compose` to deterministically rebuild every layout from its level-id seed and the v0.6.0 blueprint. The composer preserves course identity, art, music, speed and length; lays deliberate combo beats and full reaction rests against the real portal speed profile; keeps bridges optional, places apex shards, and writes each signature and design hook from the layout it actually built. It rejects any layout that the unchanged auto-player cannot finish without a death, a dead-band violation or a short first-beat telegraph. See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the shared physics and checks.';
 
 const WOOL_INTRO = 'Run `npm run levels:compose:wool` to deterministically rebuild every Wool Road layout from its level-id seed and the wool blueprint. The composer keeps each course\'s identity, palette, music, speed and length, lays deliberate combo beats and full reaction rests against the real portal speed profile, and writes each signature and design hook from the layout it actually built. It rejects any layout that the unchanged auto-player cannot finish without a death, a dead-band violation or a short first-beat telegraph. See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the shared physics and checks.';
+
+const LAVA_INTRO = 'Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road layout from its level-id seed and the lava blueprint. The composer keeps each course\'s identity, palette, music, speed and length, lays deliberate combo beats and full reaction rests against the real portal speed profile, and writes each signature and design hook from the layout it actually built. It rejects any layout that the unchanged auto-player cannot finish without a death, a dead-band violation or a short first-beat telegraph. See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the shared physics and checks.';
 
 export const campaignConfigs = {
   core: {
@@ -135,6 +156,26 @@ export const campaignConfigs = {
     planIntro: WOOL_INTRO,
     planComposeCommand: 'npm run levels:compose:wool',
     tierTable: woolTiers,
+  },
+  lava: {
+    id: 'lava',
+    levels: lavaLevels,
+    blueprint: lavaBlueprint,
+    levelsPath: LAVA_LEVELS_PATH,
+    planPath: LAVA_PLAN_PATH,
+    levelsLabel: 'src/levels-lava.js',
+    exportName: 'lavaLevels',
+    header: `// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+`,
+    tierFor: lavaTierFor,
+    bridgeCap: lavaBridgeCap,
+    openGapMinimum: lavaOpenGapMinimum,
+    platformKinds: {},
+    planTitle: '# Enrique Dash — Lava Road Course Plan',
+    planIntro: LAVA_INTRO,
+    planComposeCommand: 'npm run levels:compose:lava',
+    tierTable: lavaTiers,
   },
 };
 
@@ -891,7 +932,9 @@ function platformCountPhrases(level) {
     counts[kind] = (counts[kind] ?? 0) + 1;
   }
   return Object.entries(counts).map(([kind, count]) => (
-    plural(count, kind === 'bounce' ? 'bounce pad' : kind)
+    plural(count, kind === 'bounce'
+      ? (level.scenery === 'lava' ? 'geyser' : 'bounce pad')
+      : kind)
   ));
 }
 

@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getLevel, levelValidationError, levels, validateLevels } from './levels.js';
 import { woolLevels } from './levels-wool.js';
+import { lavaLevels } from './levels-lava.js';
 import { finishGateDistance, jumpTuning, motionTuning, platformTuning, safeCheckpointDistance } from './game-logic.js';
 import { playLevel } from '../tools/auto-player.mjs';
 import { analyzeLevel } from '../tools/level-report.mjs';
 import { beatWindows, courseSpeedTimeline, jumpHeightAt, jumpReach } from '../tools/level-physics.mjs';
 import { blueprint } from '../tools/compose-levels.mjs';
 import { woolBlueprint } from '../tools/wool-blueprint.mjs';
+import { lavaBlueprint } from '../tools/lava-blueprint.mjs';
 
 test('the valid course catalog imports without a validation failure', () => {
   assert.equal(levelValidationError, null);
@@ -674,4 +676,79 @@ test('the two retrofitted wool courses keep speed, length, gaps, pads, palette a
       `${level.id} drifted to ${measured.toFixed(3)} inputs/s`,
     );
   }
+});
+
+// The third campaign is independent too: any number of Lava Road courses must validate on their
+// own, carry the charred palette and scenery, finish under the unchanged auto-player, and keep
+// every shard pair readable.
+test('the lava campaign validates independently of the other two catalogues', () => {
+  assert.ok(lavaLevels.length >= 1, 'the lava campaign needs at least one course');
+  assert.equal(validateLevels(lavaLevels, { expected: lavaLevels.length }), true);
+  assert.equal(new Set(lavaLevels.map((level) => level.id)).size, lavaLevels.length);
+  assert.equal(new Set(lavaLevels.map((level) => level.name)).size, lavaLevels.length);
+  for (const level of lavaLevels) {
+    assert.equal(level.campaign, 'lava', `${level.id} must belong to the lava campaign`);
+    assert.ok(level.palette, `${level.id} must carry its own palette`);
+    for (const key of ['sky', 'lane', 'accent', 'platform']) {
+      assert.equal(Number.isInteger(level.palette[key]), true, `${level.id} is missing palette.${key}`);
+    }
+    assert.equal(level.scenery, 'lava', `${level.id} must use the lava scenery`);
+  }
+});
+
+test('the auto-player finishes every lava course without a death', () => {
+  for (const level of lavaLevels) {
+    const result = playLevel(level);
+    assert.equal(result.completed, true, `${level.id} was not completed`);
+    assert.equal(result.deaths, 0, `${level.id} recorded a death: ${result.events.find(({ type }) => type === 'death')?.reason}`);
+  }
+});
+
+test('no pair of lava shards sits closer than 1.55 units', () => {
+  for (const level of lavaLevels) {
+    const positions = level.collectibles.map(({ at }) => at).sort((a, b) => a - b);
+    for (let index = 1; index < positions.length; index++) {
+      assert.ok(
+        positions[index] - positions[index - 1] >= 1.55,
+        `${level.id} packs two shards ${(positions[index] - positions[index - 1]).toFixed(2)} units apart`,
+      );
+    }
+  }
+});
+
+test('Cinder Steps is the molten tier-1 Lava Road opener', () => {
+  const level = lavaLevels.find(({ id }) => id === 'lava-01-cinder-steps');
+  assert.ok(level, 'Cinder Steps is missing');
+  assert.equal(level.name, 'Cinder Steps');
+  assert.equal(level.zone, 'CINDER STEPS');
+  assert.equal(level.length, 76);
+  assert.equal(level.speed, 7.8);
+  assert.equal(level.campaign, 'lava');
+  assert.equal(level.environment, 'lava-cinder-steps');
+  assert.equal(level.scenery, 'lava');
+  assert.equal(level.lavaGaps, true);
+  assert.deepEqual(level.palette, {
+    sky: 0x2A0B08,
+    lane: 0x241A18,
+    accent: 0xFF7A2F,
+    platform: 0x3A2A26,
+  });
+  const styles = [...new Set(level.obstacles.map((group) => group[2] ?? level.hazardStyle))];
+  assert.equal(level.obstacles.length, 3, 'the opener has three hazard groups');
+  assert.equal(styles.length, 2, 'the opener shows two hazard skins');
+  assert.deepEqual(new Set(styles), new Set(['magma-spike', 'fire-jet']));
+  const geysers = level.platforms.filter((platform) => platform.kind === 'bounce');
+  assert.equal(geysers.length, 1, 'the opener uses one geyser');
+  assert.equal(geysers[0].skin, 'geyser');
+  assert.equal(level.portals.length, 0, 'the opener needs no portals');
+  assert.equal(level.enemies.length, 0, 'the opener needs no enemies');
+  assert.equal(level.collectibles.length, 1, 'the opener carries one shard');
+  assert.deepEqual(level.decor?.arches, ['checkpoint', 'finish'], 'the opener carries rock arches at checkpoint and finish');
+  assert.equal(level.music.bpm, 100);
+  assert.deepEqual(level.music.scale, [0, 3, 5, 7, 10]);
+  assert.equal(level.music.motif.length, 16);
+  const measured = analyzeLevel(level).inputsPerSecond;
+  assert.ok(Math.abs(measured / .62 - 1) <= .05, `Cinder Steps measured ${measured.toFixed(3)} inputs/s`);
+  assert.ok(Math.abs(lavaBlueprint[0].target / .62 - 1) <= .05);
+  assert.ok(Number.isFinite(safeCheckpointDistance(level)), 'Cinder Steps needs a checkpoint for its rock arch');
 });
