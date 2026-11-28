@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validateLevels } from '../src/levels.js';
-import { campaignConfig, composeLevels, readCampaignArgument, rewriteLevels, renderDesignPlan } from './compose-levels.mjs';
+import { campaignConfig, composeLevels, readCampaignArgument, renderLevelFile, rewriteLevels, renderDesignPlan } from './compose-levels.mjs';
 import { playLevel } from './auto-player.mjs';
 import { analyzeLevel } from './level-report.mjs';
 import {
@@ -628,26 +628,55 @@ function retypeWoolEnemies(level, quota) {
 }
 
 /** Frames of one real ballistic arc, sampled at even time steps. */
-function arcFrames(result, source, count, length) {
-  if (!source) return [];
+// An arc is built from the frames the auto-player actually flies, so every shard sits on the real
+// trajectory — including a bounce, where the launch is not a plain jump and an analytic curve would
+// drift off it. When the window is tight the height floor is relaxed before the arc is given up, so
+// a course never ships without the arc its vocabulary asked for.
+function arcFrames(level, source, result, count) {
+  if (!source || !Number.isFinite(source.at)) return [];
   const apex = jumpApexHeight();
-  const airborne = result.samples.filter((sample) => (
+  const samples = result?.samples ?? [];
+  const airborne = samples.filter((sample) => (
     sample.time >= source.time
     && sample.time <= source.time + airTime() + .05
     && !sample.grounded
+    && sample.at > 3
+    && sample.at < level.length - 3
   ));
-  const eligible = airborne.filter((sample) => {
-    const height = sample.y - sample.supportY;
-    return height >= 1.2
-      && height <= apex + .05
-      && sample.at > 3
-      && sample.at < length - 3;
-  });
-  if (eligible.length < count) return [];
-  return Array.from({ length: count }, (_, index) => {
-    const frame = eligible[Math.round(((eligible.length - 1) * index) / (count - 1))];
-    return { at: round(frame.at), height: round(frame.y - frame.supportY, 2) };
-  });
+  for (const floor of [1.35, 1.2, 1.1]) {
+    const eligible = airborne.filter((sample) => {
+      const height = sample.y - sample.supportY;
+      return height >= floor && height <= apex + .05;
+    });
+    for (const gap of [1.6, 1.3, 1.1]) {
+      const spaced = [];
+      for (const frame of eligible) {
+        const previous = spaced[spaced.length - 1];
+        if (previous && frame.at - previous.at < gap) continue;
+        spaced.push(frame);
+      }
+      if (spaced.length >= 2) {
+        return spaced.slice(0, count).map((frame) => ({
+          at: round(frame.at),
+          height: round(frame.y - frame.supportY, 2),
+        }));
+      }
+    }
+  }
+  return [];
+}
+
+// The same question the test asks: does this run contain a window the arc builder would accept?
+export function arcWindowAvailable(level, result) {
+  if (!result?.completed) return false;
+  const used = new Set();
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const source = chooseArcSource(level, result, { source: null, count: 3 }, used);
+    if (!source) break;
+    if (arcFrames(level, source, result, 3).length >= 2) return true;
+    used.add(source.time);
+  }
+  return false;
 }
 
 function arcSources(level, result, usedTimes) {
@@ -682,11 +711,14 @@ function placeArc(level, spec, index, catalog, config, usedTimes) {
   }
   const source = chooseArcSource(level, result, spec, usedTimes);
   const count = spec.count ?? 3;
-  const frames = arcFrames(result, source, count, level.length);
-  if (frames.length !== count) {
+  const frames = arcFrames(level, source, result, count);
+  // The arc is as long as the simulation allows: a short airborne window holds two shards, a long
+  // one holds four. Refusing anything but the requested count left courses with no arc at all.
+  if (frames.length < 2) {
     if (process.env.COMPOSE_DEBUG) console.log(level.id, 'arc frames', frames.length, spec.source, Boolean(source));
     return null;
   }
+  const arcCount = frames.length;
   const trial = clone(level);
   if (spec.replaceShards) trial.collectibles = [];
   // Keep every arc in one contiguous block: its leader carries `arc: n` and the next n-1 entries
@@ -694,11 +726,11 @@ function placeArc(level, spec, index, catalog, config, usedTimes) {
   const shards = frames.map((frame, frameIndex) => ({
     at: frame.at,
     height: frame.height,
-    ...(frameIndex === 0 ? { arc: count } : {}),
+    ...(frameIndex === 0 ? { arc: arcCount } : {}),
   }));
   if (!spec.replaceShards) {
     // Do not stack a new arc on top of an existing shard.
-    if (trial.collectibles.some((shard) => shards.some((next) => Math.abs(shard.at - next.at) < .8))) return null;
+    if (trial.collectibles.some((shard) => shards.some((next) => Math.abs(shard.at - next.at) < 2.4))) return null;
   }
   trial.collectibles.push(...shards);
   if (!keep(catalog, trial, index, config)) {
@@ -959,7 +991,13 @@ function main() {
   const source = readFileSync(config.levelsPath, 'utf8');
   const plan = readFileSync(config.planPath, 'utf8');
   const checklist = plan.slice(plan.indexOf('## Playtest checklist'));
-  writeFileSync(config.levelsPath, rewriteLevels(source, check, config.levelsLabel));
+  const full = process.argv.includes('--full');
+  writeFileSync(
+    config.levelsPath,
+    full
+      ? renderLevelFile(check, { exportName: config.exportName, header: config.header, source })
+      : rewriteLevels(source, check, config.levelsLabel),
+  );
   writeFileSync(config.planPath, renderDesignPlan(check, checklist, config));
 
   for (const { level } of results) {

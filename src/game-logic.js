@@ -507,9 +507,18 @@ export function shouldStompEnemy(
   return velocityY <= upwardVelocityLimit && playerHeight >= minimumHeight;
 }
 
+// A shard is a reward, not a challenge: a near-miss that clearly touches the runner should count.
+// The body is modelled as a box from the feet up (`bodyHeight`), and the shard as a point with a
+// slack on both ends, so an apex shard is still out of reach from the ground but is collected as
+// soon as the feet are inside the arc instead of demanding a pixel-perfect apex.
 export function isCollectibleContact(playerX, collectibleX, playerHeight, collectibleHeight, options = {}) {
-  const { horizontalRadius = .7, verticalRadius = .95 } = options;
+  const {
+    horizontalRadius = .9,
+    bodyHeight = 1.1,
+    verticalSlack = .45,
+  } = options;
   if (![playerX, collectibleX, playerHeight, collectibleHeight].every(Number.isFinite)) return false;
-  return Math.abs(playerX - collectibleX) < horizontalRadius
-    && Math.abs(playerHeight - collectibleHeight) <= verticalRadius;
+  if (Math.abs(playerX - collectibleX) > horizontalRadius) return false;
+  return collectibleHeight >= playerHeight - verticalSlack
+    && collectibleHeight <= playerHeight + bodyHeight + verticalSlack;
 }

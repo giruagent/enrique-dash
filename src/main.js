@@ -94,8 +94,6 @@ let portalAnnouncementTime = 0;
 let effectHudSignature = '';
 let effectHudBarElapsedMs = 0;
 const effectPills = new Map();
-let effectAura = null;
-let effectAuraColor = null;
 let effectHalo = null;
 const completionKey = 'enrique-dash.completed-levels.v1';
 const progressKey = 'enrique-dash.progress.v2';
@@ -307,6 +305,10 @@ function initScene() {
   });
   loadCharacter();
   updateTheme();
+  warmEffectAuras();
+  // Compile every program the first frame needs, including the aura and particle materials, so
+  // the first pickup or burst does not pay for it mid-run.
+  try { renderer.compile(scene, camera); } catch { /* older three builds compile lazily */ }
   gameWrap.classList.add('scene-ready');
   renderScene();
   return true;
@@ -891,19 +893,14 @@ function updateEffectHud(dt) {
   }
 }
 
-function disposeEffectAura() {
-  if (!effectAura) return;
-  scene?.remove(effectAura);
-  effectAura.geometry.dispose();
-  effectAura.material.dispose();
-  effectAura = null;
-  effectAuraColor = null;
-}
+// One aura mesh per effect colour, built once and never destroyed mid-run. Creating a material on
+// the frame a portal is collected compiles a shader right there, and on an iPad that is a 200–300 ms
+// stall — exactly the "fps drop when I take a power-up" the parent reported. Building them up front
+// and toggling `visible` keeps the pickup free.
+const effectAuras = new Map();
 
-function ensureEffectAura(color) {
-  if (effectAura && effectAuraColor === color) return effectAura;
-  disposeEffectAura();
-  effectAura = new THREE.Mesh(
+function createEffectAura(color) {
+  const aura = new THREE.Mesh(
     new THREE.TorusGeometry(.55, .04, 8, 32),
     new THREE.MeshStandardMaterial({
       color,
@@ -916,11 +913,33 @@ function ensureEffectAura(color) {
       depthWrite: false,
     }),
   );
-  effectAura.rotation.x = -Math.PI / 2;
-  effectAura.position.set(player.position.x, laneY + .03, 0);
-  scene.add(effectAura);
-  effectAuraColor = color;
-  return effectAura;
+  aura.rotation.x = -Math.PI / 2;
+  aura.position.set(0, laneY + .03, 0);
+  aura.visible = false;
+  aura.frustumCulled = false;
+  scene?.add(aura);
+  effectAuras.set(color, aura);
+  return aura;
+}
+
+function warmEffectAuras() {
+  if (!scene) return;
+  for (const copy of Object.values(effectCopy)) {
+    if (!effectAuras.has(copy.color)) createEffectAura(copy.color);
+  }
+}
+
+function disposeEffectAuras() {
+  for (const aura of effectAuras.values()) {
+    scene?.remove(aura);
+    aura.geometry.dispose();
+    aura.material.dispose();
+  }
+  effectAuras.clear();
+}
+
+function ensureEffectAura(color) {
+  return effectAuras.get(color) ?? createEffectAura(color);
 }
 
 // The ring sits on the lane, not on the jumping body, and fades with the strongest remaining
@@ -928,16 +947,17 @@ function ensureEffectAura(color) {
 function updateEffectVisuals() {
   const active = activeEffects(player?.userData.effects);
   if (effectHalo) effectHalo.visible = active.some((effect) => effect.type === 'shield');
-  if (active.length === 0) {
-    disposeEffectAura();
-    return;
-  }
+  for (const aura of effectAuras.values()) aura.visible = false;
+  if (active.length === 0) return;
   const ratio = active.reduce((strongest, effect) => Math.max(strongest, effect.ratio), 0);
   const aura = ensureEffectAura(active[0].color);
   const pulse = reducedMotion ? 0 : Math.sin(simulationTime * 5) * .08;
+  aura.visible = true;
   aura.material.opacity = Math.min(.95, Math.max(.1, .18 + ratio * .52 + pulse));
   aura.position.x = player.position.x;
 }
+
+
 
 function updatePortalAnnouncement(dt) {
   if (portalAnnouncementTime <= 0) return;

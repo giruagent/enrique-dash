@@ -315,11 +315,17 @@ test('crawler stomps accept a small apex grace but reject high-speed upward cont
   assert.equal(shouldStompEnemy(.84, .8), false);
 });
 
-test('collectibles require the player to be close in both course and jump height', () => {
+test('collectibles are forgiving on both axes but cannot be taken from the ground', () => {
   assert.equal(isCollectibleContact(-3, -3.4, 1.6, 1.7), true);
-  assert.equal(isCollectibleContact(-3, -3.8, 1.6, 1.7), false);
-  assert.equal(isCollectibleContact(-3, -3.1, .1, 1.7), false);
+  assert.equal(isCollectibleContact(-3, -4.1, 1.6, 1.7), false, 'a full unit away is a miss');
+  assert.equal(isCollectibleContact(-3, -3.1, 0, 1.7), false, 'an apex shard is out of reach on the ground');
   assert.equal(isCollectibleContact(-3, -3.1, 1.6, 1.7), true);
+  // The body is a box: feet at .85 already reach a shard at the apex (1.85), which is what makes a
+  // slightly early or late jump still collect it.
+  assert.equal(isCollectibleContact(-3, -3.2, .85, 1.85), true);
+  assert.equal(isCollectibleContact(-3, -3.2, .2, 1.85), false);
+  assert.equal(isCollectibleContact(-3, -3.2, 0, 1.24), true, 'a low shard is collected while running');
+  assert.equal(isCollectibleContact(-3, -3.2, 1.9, 1.2), false, 'a shard under the feet is not grabbed');
 });
 
 test('pause is distinct from a new, failed, or completed run', () => {
