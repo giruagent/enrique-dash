@@ -842,6 +842,8 @@ function applyWoolVocabulary(level, index, catalog, config) {
 // ---------------------------------------------------------------------------
 
 const LAVA_SKINS = ['magma-spike', 'obsidian-block', 'fire-jet', 'cinder-beam'];
+const LAVA_ENEMIES = ['cinder', 'ember-moth', 'magma-hound'];
+
 const LAVA_TWINS = {
   crawler: ['cinder', 'magma-hound'],
   drone: ['ember-moth'],
@@ -883,6 +885,27 @@ function applyLavaVocabulary(level, index, catalog, config) {
 
   // Any silhouette that survived the generic pass is re-typed to a fire twin with the same profile.
   next = retypeLavaEnemies(next);
+
+  // The generic pass hands tier 1 no enemies at all, which left the first five lava courses empty of
+  // life. Convert a single-count hazard group — one beat for one beat, so the input rate cannot move —
+  // until the tier quota is met.
+  let guard = 0;
+  while (enemyTypesOf(next).length < quota.enemies && guard < 4) {
+    guard++;
+    const missing = LAVA_ENEMIES.filter((type) => !enemyTypesOf(next).includes(type))[0];
+    if (!missing) break;
+    const groups = next.obstacles
+      .map(([at, count], groupIndex) => ({ at, count, groupIndex }))
+      .filter(({ count }) => count === 1)
+      .sort((a, b) => a.at - b.at);
+    let replaced = null;
+    for (const group of groups) {
+      const trial = replaceHazardWithEnemy(next, group.groupIndex, missing, index, catalog, config);
+      if (trial) { replaced = trial; break; }
+    }
+    if (!replaced) break;
+    next = replaced;
+  }
 
   // Hazard skins. Course 1 names two skins across its three groups.
   const styled = withHazardSkins(next, index, catalog, config, skinStylesFor(next, quota, vocabulary, LAVA_SKINS));

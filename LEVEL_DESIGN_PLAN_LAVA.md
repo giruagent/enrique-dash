@@ -23,11 +23,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 100 BPM with the existing sixteen-step procedural motif.
 
 ### 02 — Ember Stair (82 units)
-- **Signature:** A magma spike run of 4 hazard groups over 3 open gaps, every landing clear.
+- **Signature:** A geyser throws you up the ember stair while four hazard groups and three molten gaps try to stop the climb.
 - **Rhythm:** 1 + 1 + 1 + 2 + 2 input beats; target 0.67 inputs/s, measured 0.67; 3 open gaps and 1 geyser.
-- **Design hook:** Ember Stair lays out 4 magma spike groups, 3 open gaps and 1 shard.
-- **Layout:** Hazard groups at 9.48 [magma-spike], 43.16 [obsidian-block], 57.84 [fire-jet], 72.52 [magma-spike]; gaps at 28.44 (2.5), 50.44 (2.5), 65.12 (2.5); platforms: bounce at 16, width 3.5, height 0.35; portals: none; enemies: none; shards: 8.36 (height 1.85). arches: none; pom-poms: 0
+- **Design hook:** Ember Stair lays four hazard groups across magma spike, obsidian block and fire jet, opens three lava gaps, raises one geyser at 16 and keeps a single shard by the first step.
+- **Layout:** Hazard groups at 43.16 [magma-spike], 57.84 [obsidian-block], 72.52 [fire-jet]; gaps at 28.44 (2.5), 50.44 (2.5), 65.12 (2.5); platforms: bounce at 16, width 3.5, height 0.35; portals: none; enemies: cinder at 9.48; shards: 8.36 (height 1.85). arches: none; pom-poms: 0
 - **Audio:** 104 BPM with the existing sixteen-step procedural motif.
+
+### 03 — Basalt Bend (86 units)
+- **Signature:** A magma spike group into an open gap.
+- **Rhythm:** 2 + 2 + 1 + 1 + 1 input beats; target 0.66 inputs/s, measured 0.65; 3 open gaps and 1 geyser.
+- **Design hook:** Basalt Bend lays out 4 magma spike groups, 3 open gaps and 1 shard.
+- **Layout:** Hazard groups at 29.9 [magma-spike], 67.06 (double) [obsidian-block], 76.4 [fire-jet]; gaps at 13.1 (2.5), 33.46 (2.5), 50.26 (2.5); platforms: bounce at 21, width 3.5, height 0.35; portals: none; enemies: cinder at 9.6; shards: 8.48 (height 1.85). arches: none; pom-poms: 0
+- **Audio:** 108 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 

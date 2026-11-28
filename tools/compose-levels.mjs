@@ -841,7 +841,7 @@ function formatValue(value) {
 // every block from the composed objects, so a stale fragment cannot survive.
 const LEVEL_FIELD_ORDER = [
   'id', 'name', 'zone', 'campaign', 'color', 'background', 'floor', 'speed', 'length',
-  'checkpointMinimumLength', 'environment', 'scenery', 'palette', 'signature', 'designHook',
+  'checkpointMinimumLength', 'environment', 'scenery', 'lavaGaps', 'palette', 'signature', 'designHook',
   'hazardStyle', 'obstacles', 'gaps', 'platforms', 'portals', 'enemies', 'collectibles', 'decor', 'music',
 ];
 
