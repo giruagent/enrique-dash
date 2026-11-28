@@ -18,6 +18,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -197,7 +201,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 8368841, platform: 3811878 },
-    signature: 'Molten Mile: a hopper on the first stitch, geysers at 24 and 46, and a spring that throws you over the burn.', designHook: 'Molten Mile raises geysers at 24 and 46 before a spring at 64.7, posts a spark hopper at 10.1 and a cinder at 89.1, and strings four hazard groups across three skins with three shards.',
+    signature: 'Molten Mile: a hopper on the first stitch, geysers at 24 and 46, and a spring that throws you over the burn.',
     designHook: 'Molten Mile lays out 5 magma spike groups, 3 open gaps, 1 portal (spring), 1 crawler and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[17.78, 2, 'magma-spike'], [42.29, 1, 'obsidian-block'], [63.49, 2, 'fire-jet'], [81.38, 1, 'magma-spike']],
@@ -208,5 +212,31 @@ export const lavaLevels = [
     collectibles: [{ at: 8.91, height: 1.85 }, { at: 32.9, height: 1.38, arc: 2 }, { at: 34.51, height: 1.85 }],
     decor: {  },
     music: { bpm: 118, root: 61, scale: [0, 3, 5, 7, 10], progression: [0, 2, 4, 3], motif: [7, null, 5, 3, null, 7, 5, null, 3, null, 7, 5, null, 3, 2, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-08-furnace-flats',
+    name: 'Furnace Flats',
+    zone: 'OBSIDIAN GALLERY',
+    campaign: 'lava',
+    color: 13214247,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.5,
+    length: 104,
+    environment: 'lava-08-furnace-flats',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 13214247, platform: 3811878 },
+    signature: 'Furnace Flats: geysers at 18 and 65, a float over the flats, and a hopping flame burning at 27.2.', designHook: 'Furnace Flats raises geysers at 18 and 65 around a float at 37, posts a spark hopper at 27.2 and a cinder at 93, and threads three hazard groups over four molten gaps with a shard arc.',
+    designHook: 'Furnace Flats lays out 4 magma spike groups, 4 open gaps, 1 portal (float), 1 crawler and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[34.99, 1, 'magma-spike'], [59.78, 1, 'obsidian-block'], [73.51, 1, 'fire-jet']],
+    gaps: [{ at: 10.2, width: 2.5 }, { at: 51.99, width: 2.5 }, { at: 77.37, width: 2.5 }, { at: 85.21, width: 2.5 }],
+    platforms: [{ at: 18, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }, { at: 65, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 37.03, type: 'float' }],
+    enemies: [{ at: 93, type: 'cinder' }, { at: 27.2, type: 'spark-hopper' }],
+    collectibles: [{ at: 10.04, height: 1.85 }, { at: 19.97, height: 1.21, arc: 2 }, { at: 21.6, height: 1.45 }],
+    decor: {  },
+    music: { bpm: 120, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 4, 2], motif: [5, null, 3, 7, null, 5, 3, null, 7, null, 5, 3, null, 2, 3, null] },
   },
 ];
