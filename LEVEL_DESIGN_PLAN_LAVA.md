@@ -128,11 +128,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 140 BPM with the existing sixteen-step procedural motif.
 
 ### 17 — Slagworks (140 units)
-- **Signature:** Two magma spike groups on one arc.
+- **Signature:** Slagworks: 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.
 - **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 1.01 inputs/s, measured 1.01; 4 open gaps and 2 hovers.
 - **Design hook:** Slagworks lays out 10 magma spike groups, 4 open gaps, 2 portals (spring and float), 1 drone and 1 shard.
 - **Layout:** Hazard groups at 19.9 (double) [magma-spike], 66.26 [obsidian-block], 83.54 [fire-jet], 92.15 [cinder-beam], 109.44 [magma-spike], 110.44 [obsidian-block], 120.1 [fire-jet], 128.72 [cinder-beam]; gaps at 36.35 (2.5), 57.64 (2.5), 74.92 (2.5), 100.82 (2.5); platforms: hover at 25.5, width 4.5, height 0.45; hover at 85.5, width 4.5, height 0.45; portals: spring at 50.29, float at 95.79; enemies: ember-moth at 119.1, cinder at 11.28, spark-hopper at 44.96; shards: 9.92 (height 1.85), 27.75 (height 1.65), 87.75 (height 1.65), 34.15 (height 1.38, arc of 2), 35.8 (height 1.85), 58.36 (height 1.38, arc of 2), 60 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 142 BPM with the existing sixteen-step procedural motif.
+
+### 18 — Cinder Crown (144 units)
+- **Signature:** Two magma spike groups on one arc.
+- **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 1.00 inputs/s, measured 0.99; 4 open gaps and 2 hovers and 1 geyser.
+- **Design hook:** Cinder Crown lays out 10 magma spike groups, 4 open gaps, 2 portals (float and spring), 1 drone and 1 shard.
+- **Layout:** Hazard groups at 12.4 (double) [magma-spike], 51.37 [obsidian-block], 68.84 [fire-jet], 77.55 [cinder-beam], 97.72 [magma-spike], 106.43 [obsidian-block], 123.89 [fire-jet], 132.6 [cinder-beam]; gaps at 25.2 (2.5), 42.67 (2.5), 60.13 (2.5), 89.01 (2.5); platforms: hover at 16, width 4.5, height 0.45; hover at 126, width 4.5, height 0.45; bounce at 82.5, width 3, height 0.35; portals: float at 34.96, spring at 78.92; enemies: ember-moth at 115.18, cinder at 11.4, spark-hopper at 33.91; shards: 23.75 (height 1.38, arc of 2), 25.41 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 144 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
