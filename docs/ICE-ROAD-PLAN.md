@@ -129,23 +129,23 @@ brute is wide but its ground slab is the same, so a jump that clears a crawler c
 | 1 | Frostline Pass | 78 | A slip strip on a straight. No gap on ice: learn the lean. |
 | 2 | Snowdrift Bend | 82 | First drift: a pond at 16.6, snow at 23.5 that takes the carry away. |
 | 3 | Rime Ridge | 86 | **Carry as gift**: a shelf only reachable with carry. |
-| 4 | Sleet Steps | 89 | Platform steps with snow caps. |
-| 5 | Penguin Parade | 93 | Penguin sentries, first stompable ice enemy. |
-| 6 | Glacier Gallery | 98 | **Carry as rhythm**: pond between two hazards. |
-| 7 | Icefall Alley | 101 | Icicle fences and a hanging shelf. |
-| 8 | Whiteout Way | 105 | Owl air traffic on a narrow lane. |
-| 9 | Skater's Loop | 109 | Two ponds in a row; carry is clamped, never doubled. |
-| 10 | Frozen Chapel | 113 | Geyser into a shelf, geyser zeroes carry. |
-| 11 | Blizzard Basin | 118 | **Carry as trap**: drift → pond → hazard. |
-| 12 | Icicle Hollow | 122 | Bat dive over a fence. |
-| 13 | Cold Snap | 126 | **Carry as trap**: land on ice, the hazard is 3.2 u later. |
-| 14 | Aurora Arch | 130 | A long shard arc over a pond. |
-| 15 | Whiteout Wall | 134 | **Carry as rhythm**: stair of ice shelves. |
-| 16 | The Summit Steps | 138 | Every verb: drift, pond, shelf, geyser. |
-| 17 | Hailstone Hall | 141 | Snowman brutes on a wide lane. |
-| 18 | Crystal Cathedral | 145 | Wisp + shard arcs on the fastest surfaces. |
-| 19 | North Wind | 148 | Fastest tier; the trap pattern at speed. |
-| 20 | Aurora Crown | 152 | Finale: pond → early jump → drift → gate. |
+| 4 | Sleet Steps | 84 | Platform steps with snow caps. |
+| 5 | Penguin Parade | 84 | Penguin sentries, first stompable ice enemy. |
+| 6 | Glacier Gallery | 106 | **Carry as rhythm**: pond between two hazards. |
+| 7 | Icefall Alley | 105 | Icicle fences and a hanging shelf. |
+| 8 | Whiteout Way | 103 | Owl air traffic on a narrow lane. |
+| 9 | Skater's Loop | 113 | Two ponds in a row; carry is clamped, never doubled. |
+| 10 | Frozen Chapel | 111 | Geyser into a shelf, geyser zeroes carry. |
+| 11 | Blizzard Basin | 119 | **Carry as trap**: drift → pond → hazard. |
+| 12 | Icicle Hollow | 119 | Bat dive over a fence. |
+| 13 | Cold Snap | 119 | **Carry as trap**: land on ice, the hazard is 3.2 u later. |
+| 14 | Aurora Arch | 134 | A long shard arc over a pond. |
+| 15 | Whiteout Wall | 129 | **Carry as rhythm**: stair of ice shelves. |
+| 16 | The Summit Steps | 145 | Every verb: drift, pond, shelf, geyser. |
+| 17 | Hailstone Hall | 144 | Snowman brutes on a wide lane. |
+| 18 | Crystal Cathedral | 142 | Wisp + shard arcs on the fastest surfaces. |
+| 19 | North Wind | 149 | Fastest tier; the trap pattern at speed. |
+| 20 | Aurora Crown | 148 | Finale: pond → early jump → drift → gate. |
 
 ## 5. Risks and mitigations
 

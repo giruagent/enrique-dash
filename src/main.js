@@ -1216,37 +1216,37 @@ function createLavaHazard(profile) {
 }
 
 function createIceHazard(profile) {
-  const core = hazardMaterial();
-  const casing = new THREE.MeshStandardMaterial({
-    color: 0x9fe8ff,
-    emissive: 0x7fd8ff,
-    emissiveIntensity: .45,
-    metalness: .25,
-    roughness: .18,
-    transparent: true,
-    opacity: .48,
-    depthWrite: false,
+  // QA round two: a translucent shell over a core still read as scenery. The red is the body now and
+  // the ice is only an outline around it — the same trick the enemies use, and the reason danger can
+  // never be mistaken for a piece of the level.
+  const group = new THREE.Group();
+  const core = new THREE.MeshStandardMaterial({
+    color: 0xFF3B57,
+    emissive: 0xFF3B57,
+    emissiveIntensity: .5,
+    metalness: .05,
+    roughness: .55,
     flatShading: true,
   });
-  const group = new THREE.Group();
-  // A translucent blue casing with a warm core inside: the silhouette is an icicle fence, but the
-  // danger signal stays the same warm red as every other hazard in the game.
-  const shell = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .54, profile.height * 1.04, 5), casing);
-  group.add(shell);
-  const spike = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .28, profile.height * .92, 5), core);
-  spike.position.y = .02;
+  const spike = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .5, profile.height, 5), core);
+  spike.position.y = profile.height * .5;
   group.add(spike);
   for (const side of [-1, 1]) {
-    const shard = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .16, profile.height * .62, 4), casing);
-    shard.position.set(side * profile.width * .34, -profile.height * .16, .06);
-    shard.rotation.z = side * .28;
+    const shard = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .22, profile.height * .55, 4), core);
+    shard.position.set(side * profile.width * .38, profile.height * .3, .05);
+    shard.rotation.z = side * .26;
     group.add(shard);
   }
+  // The icy casing is a back-side outline: enough to place the hazard in the ice world, thin enough
+  // that the warm body stays the first thing the eye lands on.
+  const outline = new THREE.MeshBasicMaterial({ color: 0xD8F2FF, side: THREE.BackSide, transparent: true, opacity: .85 });
+  const rim = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .54, profile.height * 1.04, 5), outline);
+  rim.position.y = profile.height * .52;
+  group.add(rim);
   const ring = new THREE.Mesh(
     new THREE.CylinderGeometry(profile.width * .52, profile.width * .6, .07, 6),
-    new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: .7 }),
+    new THREE.MeshBasicMaterial({ color: 0xFF5C7A, transparent: true, opacity: .55 }),
   );
-  ring.position.y = -profile.height / 2 + .035;
   group.add(ring);
   return group;
 }
