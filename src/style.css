@@ -139,3 +139,4 @@
 .overlay-ice-rule{display:block;margin-top:3px;color:#bdeaff;font-size:13px;line-height:1.35;letter-spacing:.2px}
 .game-overlay.has-ice-rule{top:39%}
 @media(max-width:480px){.game-overlay p{line-height:1.35}.game-overlay h2{margin-bottom:2px}.overlay-glyph{margin-bottom:2px}.overlay-ice-rule{margin-top:0}.game-overlay{top:50.5%}.game-overlay.has-ice-rule{top:50.5%}}
+@media(max-width:480px){.overlay-ice-rule{display:none}#game-instructions{display:block}}
