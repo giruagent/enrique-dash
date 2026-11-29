@@ -51,10 +51,17 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 106 BPM with the existing sixteen-step procedural motif.
 
 ### 06 — Glacier Gallery (106 units)
-- **Signature:** Glacier Gallery
+- **Signature:** 9 inputs over 106 units at 8.4: 3 hazard groups, 4 gaps, 2 enemies, a snowdrift at 67.8, a pond at 60.6, 2 shards.
 - **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.71 inputs/s, measured 0.72; 4 open gaps and 1 kerb.
-- **Design hook:** Glacier Gallery
+- **Design hook:** Glacier Gallery runs 0.71 inputs per second: the drift at 67.8 ends the slide the pond before it starts; the frost-slime, penguin-sentry give the ice world its fauna; 1 platform break the flat.
 - **Layout:** Hazard groups at 72, 88.22, 95.92; gaps at 10.08 (2.5), 30.7 (2.5), 47.5 (2.5), 75.82 (2.5); platforms: kerb at 61.5, width 4.5, height 0.45; portals: float at 32.71; enemies: frost-slime at 26.88, penguin-sentry at 55.2; shards: 9.91 (height 1.85), 63.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 108 BPM with the existing sixteen-step procedural motif.
+
+### 07 — Icefall Alley (105 units)
+- **Signature:** Icefall Alley
+- **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.73 inputs/s, measured 0.75; 4 open gaps and 1 kerb.
+- **Design hook:** Icefall Alley
+- **Layout:** Hazard groups at 34.99, 59.78, 74.8; gaps at 10.2 (2.5), 51.99 (2.5), 78.37 (2.5), 86.21 (2.5); platforms: kerb at 65, width 4.5, height 0.45; portals: float at 37.03; enemies: frost-slime at 94, penguin-sentry at 27.2; shards: 10.04 (height 1.85), 67.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 108 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
