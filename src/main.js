@@ -505,24 +505,42 @@ function stopRenderLoop() {
   clock?.stop();
 }
 
+// Dev-only frame budget: our simulation, our animation/particles, and the draw call, kept separate so
+// a slow device can be blamed on the right thing. Averages are smoothed over ~10 frames.
+const frameCost = { update: 0, animation: 0, render: 0 };
+const frameCostEnabled = import.meta.env.DEV;
+const mark = () => (frameCostEnabled ? performance.now() : 0);
+const smooth = (previous, sample) => previous * .9 + sample * .1;
+
 function draw() {
   raf = null;
   if (!renderer || graphicsUnavailable) return;
   const dt = Math.min(clock.getDelta(), .04);
+  let start = mark();
   if (running) {
     simulationTime += dt;
     update(dt);
   } else if (dead || completed) {
     simulationTime += dt;
   }
+  let split = mark();
   if (running || dead || completed) {
     updateAnimation(dt);
     particlePool?.update(dt);
+    let animated = mark();
     renderScene();
+    let rendered = mark();
+    if (frameCostEnabled) {
+      frameCost.update = smooth(frameCost.update, split - start);
+      frameCost.animation = smooth(frameCost.animation, animated - split);
+      frameCost.render = smooth(frameCost.render, rendered - animated);
+    }
     raf = requestAnimationFrame(draw);
     return;
   }
+  start = mark();
   renderScene();
+  if (frameCostEnabled) frameCost.render = smooth(frameCost.render, mark() - start);
 }
 
 function update(dt) {
@@ -3326,6 +3344,7 @@ if (import.meta.env.DEV) {
     started,
     simulationTime,
     renderLoopActive: raf != null,
+    frameCost: { update: +frameCost.update.toFixed(2), animation: +frameCost.animation.toFixed(2), render: +frameCost.render.toFixed(2) },
     // Dev-only: GPU-side counts. A growing geometry/material total across course loads is a leak.
     rendererInfo: renderer ? { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, calls: renderer.info.render.calls } : null,
     featureCounts: {
