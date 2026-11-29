@@ -1,5 +1,6 @@
 // Ice Road is a fourth campaign. Its courses carry their palette, scenery and slick surface
 // explicitly so an ice course can never inherit another campaign's environment by accident.
+import { getEnemyProfile, getObstacleProfile } from './game-logic.js';
 import { validateLevels as validateCourseCatalog } from './levels.js';
 
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -162,7 +163,7 @@ export const iceLevels = [
     environment: 'ice-glacier-gallery',
     scenery: 'ice',
     slick: [{ at: 60.6, width: 6 }],
-    drifts: [{ at: 67.8, width: 2.8 }],
+    drifts: [{ at: 16, width: 2.8 }],
     palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
     signature: '9 inputs over 106 units at 8.4: 3 hazard groups, 4 gaps, 2 enemies, a snowdrift at 67.8, a pond at 60.6, 2 shards.',
     designHook: 'Glacier Gallery runs 0.71 inputs per second: the drift at 67.8 ends the slide the pond before it starts; the frost-slime, penguin-sentry give the ice world its fauna; 1 platform break the flat.',
@@ -281,10 +282,10 @@ export const iceLevels = [
     hazardStyle: 'icicle-fence',
     obstacles: [[18.63, 1], [43.85, 2], [68.59, 1], [79.21, 1]],
     gaps: [{ at: 35.79, width: 2.5 }, { at: 60.52, width: 2.5 }, { at: 83.28, width: 2.5 }, { at: 91.57, width: 2.5 }],
-    platforms: [{ at: 24, width: 4.5, height: 0.45, kind: 'kerb' }],
+    platforms: [{ at: 49.5, width: 4.5, height: 0.45, kind: 'kerb' }],
     portals: [{ at: 22.4, type: 'float' }, { at: 70.93, type: 'spring' }],
     enemies: [{ at: 99.64, type: 'frost-slime' }, { at: 10.56, type: 'crystal-wisp' }],
-    collectibles: [{ at: 9.26, height: 1.85 }, { at: 17.33, height: 1.85 }, { at: 26.25, height: 1.65 }],
+    collectibles: [{ at: 9.26, height: 1.85 }, { at: 17.33, height: 1.85 }, { at: 51.75, height: 1.65 }],
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 112, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
   },
@@ -385,7 +386,7 @@ export const iceLevels = [
     checkpointMinimumLength: 78,
     environment: 'ice-aurora-arch',
     scenery: 'ice',
-    slick: [{ at: 107.73, width: 6 }],
+    slick: [{ at: 109.23, width: 4.5 }],
     drifts: [],
     palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
     signature: '13 inputs over 131 units at 9.2: 5 hazard groups, 4 gaps, 3 enemies, a pond at 25.67, 5 shards.',
@@ -441,18 +442,18 @@ export const iceLevels = [
     checkpointMinimumLength: 78,
     environment: 'ice-the-summit-steps',
     scenery: 'ice',
-    slick: [{ at: 26, width: 6 }],
+    slick: [{ at: 17.74, width: 6 }],
     drifts: [{ at: 40, width: 2.8 }],
     palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
     signature: '19 inputs over 145 units at 9.4: 8 hazard groups, 4 gaps, 3 enemies, a snowdrift at 40, a pond at 17.74, 5 shards.',
     designHook: 'The Summit Steps runs 1.23 inputs per second: the drift at 40 ends the slide the pond before it starts; the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.',
     hazardStyle: 'icicle-fence',
-    obstacles: [[19.9, 2], [67.11, 1], [84.39, 1], [93.01, 1], [114.44, 1], [115.44, 1], [125.1, 1], [133.72, 1]],
-    gaps: [{ at: 36.82, width: 2.5 }, { at: 58.49, width: 2.5 }, { at: 75.77, width: 2.5 }, { at: 103.75, width: 4.9 }],
-    platforms: [{ at: 103.75, width: 2.5, height: 0.5, kind: 'island' }, { at: 25.5, width: 4.5, height: 0.45, kind: 'hover' }, { at: 43.18, width: 4.5, height: 0.45, kind: 'perch' }],
-    portals: [{ at: 50.92, type: 'float' }, { at: 97.52, type: 'dash' }],
-    enemies: [{ at: 124.1, type: 'icicle-bat', height: 1.05 }, { at: 11.28, type: 'frost-slime' }, { at: 45.43, type: 'snowman-brute' }],
-    collectibles: [{ at: 9.92, height: 1.85 }, { at: 19.04, height: 1.77 }, { at: 35.58, height: 1.85 }, { at: 105, height: 1.7 }, { at: 27.75, height: 1.65 }],
+    obstacles: [[12.28, 1], [37.82, 1], [55.52, 2], [73, 1], [81.61, 2], [113.97, 2], [131.44, 1], [132.44, 2]],
+    gaps: [{ at: 29.2, width: 2.5 }, { at: 46.91, width: 2.5 }, { at: 64.38, width: 2.5 }, { at: 92.6, width: 4.9 }],
+    platforms: [{ at: 92.6, width: 2.5, height: 0.5, kind: 'island' }, { at: 17, width: 4.5, height: 0.45, kind: 'hover' }, { at: 101.03, width: 4.5, height: 0.45, kind: 'perch' }],
+    portals: [{ at: 39.82, type: 'float' }, { at: 84.03, type: 'dash' }],
+    enemies: [{ at: 122.82, type: 'icicle-bat', height: 1.05 }, { at: 11.28, type: 'frost-slime' }, { at: 103.28, type: 'snowman-brute' }],
+    collectibles: [{ at: 10.31, height: 1.81 }, { at: 28.21, height: 1.85 }, { at: 36.22, height: 1.85 }, { at: 93.85, height: 1.7 }, { at: 19.25, height: 1.65 }],
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 120, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
   },
@@ -497,7 +498,7 @@ export const iceLevels = [
     checkpointMinimumLength: 78,
     environment: 'ice-crystal-cathedral',
     scenery: 'ice',
-    slick: [{ at: 25.19, width: 6 }, { at: 109, width: 6 }],
+    slick: [{ at: 25.19, width: 6 }],
     drifts: [],
     palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
     signature: '16 inputs over 142 units at 9.55: 8 hazard groups, 4 gaps, 3 enemies, a pond at 25.19, 5 shards.',
@@ -525,18 +526,18 @@ export const iceLevels = [
     checkpointMinimumLength: 78,
     environment: 'ice-north-wind',
     scenery: 'ice',
-    slick: [{ at: 23.44, width: 6 }],
+    slick: [{ at: 17.68, width: 6 }],
     drifts: [],
     palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
     signature: '21 inputs over 149 units at 9.6: 9 hazard groups, 4 gaps, 3 enemies, a pond at 23.44, 4 shards.',
     designHook: 'North Wind runs 1.35 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.',
     hazardStyle: 'icicle-fence',
-    obstacles: [[20.32, 1], [41.35, 2], [67.9, 2], [85.65, 1], [94.44, 2], [116.45, 1], [117.45, 2], [127.4, 1], [136.2, 2]],
-    gaps: [{ at: 32.55, width: 2.5 }, { at: 50.3, width: 2.5 }, { at: 76.85, width: 2.5 }, { at: 105.54, width: 4.9 }],
-    platforms: [{ at: 105.54, width: 2.5, height: 0.5, kind: 'island' }, { at: 23, width: 4.5, height: 0.45, kind: 'hover' }, { at: 56.85, width: 4.5, height: 0.45, kind: 'perch' }],
-    portals: [{ at: 45.56, type: 'float' }, { at: 99.66, type: 'dash' }],
-    enemies: [{ at: 126.4, type: 'icicle-bat', height: 1.05 }, { at: 11.52, type: 'frost-slime' }, { at: 59.1, type: 'snowman-brute' }],
-    collectibles: [{ at: 10.03, height: 1.85 }, { at: 18.91, height: 1.85 }, { at: 106.79, height: 1.7 }, { at: 25.25, height: 1.65 }],
+    obstacles: [[12.52, 1], [37.64, 1], [57.67, 2], [84.31, 2], [106.44, 1], [117.35, 2], [135.2, 1], [136.2, 2]],
+    gaps: [{ at: 28.84, width: 2.5 }, { at: 48.87, width: 2.5 }, { at: 66.72, width: 2.5 }, { at: 95.53, width: 4.9 }],
+    platforms: [{ at: 95.53, width: 2.5, height: 0.5, kind: 'island' }, { at: 17, width: 4.5, height: 0.45, kind: 'hover' }, { at: 73.27, width: 4.5, height: 0.45, kind: 'perch' }],
+    portals: [{ at: 40.11, type: 'float' }, { at: 86.78, type: 'dash' }],
+    enemies: [{ at: 126.4, type: 'icicle-bat', height: 1.05 }, { at: 11.52, type: 'frost-slime' }, { at: 75.52, type: 'snowman-brute' }],
+    collectibles: [{ at: 10.57, height: 1.81 }, { at: 27.48, height: 1.85 }, { at: 96.78, height: 1.7 }, { at: 19.25, height: 1.65 }],
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 124, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
   },
@@ -553,18 +554,18 @@ export const iceLevels = [
     checkpointMinimumLength: 78,
     environment: 'ice-aurora-crown',
     scenery: 'ice',
-    slick: [{ at: 23.59, width: 6 }, { at: 114, width: 6 }],
+    slick: [{ at: 26.42, width: 6 }],
     drifts: [],
     palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
     signature: '16 inputs over 148 units at 9.7: 8 hazard groups, 4 gaps, 3 enemies, a pond at 23.59, 5 shards.',
     designHook: 'Aurora Crown runs 1.05 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.',
     hazardStyle: 'icicle-fence',
-    obstacles: [[20.53, 1], [41.54, 2], [81.71, 1], [82.71, 1], [100.65, 1], [109.54, 1], [127.47, 1], [136.36, 1]],
-    gaps: [{ at: 32.65, width: 2.5 }, { at: 52.75, width: 4.9 }, { at: 72.82, width: 2.5 }, { at: 91.75, width: 2.5 }],
-    platforms: [{ at: 52.75, width: 2.5, height: 0.5, kind: 'island' }, { at: 23, width: 4.5, height: 0.45, kind: 'hover' }, { at: 61.53, width: 4.5, height: 0.45, kind: 'perch' }],
-    portals: [{ at: 45.13, type: 'dash' }, { at: 85.61, type: 'shield' }],
-    enemies: [{ at: 118.58, type: 'icicle-bat', height: 1.05 }, { at: 11.64, type: 'frost-slime' }, { at: 63.78, type: 'snowman-brute' }],
-    collectibles: [{ at: 10.15, height: 1.85 }, { at: 19.04, height: 1.85 }, { at: 30.98, height: 1.85 }, { at: 54, height: 1.7 }, { at: 25.25, height: 1.65 }],
+    obstacles: [[20.53, 2], [71.97, 1], [89.8, 1], [98.69, 1], [116.53, 1], [117.53, 1], [127.47, 1], [136.36, 1]],
+    gaps: [{ at: 37.02, width: 2.5 }, { at: 60.94, width: 4.9 }, { at: 80.91, width: 2.5 }, { at: 107.63, width: 2.5 }],
+    platforms: [{ at: 60.94, width: 2.5, height: 0.5, kind: 'island' }, { at: 26, width: 4.5, height: 0.45, kind: 'hover' }, { at: 43.66, width: 4.5, height: 0.45, kind: 'perch' }],
+    portals: [{ at: 52.22, type: 'dash' }, { at: 102.45, type: 'shield' }],
+    enemies: [{ at: 126.47, type: 'icicle-bat', height: 1.05 }, { at: 11.64, type: 'frost-slime' }, { at: 45.91, type: 'snowman-brute' }],
+    collectibles: [{ at: 10.15, height: 1.85 }, { at: 19.68, height: 1.79 }, { at: 35.64, height: 1.85 }, { at: 62.19, height: 1.7 }, { at: 28.25, height: 1.65 }],
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 126, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
   },
@@ -576,16 +577,82 @@ export const iceLevels = [
 export const SLICK_GRIP_CLEARANCE = 3;
 export const SLICK_OPENING_GRIP = 12;
 
-export function slickGapClearance(level) {
+// Obstacle groups are authored as `[at, count, skin?]` with one unit every 1.28 units. The collision
+// box comes from the group's resolved skin, so a pond is measured against the box the runner actually
+// hits, never against the authored centre.
+const OBSTACLE_SPACING = 1.28;
+
+function hazardSpan(level, group) {
+  const [at, count] = group;
+  const halfWidth = getObstacleProfile(level, group).width / 2;
+  return {
+    kind: 'hazard',
+    ref: group,
+    start: at - halfWidth,
+    end: at + (count - 1) * OBSTACLE_SPACING + halfWidth,
+  };
+}
+
+function enemySpan(enemy) {
+  const halfWidth = getEnemyProfile(enemy.type).width / 2;
+  return { kind: 'enemy', ref: enemy, start: enemy.at - halfWidth, end: enemy.at + halfWidth };
+}
+
+/**
+ * Every authored feature a pond or drift must keep clear of, resolved to the interval it occupies.
+ * Hazards and enemies use their collision profiles; gaps, platforms, drifts and ponds are already
+ * edges. Both the validator and the placement passes read these spans, so a width can never be
+ * guessed differently in two places. A carry gap stays in the list with its flag: callers that
+ * enforce the grip zone drop it explicitly (the one allowed exception), while placement code keeps
+ * it as a reserved span.
+ */
+export function iceFeatureSpans(level, { ponds = true } = {}) {
+  const spans = [];
+  for (const gap of level.gaps ?? []) {
+    spans.push({ kind: 'gap', ref: gap, carry: Boolean(gap.carry), start: gap.at, end: gap.at + gap.width });
+  }
+  for (const group of level.obstacles ?? []) spans.push(hazardSpan(level, group));
+  for (const enemy of level.enemies ?? []) spans.push(enemySpan(enemy));
+  for (const platform of level.platforms ?? []) {
+    spans.push({ kind: 'platform', ref: platform, start: platform.at, end: platform.at + platform.width });
+  }
+  for (const drift of level.drifts ?? []) {
+    spans.push({ kind: 'drift', ref: drift, start: drift.at, end: drift.at + drift.width });
+  }
+  if (ponds) {
+    for (const pond of level.slick ?? []) {
+      spans.push({ kind: 'pond', ref: pond, start: pond.at, end: pond.at + pond.width });
+    }
+  }
+  return spans;
+}
+
+/** Signed distance between two intervals: positive apart, zero touching, negative overlapping. */
+export function spanClearance(start, end, span) {
+  if (span.end <= start) return start - span.end;
+  if (span.start >= end) return span.start - end;
+  return -(Math.min(end, span.end) - Math.max(start, span.start));
+}
+
+/**
+ * The grip-zone check: the closest a pond may come to any gap edge, hazard box or enemy box. A
+ * carry gap is the single exception — its takeoff is deliberately on the pond — so it is skipped
+ * here and proven the other way round by validateCarryGaps.
+ */
+export function slickClearance(level) {
+  const spans = iceFeatureSpans(level, { ponds: false });
+  const always = spans.filter((span) => span.kind === 'hazard' || span.kind === 'enemy' || (span.kind === 'gap' && !span.carry));
+  const carryGaps = spans.filter((span) => span.kind === 'gap' && span.carry);
   let minimum = Infinity;
   for (const slick of level.slick ?? []) {
-    // A carry gap is the one place a pond is *meant* to end on the edge: the jump only reaches the
-    // far side because the takeoff happens on ice. It is verified the other way round instead.
-    for (const gap of (level.gaps ?? []).filter((entry) => !entry.carry)) {
-      const clearance = slick.at >= gap.at + gap.width
-        ? slick.at - (gap.at + gap.width)
-        : gap.at - (slick.at + slick.width);
-      minimum = Math.min(minimum, clearance);
+    const start = slick.at;
+    const end = slick.at + slick.width;
+    for (const span of always) minimum = Math.min(minimum, spanClearance(start, end, span));
+    for (const span of carryGaps) {
+      // Only the pond that ends on this carry gap's takeoff edge is allowed inside its grip zone;
+      // any other pond still keeps the full 3 units.
+      if (Math.abs(end - span.start) < .35) continue;
+      minimum = Math.min(minimum, spanClearance(start, end, span));
     }
   }
   return minimum;
@@ -625,8 +692,15 @@ export function validateLevels(list, { expected = 20 } = {}) {
         throw new Error(`${level.name} lets the ice run into the finish.`);
       }
     }
-    if (slickGapClearance(level) < SLICK_GRIP_CLEARANCE) {
-      throw new Error(`${level.name} puts slick within ${SLICK_GRIP_CLEARANCE} units of a gap edge.`);
+    for (const gap of level.gaps) {
+      if (!gap.carry) continue;
+      // The exception is only legal while the pond really ends on the takeoff edge: otherwise the
+      // gap would skip the clearance check without carrying anything.
+      const onEdge = level.slick.some((slick) => Math.abs(slick.at + slick.width - gap.at) < .35);
+      if (!onEdge) throw new Error(`${level.name}: the carry gap at ${gap.at} needs a pond ending on its edge.`);
+    }
+    if (slickClearance(level) < SLICK_GRIP_CLEARANCE) {
+      throw new Error(`${level.name} puts slick within ${SLICK_GRIP_CLEARANCE} units of a gap edge, hazard or enemy.`);
     }
   }
   return valid;

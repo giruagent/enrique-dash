@@ -4,7 +4,7 @@ import { jumpTuning, motionTuning, portalEffects } from '../src/game-logic.js';
 import { levels, validateLevels } from '../src/levels.js';
 import { woolLevels } from '../src/levels-wool.js';
 import { lavaLevels } from '../src/levels-lava.js';
-import { iceLevels, SLICK_GRIP_CLEARANCE, SLICK_OPENING_GRIP } from '../src/levels-ice.js';
+import { iceLevels, SLICK_GRIP_CLEARANCE, SLICK_OPENING_GRIP, slickClearance } from '../src/levels-ice.js';
 import { playLevel } from './auto-player.mjs';
 import { analyzeLevel } from './level-report.mjs';
 import { beatWindows, courseSpeedTimeline, jumpHeightAt, jumpReach, jumpRiseTime } from './level-physics.mjs';
@@ -339,8 +339,9 @@ function article(word) {
 }
 
 // Ice Road ponds live on long grip straights, never beside a takeoff that has to be precise. The
-// widest clear interval after the opening grip strip gets one pond, and the 3.0-unit clearance is
-// checked against every gap and hazard edge before it is accepted.
+// widest clear interval after the opening grip strip gets one pond, and the same shared
+// slickClearance() the validator uses checks the 3.0-unit grip zone against the real gap edges,
+// hazard boxes and enemy boxes before the pond is accepted.
 function placeSlick(layout, width = 6) {
   const blockers = beatWindows(layout)
     .filter(({ kind }) => kind === 'hazard' || kind === 'gap' || kind === 'enemy')
@@ -358,21 +359,17 @@ function placeSlick(layout, width = 6) {
     .map(([start, end]) => ({ start, end, span: end - start }))
     .filter(({ span }) => span >= width + SLICK_GRIP_CLEARANCE * 2)
     .sort((a, b) => b.span - a.span || a.start - b.start);
-  if (!usable.length) return false;
-  const [interval] = usable;
-  const at = round(interval.start + (interval.span - width) / 2);
-  const slick = { at, width };
-  const clearances = [];
-  for (const gap of layout.gaps) {
-    clearances.push(slick.at >= gap.at + gap.width ? slick.at - (gap.at + gap.width) : gap.at - (slick.at + slick.width));
+  // The interval list is measured from beat centres, so the widest one can still leave the pond
+  // inside a hazard's or enemy's collision box. Walk the intervals until one passes the shared
+  // clearance check; rejecting the whole course instead would needlessly discard a legal variant.
+  for (const interval of usable) {
+    const at = round(interval.start + (interval.span - width) / 2);
+    const trial = { ...layout, slick: [{ at, width }] };
+    if (slickClearance(trial) < SLICK_GRIP_CLEARANCE) continue;
+    layout.slick = trial.slick;
+    return true;
   }
-  for (const [hazardAt, count] of layout.obstacles) {
-    const end = hazardAt + (count - 1) * 1.28;
-    clearances.push(slick.at >= end ? slick.at - end : hazardAt - (slick.at + slick.width));
-  }
-  if (clearances.some((clearance) => clearance < SLICK_GRIP_CLEARANCE)) return false;
-  layout.slick = [slick];
-  return true;
+  return false;
 }
 
 function phraseCopy(level) {
@@ -647,6 +644,9 @@ export function buildCandidate(base, brief, index, totalBeats, variant, options 
     enemies: [],
     collectibles: [],
     slick: [],
+    // A drift is a feature-pass result, not authored rhythm. Carrying the previous file's drift
+    // back into the placement blockers made a second composition pick a different spot.
+    drifts: [],
   };
   const beats = [];
   const portalFractions = new Map();

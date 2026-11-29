@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validateLevels } from '../src/levels.js';
+import { SLICK_GRIP_CLEARANCE, iceFeatureSpans, spanClearance } from '../src/levels-ice.js';
 import { campaignConfig, composeLevels, readCampaignArgument, renderLevelFile, rewriteLevels, renderDesignPlan } from './compose-levels.mjs';
 import { playLevel } from './auto-player.mjs';
 import { analyzeLevel } from './level-report.mjs';
@@ -952,17 +953,15 @@ function placeIceDrift(level, index, catalog, config) {
   const candidates = [];
   if (pond) candidates.push(round(pond.at + pond.width + 1.2));
   for (let at = 16; at <= level.length - 16; at += 1.5) candidates.push(round(at));
+  const spans = iceFeatureSpans(level);
   for (const at of candidates) {
     const width = 2.8;
     const start = at;
     const end = at + width;
-    const spans = [
-      ...level.gaps.map((gap) => [gap.at, gap.at + gap.width]),
-      ...level.obstacles.map(([obstacleAt]) => [obstacleAt, obstacleAt + 1]),
-      ...level.platforms.map((platform) => [platform.at, platform.at + platform.width]),
-      ...(level.slick ?? []).map((other) => [other.at, other.at + other.width]),
-    ];
-    if (spans.some(([from, to]) => start < to + .9 && end > from - .9)) continue;
+    // The drift is a surface, not a ledge: it may sit 1.2 after the pond and close to the next gap
+    // as long as it never touches a beat. The tolerance keeps an exact .9-unit fit from being lost to
+    // floating-point subtraction (23.5 + 2.8 against 27.2 - .9).
+    if (spans.some((span) => spanClearance(start, end, span) < .9 - 1e-9)) continue;
     const trial = clone(level);
     trial.drifts = [{ at, width }];
     if (keep(catalog, trial, index, config)) return trial;
@@ -973,74 +972,79 @@ function placeIceDrift(level, index, catalog, config) {
 // A carry gap is the level design that makes the mechanic load-bearing in a real course: the gap is
 // wider than the grip reach and narrower than the carry reach, so it is only crossable because the
 // takeoff happens on the pond. Both halves are checked here — completed with ice, dead without it.
+// Every span comes from iceFeatureSpans(), so the same hazard/enemy boxes the validator uses also
+// gate the placement. The pond ends on the gap edge and may be narrowed to fit the grip zone; 4.5 u
+// still lets even the fastest tier build its full carry before the takeoff.
 function applyIceCarryGap(level, index, catalog, config) {
   const brief = config.blueprint[index] ?? {};
   if (!brief.vocabulary?.carryGap) return level;
   const airtime = .678;
   const gripReach = level.speed * airtime;
+  const pondWidths = [6, 5, 4.5];
   // The gap has to beat the grip reach and stay inside the carry reach. Sweep the few widths that
   // sit in that window instead of trusting one formula: the sweet spot depends on the beats around.
   const widths = [.2, .35, .5].map((slack) => round(gripReach + slack, 1));
   for (const [gapIndex, gap] of level.gaps.entries()) {
     if (gap.at < 24 || gap.at > level.length - 20) continue;
-    const pondAt = round(gap.at - 6);
-    const spans = [
-      ...level.obstacles.map(([obstacleAt]) => [obstacleAt, obstacleAt + 1]),
-      ...level.platforms.map((platform) => [platform.at, platform.at + platform.width]),
-      ...level.gaps.filter((other) => other !== gap).map((other) => [other.at, other.at + other.width]),
-    ];
-    if (spans.some(([from, to]) => pondAt < to + 1.2 && pondAt + 6 > from - 1.2)) continue;
-    for (const width of widths) {
-    const trial = clone(level);
-    const delta = width - gap.width;
-    trial.gaps = trial.gaps.map((entry, position) => (position === gapIndex ? { ...entry, width, carry: true } : entry));
-    // The wider hole pushes everything after it back by the same amount: the landing clearance the
-    // validator enforces is measured against the next beat, so the beat has to move with the edge.
-    const shift = (value) => round(value + delta);
-    trial.gaps = trial.gaps.map((entry) => (entry.at > gap.at ? { ...entry, at: shift(entry.at) } : entry));
-    trial.obstacles = trial.obstacles.map(([obstacleAt, count, ...rest]) => (obstacleAt > gap.at ? [shift(obstacleAt), count, ...rest] : [obstacleAt, count, ...rest]));
-    trial.enemies = trial.enemies.map((enemy) => (enemy.at > gap.at ? { ...enemy, at: shift(enemy.at) } : enemy));
-    trial.platforms = trial.platforms.map((platform) => (platform.at > gap.at ? { ...platform, at: shift(platform.at) } : platform));
-    trial.portals = trial.portals.map((portal) => (portal.at > gap.at ? { ...portal, at: shift(portal.at) } : portal));
-    trial.collectibles = trial.collectibles.map((shard) => (shard.at > gap.at ? { ...shard, at: shift(shard.at) } : shard));
-    const lastFeature = Math.max(
-      ...trial.obstacles.map(([obstacleAt]) => obstacleAt),
-      ...trial.gaps.map((entry) => entry.at + entry.width),
-      ...trial.enemies.map((enemy) => enemy.at),
+    // The gap this pond is designed for is the one allowed exception, so it is the only span left
+    // out. Hazards, enemies and every other gap keep the full 3-unit grip zone.
+    const spans = iceFeatureSpans(level, { ponds: false }).filter((span) => span.ref !== gap);
+    const gapClearance = (span) => (
+      span.kind === 'gap' || span.kind === 'hazard' || span.kind === 'enemy'
+        ? SLICK_GRIP_CLEARANCE
+        : 1.2
     );
-    if (lastFeature > level.length - 2) continue;
-    trial.slick = [{ at: pondAt, width: 6 }];
-    if (!keep(catalog, trial, index, config)) continue;
-    const withIce = playLevel(trial);
-    if (!withIce.completed || withIce.deaths > 0) continue;
-    const withoutIce = playLevel({ ...trial, slick: [] });
-    if (withoutIce.completed) continue;
-    // The drifting pass may have left a pond that now clashes with the wider gap: keep only the one
-    // on the edge, which is the only one the design needs.
-    return trial;
+    const pondWidth = pondWidths.find((candidate) => {
+      const start = round(gap.at - candidate);
+      return spans.every((span) => spanClearance(start, start + candidate, span) >= gapClearance(span));
+    });
+    if (!pondWidth) continue;
+    const pondAt = round(gap.at - pondWidth);
+    for (const width of widths) {
+      const trial = clone(level);
+      const delta = width - gap.width;
+      trial.gaps = trial.gaps.map((entry, position) => (position === gapIndex ? { ...entry, width, carry: true } : entry));
+      // The wider hole pushes everything after it back by the same amount: the landing clearance the
+      // validator enforces is measured against the next beat, so the beat has to move with the edge.
+      const shift = (value) => round(value + delta);
+      trial.gaps = trial.gaps.map((entry) => (entry.at > gap.at ? { ...entry, at: shift(entry.at) } : entry));
+      trial.obstacles = trial.obstacles.map(([obstacleAt, count, ...rest]) => (obstacleAt > gap.at ? [shift(obstacleAt), count, ...rest] : [obstacleAt, count, ...rest]));
+      trial.enemies = trial.enemies.map((enemy) => (enemy.at > gap.at ? { ...enemy, at: shift(enemy.at) } : enemy));
+      trial.platforms = trial.platforms.map((platform) => (platform.at > gap.at ? { ...platform, at: shift(platform.at) } : platform));
+      trial.portals = trial.portals.map((portal) => (portal.at > gap.at ? { ...portal, at: shift(portal.at) } : portal));
+      trial.collectibles = trial.collectibles.map((shard) => (shard.at > gap.at ? { ...shard, at: shift(shard.at) } : shard));
+      const lastFeature = Math.max(
+        ...trial.obstacles.map(([obstacleAt]) => obstacleAt),
+        ...trial.gaps.map((entry) => entry.at + entry.width),
+        ...trial.enemies.map((enemy) => enemy.at),
+      );
+      if (lastFeature > level.length - 2) continue;
+      trial.slick = [{ at: pondAt, width: pondWidth }];
+      if (!keep(catalog, trial, index, config)) continue;
+      const withIce = playLevel(trial);
+      if (!withIce.completed || withIce.deaths > 0) continue;
+      const withoutIce = playLevel({ ...trial, slick: [] });
+      if (withoutIce.completed) continue;
+      // The drifting pass may have left a pond that now clashes with the wider gap: keep only the one
+      // on the edge, which is the only one the design needs.
+      return trial;
     }
   }
   return level;
 }
 
 // From the third tier on, one pond per course is not enough ice: add a second one in a wide grip
-// straight, keeping the same 3-unit rule the composer enforces.
+// straight, keeping the same 3-unit rule the composer enforces. The span list includes the real
+// hazard and enemy boxes (not just their centres) and covers gaps, platforms, drifts and the pond
+// already on the course, so the new pond cannot land inside a beat.
 function addSecondPond(level, index, catalog, config) {
   if (config.tierFor(index) < 3) return level;
   if ((level.slick ?? []).length !== 1) return level;
   const width = 6;
-  const spans = [
-    ...level.gaps.map((gap) => [gap.at, gap.at + gap.width]),
-    ...level.obstacles.map(([obstacleAt]) => [obstacleAt, obstacleAt + 1]),
-    ...level.platforms.map((platform) => [platform.at, platform.at + platform.width]),
-    ...(level.drifts ?? []).map((drift) => [drift.at, drift.at + drift.width]),
-    ...level.slick.map((pond) => [pond.at, pond.at + pond.width]),
-  ];
+  const spans = iceFeatureSpans(level);
   for (let at = 16; at <= level.length - 16; at += 1) {
     const candidateAt = round(at);
-    const edges = [candidateAt, candidateAt + width];
-    const clash = spans.some(([from, to]) => edges.some((edge) => edge > from - 3 && edge < to + 3));
-    if (clash) continue;
+    if (spans.some((span) => spanClearance(candidateAt, candidateAt + width, span) < SLICK_GRIP_CLEARANCE)) continue;
     const trial = clone(level);
     trial.slick = [...trial.slick, { at: candidateAt, width }];
     if (keep(catalog, trial, index, config)) return trial;
