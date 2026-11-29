@@ -37,11 +37,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 104 BPM with the existing sixteen-step procedural motif.
 
 ### 04 — Sleet Steps (84 units)
-- **Signature:** Sleet Steps
+- **Signature:** 7 inputs over 84 units at 8.2: 3 hazard groups, 3 gaps, 1 enemy, a pond at 40.03, 1 shard.
 - **Rhythm:** 1 + 2 + 2 + 2 input beats; target 0.68 inputs/s, measured 0.69; 3 open gaps.
-- **Design hook:** Sleet Steps
+- **Design hook:** Sleet Steps runs 0.68 inputs per second: the frost-slime give the ice world its fauna.
 - **Layout:** Hazard groups at 34.64, 59.02, 74.16; gaps at 27.06 (2.5), 51.43 (2.5), 66.58 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.84; shards: 8.72 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 104 BPM with the existing sixteen-step procedural motif.
+
+### 05 — Penguin Parade (84 units)
+- **Signature:** Penguin Parade
+- **Rhythm:** 1 + 2 + 2 + 2 input beats; target 0.69 inputs/s, measured 0.70; 3 open gaps and 1 kerb.
+- **Design hook:** Penguin Parade
+- **Layout:** Hazard groups at 34.21, 58.45, 74.04; gaps at 26.56 (2.5), 50.81 (2.5), 66.39 (2.5); platforms: kerb at 39, width 4.5, height 0.45; portals: none; enemies: frost-slime at 9.96; shards: 8.79 (height 1.85), 41.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 106 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
