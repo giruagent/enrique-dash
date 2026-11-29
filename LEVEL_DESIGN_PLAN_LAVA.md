@@ -65,11 +65,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 118 BPM with the existing sixteen-step procedural motif.
 
 ### 08 — Furnace Flats (104 units)
-- **Signature:** A magma spike group into an open gap.
+- **Signature:** Furnace Flats: geysers at 18 and 65, a float over the flats, and a hopping flame burning at 27.2.
 - **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.74 inputs/s, measured 0.74; 4 open gaps and 2 geysers.
 - **Design hook:** Furnace Flats lays out 4 magma spike groups, 4 open gaps, 1 portal (float), 1 crawler and 1 shard.
 - **Layout:** Hazard groups at 34.99 [magma-spike], 59.78 [obsidian-block], 73.51 [fire-jet]; gaps at 10.2 (2.5), 51.99 (2.5), 77.37 (2.5), 85.21 (2.5); platforms: bounce at 18, width 3.5, height 0.35; bounce at 65, width 3.5, height 0.35; portals: float at 37.03; enemies: cinder at 93, spark-hopper at 27.2; shards: 10.04 (height 1.85), 19.97 (height 1.21, arc of 2), 21.6 (height 1.45). arches: none; pom-poms: 0
 - **Audio:** 120 BPM with the existing sixteen-step procedural motif.
+
+### 09 — Charred Causeway (108 units)
+- **Signature:** A magma spike run of 5 hazard groups over 4 open gaps, every landing clear.
+- **Rhythm:** 1 + 1 + 1 + 1 + 2 + 2 + 2 input beats; target 0.80 inputs/s, measured 0.83; 4 open gaps and 1 kerb and 1 geyser.
+- **Design hook:** Charred Causeway lays out 5 magma spike groups, 4 open gaps, 1 portal (dash), 1 crawler and 1 shard.
+- **Layout:** Hazard groups at 35.84 [magma-spike], 45.67 [obsidian-block], 65.26 (double) [fire-jet], 81.07 [magma-spike]; gaps at 27.09 (2.5), 55.48 (2.5), 73.19 (2.5), 89 (2.5); platforms: kerb at 15, width 4.5, height 0.45; bounce at 20.5, width 3.5, height 0.35; portals: dash at 37.02; enemies: cinder at 96.88, spark-hopper at 10.32; shards: 9.15 (height 1.85), 17.25 (height 1.65), 27.73 (height 1.38, arc of 2), 29.38 (height 1.85). arches: none; pom-poms: 0
+- **Audio:** 122 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
