@@ -43,7 +43,7 @@ export const iceBlueprint = [
   { id: 'ice-14-aurora-arch', target: 0.84, phrase: [2, 2], rest: 2.0, portals: ['float', 'dash'], shards: 3 , vocabulary: {"carryGap": 1} },
   { id: 'ice-15-whiteout-wall', target: .94, phrase: [3, 2], rest: 1.8, portals: ['spring', 'float'], shards: 2 },
   // Chapter 4 — THE SUMMIT.
-  { id: 'ice-16-the-summit-steps', target: .97, phrase: [3, 2], rest: 1.8, portals: ['float', 'dash'], shards: 3 },
+  { id: 'ice-16-the-summit-steps', target: .97, phrase: [3, 2], rest: 1.8, portals: ['float', 'dash'], shards: 3 , vocabulary: {"drift": 1} },
   { id: 'ice-17-hailstone-hall', target: .99, phrase: [3, 2], rest: 1.75, portals: ['spring', 'float'], shards: 2 },
   { id: 'ice-18-crystal-cathedral', target: 1.01, phrase: [3, 2], rest: 1.75, portals: ['dash', 'float'], shards: 3 },
   { id: 'ice-19-north-wind', target: 1.03, phrase: [3, 2], rest: 1.7, portals: ['float', 'dash'], shards: 2 },

@@ -114,11 +114,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 118 BPM with the existing sixteen-step procedural motif.
 
 ### 15 — Whiteout Wall (129 units)
-- **Signature:** Whiteout Wall
+- **Signature:** 15 inputs over 129 units at 9.3: 5 hazard groups, 5 gaps, 3 enemies, a pond at 25.05, 4 shards.
 - **Rhythm:** 2 + 2 + 3 + 3 + 3 input beats; target 0.94 inputs/s, measured 0.94; 5 open gaps and 2 hovers and 1 perch.
-- **Design hook:** Whiteout Wall
+- **Design hook:** Whiteout Wall runs 1.08 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
 - **Layout:** Hazard groups at 19.68, 44.95 (double), 74.2 (double), 91.56, 104.29; gaps at 36.42 (2.5), 65.68 (2.5), 83.03 (2.5), 95.62 (2.5), 108.52 (2.5); platforms: hover at 51.5, width 4.5, height 0.45; hover at 24.5, width 4.5, height 0.45; perch at 59.44, width 4.5, height 0.45; portals: spring at 22.53, float at 75.7; enemies: icicle-bat at 117.04, frost-slime at 11.16, snowman-brute at 61.69; shards: 9.81 (height 1.85), 18.33 (height 1.85), 53.75 (height 1.65), 26.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 118 BPM with the existing sixteen-step procedural motif.
+
+### 16 — The Summit Steps (145 units)
+- **Signature:** The Summit Steps
+- **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 0.97 inputs/s, measured 1.02; 4 open gaps and 1 island, 1 hover and 1 perch.
+- **Design hook:** The Summit Steps
+- **Layout:** Hazard groups at 12.28, 37.82, 55.52 (double), 73, 81.61 (double), 113.97 (double), 131.44, 132.44 (double); gaps at 29.2 (2.5), 46.91 (2.5), 64.38 (2.5), 92.6 (4.9); platforms: island at 92.6, width 2.5, height 0.5; hover at 17, width 4.5, height 0.45; perch at 101.03, width 4.5, height 0.45; portals: float at 39.82, dash at 84.03; enemies: icicle-bat at 122.82, frost-slime at 11.28, snowman-brute at 103.28; shards: 10.31 (height 1.81), 28.21 (height 1.85), 36.22 (height 1.85), 93.85 (height 1.7), 19.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 120 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
