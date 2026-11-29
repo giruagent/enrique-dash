@@ -128,10 +128,17 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 120 BPM with the existing sixteen-step procedural motif.
 
 ### 17 — Hailstone Hall (144 units)
-- **Signature:** Hailstone Hall
+- **Signature:** 16 inputs over 144 units at 9.5: 8 hazard groups, 4 gaps, 3 enemies, a pond at 50.11, 4 shards.
 - **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 0.99 inputs/s, measured 1.00; 4 open gaps and 2 hovers and 1 perch.
-- **Design hook:** Hailstone Hall
+- **Design hook:** Hailstone Hall runs 1.06 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
 - **Layout:** Hazard groups at 20.11 (double), 69.49, 86.96, 95.67, 113.13, 114.13, 123.89, 132.6; gaps at 36.73 (2.5), 60.79 (2.5), 78.25 (2.5), 104.43 (2.5); platforms: hover at 25.5, width 4.5, height 0.45; hover at 126, width 4.5, height 0.45; perch at 43.19, width 4.5, height 0.45; portals: spring at 51.88, float at 99.35; enemies: icicle-bat at 122.89, frost-slime at 11.4, snowman-brute at 45.44; shards: 9.99 (height 1.85), 19.27 (height 1.77), 27.75 (height 1.65), 128.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 122 BPM with the existing sixteen-step procedural motif.
+
+### 18 — Crystal Cathedral (142 units)
+- **Signature:** Crystal Cathedral
+- **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 1.01 inputs/s, measured 1.06; 4 open gaps and 1 island, 1 hover and 1 perch.
+- **Design hook:** Crystal Cathedral
+- **Layout:** Hazard groups at 20.21, 44.93 (double), 84.48, 85.48, 103.13, 104.13, 121.79, 130.54; gaps at 36.17 (2.5), 55.97 (4.9), 75.72 (2.5), 94.38 (2.5); platforms: island at 55.97, width 2.5, height 0.5; hover at 24.5, width 4.5, height 0.45; perch at 64.57, width 4.5, height 0.45; portals: dash at 50.11, float at 89.66; enemies: icicle-bat at 113.03, frost-slime at 11.46, snowman-brute at 66.82; shards: 10.08 (height 1.85), 18.75 (height 1.85), 34.84 (height 1.85), 57.22 (height 1.7), 26.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 122 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
