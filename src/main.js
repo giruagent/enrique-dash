@@ -3,7 +3,7 @@ import packageInfo from '../package.json';
 import { levelValidationError } from './levels.js';
 import { campaigns } from './campaigns.js';
 import { createLossCue, playOneShot, primeOneShot, stopOneShot } from './audio-cues.js';
-import { activeEffects, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, parseProgress, portalEffects, portalLabel, safeCheckpointDistance, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy, stepPlayerMotion } from './game-logic.js';
+import { activeEffects, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, parseProgress, portalEffects, portalLabel, safeCheckpointDistance, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy, stepPlayerMotion, visibleHalfWidth } from './game-logic.js';
 import { MusicEngine } from './music.js';
 import { createSfxEngine, nextStreak, shardChimeDegree } from './sfx.js';
 import { isNewBest, medalFor, medalLabel, streakLabel } from './medals.js';
@@ -560,6 +560,15 @@ function update(dt) {
   if (distance >= level.length) finish();
 }
 
+// The left edge of the visible world, two units behind it. Recomputed per frame because the camera
+// follows the runner and the aspect changes with the window.
+function cullBehindX() {
+  if (!camera || !player) return -9;
+  const depth = Math.hypot(camera.position.z, camera.position.y - laneY);
+  const halfWidth = visibleHalfWidth({ fovDegrees: camera.fov, aspect: camera.aspect, distance: depth });
+  return camera.position.x - halfWidth - 2;
+}
+
 function moveFeatureGroup(group, dt, speed, removeFeature) {
   for (let index = group.length - 1; index >= 0; index--) {
     const feature = group[index];
@@ -637,7 +646,9 @@ function moveFeatureGroup(group, dt, speed, removeFeature) {
     }
     if (!reducedMotion && group === portals && feature.spin) feature.spin.rotation.z += dt * 1.2;
     if (!reducedMotion && group === collectibles) feature.mesh.rotation.y += dt * .6;
-    if (feature.center + (feature.width ?? 0) / 2 < -9) {
+    // Cull only once a feature has actually left the frame: the camera sees far more to the left
+    // than the old fixed -9, and popping in view looked like a bug.
+    if (feature.center + (feature.width ?? 0) / 2 < cullBehindX()) {
       if (removeFeature === removeMeshFeature) removeFeature(feature, index, group);
       else removeFeature(feature, index);
     }
@@ -1430,8 +1441,10 @@ function buildEnemyObject(type, visuals) {
 
 function spawnFinishGate() {
   const gateWidth = 4.2;
-  const pillarWidth = .35;
-  const pillarHeight = 2.6;
+  const pillarWidth = .4;
+  // Taller than the runner by a clear margin: the gate has to read as a door to run through, not as
+  // a hurdle, and at 2.6 it was shorter than Enrique.
+  const pillarHeight = 3.9;
   const group = new THREE.Group();
   group.position.set(finishGateDistance(level) - 3, laneY, 0);
   const whiteMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: .2, roughness: .42 });
@@ -1464,7 +1477,7 @@ function spawnFinishGate() {
       new THREE.BoxGeometry(segmentWidth - .01, .38, .08),
       index % 2 === 0 ? whiteMaterial : darkMaterial,
     );
-    segment.position.set(-gateWidth / 2 + segmentWidth * (index + .5), 2.19, .06);
+    segment.position.set(-gateWidth / 2 + segmentWidth * (index + .5), 3.22, .06);
     group.add(segment);
   }
   const laneSegments = 4;
@@ -2381,7 +2394,7 @@ function finish() {
   syncPauseButton();
   playSfx('finish');
   burstFeedback({
-    position: { x: 0, y: laneY + 3.1, z: 0 },
+    position: { x: 0, y: laneY + 4.1, z: 0 },
     count: 24,
     colour: level.palette?.accent ?? GAMEPLAY_COLORS.shard,
     speed: 2.2,
