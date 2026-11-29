@@ -977,9 +977,10 @@ function applyIceCarryGap(level, index, catalog, config) {
   const brief = config.blueprint[index] ?? {};
   if (!brief.vocabulary?.carryGap) return level;
   const airtime = .678;
-  const width = round(level.speed * airtime * 1.14 - .5, 1);
   const gripReach = level.speed * airtime;
-  if (width <= gripReach + .15) return level;
+  // The gap has to beat the grip reach and stay inside the carry reach. Sweep the few widths that
+  // sit in that window instead of trusting one formula: the sweet spot depends on the beats around.
+  const widths = [.2, .35, .5].map((slack) => round(gripReach + slack, 1));
   for (const [gapIndex, gap] of level.gaps.entries()) {
     if (gap.at < 24 || gap.at > level.length - 20) continue;
     const pondAt = round(gap.at - 6);
@@ -989,8 +990,25 @@ function applyIceCarryGap(level, index, catalog, config) {
       ...level.gaps.filter((other) => other !== gap).map((other) => [other.at, other.at + other.width]),
     ];
     if (spans.some(([from, to]) => pondAt < to + 1.2 && pondAt + 6 > from - 1.2)) continue;
+    for (const width of widths) {
     const trial = clone(level);
+    const delta = width - gap.width;
     trial.gaps = trial.gaps.map((entry, position) => (position === gapIndex ? { ...entry, width, carry: true } : entry));
+    // The wider hole pushes everything after it back by the same amount: the landing clearance the
+    // validator enforces is measured against the next beat, so the beat has to move with the edge.
+    const shift = (value) => round(value + delta);
+    trial.gaps = trial.gaps.map((entry) => (entry.at > gap.at ? { ...entry, at: shift(entry.at) } : entry));
+    trial.obstacles = trial.obstacles.map(([obstacleAt, count, ...rest]) => (obstacleAt > gap.at ? [shift(obstacleAt), count, ...rest] : [obstacleAt, count, ...rest]));
+    trial.enemies = trial.enemies.map((enemy) => (enemy.at > gap.at ? { ...enemy, at: shift(enemy.at) } : enemy));
+    trial.platforms = trial.platforms.map((platform) => (platform.at > gap.at ? { ...platform, at: shift(platform.at) } : platform));
+    trial.portals = trial.portals.map((portal) => (portal.at > gap.at ? { ...portal, at: shift(portal.at) } : portal));
+    trial.collectibles = trial.collectibles.map((shard) => (shard.at > gap.at ? { ...shard, at: shift(shard.at) } : shard));
+    const lastFeature = Math.max(
+      ...trial.obstacles.map(([obstacleAt]) => obstacleAt),
+      ...trial.gaps.map((entry) => entry.at + entry.width),
+      ...trial.enemies.map((enemy) => enemy.at),
+    );
+    if (lastFeature > level.length - 2) continue;
     trial.slick = [{ at: pondAt, width: 6 }];
     if (!keep(catalog, trial, index, config)) continue;
     const withIce = playLevel(trial);
@@ -1000,6 +1018,32 @@ function applyIceCarryGap(level, index, catalog, config) {
     // The drifting pass may have left a pond that now clashes with the wider gap: keep only the one
     // on the edge, which is the only one the design needs.
     return trial;
+    }
+  }
+  return level;
+}
+
+// From the third tier on, one pond per course is not enough ice: add a second one in a wide grip
+// straight, keeping the same 3-unit rule the composer enforces.
+function addSecondPond(level, index, catalog, config) {
+  if (config.tierFor(index) < 3) return level;
+  if ((level.slick ?? []).length !== 1) return level;
+  const width = 6;
+  const spans = [
+    ...level.gaps.map((gap) => [gap.at, gap.at + gap.width]),
+    ...level.obstacles.map(([obstacleAt]) => [obstacleAt, obstacleAt + 1]),
+    ...level.platforms.map((platform) => [platform.at, platform.at + platform.width]),
+    ...(level.drifts ?? []).map((drift) => [drift.at, drift.at + drift.width]),
+    ...level.slick.map((pond) => [pond.at, pond.at + pond.width]),
+  ];
+  for (let at = 16; at <= level.length - 16; at += 1) {
+    const candidateAt = round(at);
+    const edges = [candidateAt, candidateAt + width];
+    const clash = spans.some(([from, to]) => edges.some((edge) => edge > from - 3 && edge < to + 3));
+    if (clash) continue;
+    const trial = clone(level);
+    trial.slick = [...trial.slick, { at: candidateAt, width }];
+    if (keep(catalog, trial, index, config)) return trial;
   }
   return level;
 }
@@ -1010,7 +1054,10 @@ function applyIceVocabulary(level, index, catalog, config) {
   let guard = 0;
   while (enemyTypesOf(next).length < quota.enemies && guard < 4) {
     guard++;
-    const missing = ICE_ENEMIES.filter((type) => !enemyTypesOf(next).includes(type))[0];
+    // Rotate by course index so the six ice silhouettes all appear across the campaign instead of
+    // the first three doing every course.
+    const available = ICE_ENEMIES.filter((type) => !enemyTypesOf(next).includes(type));
+    const missing = available.length ? available[index % available.length] : null;
     if (!missing) break;
     const groups = next.obstacles
       .map(([at, count], groupIndex) => ({ at, count, groupIndex }))
@@ -1026,6 +1073,7 @@ function applyIceVocabulary(level, index, catalog, config) {
   }
   next = placeIceDrift(next, index, catalog, config);
   next = applyIceCarryGap(next, index, catalog, config);
+  next = addSecondPond(next, index, catalog, config);
   return next;
 }
 

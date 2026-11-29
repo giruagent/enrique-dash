@@ -275,3 +275,30 @@ test('a carry label without a consequence is rejected', () => {
     /crossable without ice/,
   );
 });
+
+test('the ice hazard carries the danger colour, not the ice colour', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  const factory = main.slice(main.indexOf('function createIceHazard'), main.indexOf('function createIceHazard') + 2200);
+  // The QA finding: a translucent shell over a core read as scenery. The body is the warm hazard red
+  // and the ice is only an outline, so the danger signal survives at any distance.
+  assert.match(factory, /color: 0xFF3B57/);
+  assert.match(factory, /side: THREE\.BackSide/);
+  assert.ok(!/opacity: \.48/.test(factory), 'the casing must not bury the core again');
+});
+
+test('all six ice silhouettes appear somewhere in the campaign', () => {
+  const used = new Set(iceLevels.flatMap((level) => level.enemies.map((enemy) => enemy.type)));
+  for (const type of ['frost-slime', 'penguin-sentry', 'snowman-brute', 'snow-owl', 'icicle-bat', 'crystal-wisp']) {
+    assert.ok(used.has(type), `${type} never appears in the twenty courses`);
+  }
+});
+
+test('the campaign keeps at least three load-bearing carry gaps', () => {
+  const carryGaps = iceLevels.flatMap((level) => level.gaps.filter((gap) => gap.carry).map((gap) => ({ id: level.id, gap })));
+  assert.ok(carryGaps.length >= 3, `only ${carryGaps.length} carry gaps`);
+  for (const { id, gap } of carryGaps) {
+    const level = iceLevels.find((entry) => entry.id === id);
+    const pond = level.slick.find((slick) => Math.abs(slick.at + slick.width - gap.at) < .35);
+    assert.ok(pond, `${id}: the carry gap at ${gap.at} has no pond on its edge`);
+  }
+});
