@@ -315,6 +315,30 @@ export function shouldSpawnCourseFeatures(started) {
   return !started;
 }
 
+/**
+ * A start that resumed after an await is only allowed to commit while its generation token is
+ * still the current one. A selection, campaign switch, or newer start invalidates it.
+ */
+export function shouldAbandonStart(startToken, currentToken) {
+  return startToken !== currentToken;
+}
+
+/**
+ * Decide what an about-to-run start must do to the music engine. `playing` means the engine is
+ * actively scheduling the track in `currentTrack`; the caller passes `null` when it is stopped.
+ *
+ * - Music off: keep it stopped (stop only if it is still playing).
+ * - Music on and this level's track is already playing: leave it alone.
+ * - Music on with no track or a different track: start this level's track.
+ *
+ * @returns {{ startMusic:boolean, stopMusic:boolean }}
+ */
+export function reconcileStartMusic({ enabled = false, playing = false, currentTrack = null, levelTrack = null } = {}) {
+  if (!enabled) return { startMusic: false, stopMusic: Boolean(playing) };
+  if (!levelTrack) return { startMusic: false, stopMusic: Boolean(playing) };
+  return { startMusic: !(playing && currentTrack === levelTrack), stopMusic: false };
+}
+
 export function shouldAcceptJumpInput(repeat) {
   return !repeat;
 }

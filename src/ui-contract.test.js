@@ -70,7 +70,8 @@ test('starting a run never consumes a jump', async () => {
   // player into the first gap on thirteen of the twenty composed courses.
   assert.doesNotMatch(main, /jumpAfterLoad/);
   assert.doesNotMatch(main, /pendingStartJump/);
-  assert.match(main, /void start\(\);/);
+  // Every event boundary handles the start promise, so a rejection is never silent.
+  assert.match(main, /start\(\)\.catch\(reportStartFailure\)/);
 });
 
 test('level cards show a progress bar, shard pips and a medal dot', async () => {
@@ -260,4 +261,62 @@ test('the finish gate is taller than the runner and features leave the frame bef
   assert.ok(pillar >= 3.4, `the gate must clear the runner, got ${pillar}`);
   assert.match(main, /visibleHalfWidth\(\{ fovDegrees: camera\.fov, aspect: camera\.aspect, distance: depth \}\)/);
   assert.ok(!/feature\.center \+ \(feature\.width \?\? 0\) \/ 2 < -9/.test(main), 'culling still uses a fixed world x');
+});
+
+test('portal labels guard the 2D context and fall back to plain rectangles', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  const labelBuilder = main.match(/function createPortalLabelSprite\([\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(labelBuilder, '');
+  // A missing context returns null so the portal keeps working without a sprite.
+  assert.match(labelBuilder, /if \(!context\) return null;/, 'a missing 2D context must skip the label');
+  // roundRect is feature-checked and every call is inside that guard.
+  assert.match(labelBuilder, /const canRoundRect = typeof context\.roundRect === 'function'/, 'roundRect must be capability-checked');
+  assert.match(labelBuilder, /if \(canRoundRect\) \{\s*context\.beginPath\(\);\s*context\.roundRect\(/, 'roundRect must only run behind its guard');
+  // The fallback is a plain fillRect; the two roundRect calls sit behind the guard above.
+  assert.match(labelBuilder, /context\.fillRect\(left, top, width, height\)/, 'the fallback must paint a plain rectangle');
+  assert.equal((labelBuilder.match(/context\.roundRect\(/g) ?? []).length, 2, 'only the guarded fill and stroke may use roundRect');
+  assert.match(main, /const label = createPortalLabelSprite\(definition\.type, color\);[\s\S]*?if \(label\) \{/, 'the portal must handle a skipped label');
+});
+
+test('a failed course start restores the ready state and every handler observes the promise', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  const startBody = main.match(/async function start\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(startBody, '');
+  // Course construction is inside try/catch and the recovery uses reset().
+  assert.match(startBody, /try \{[\s\S]*?spawnObstacles\(\);[\s\S]*?spawnCourseFeatures\(\);[\s\S]*?\} catch \(error\) \{[\s\S]*?reportStartFailure\(/, 'course construction must be transactional');
+  const failureBody = main.match(/function reportStartFailure\([\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(failureBody, '');
+  assert.match(failureBody, /running = false;/);
+  assert.match(failureBody, /started = false;/);
+  assert.match(failureBody, /reset\(\);/);
+  assert.match(failureBody, /stopRenderLoop\(\);/);
+  assert.match(main, /const COURSE_BUILD_FAILURE = 'Could not build this course\. Tap to try again\.';/);
+  assert.match(failureBody, /gameStatus\.textContent = COURSE_BUILD_FAILURE;/);
+  assert.match(failureBody, /message\.textContent = COURSE_BUILD_FAILURE;/);
+  assert.match(failureBody, /overlay\.hidden = false;/);
+  // Every event boundary attaches a rejection handler, and no `void start()` remains.
+  assert.ok(!/void start\(\);/.test(main), 'a bare void start() can swallow a rejection');
+  const handled = main.match(/start\(\)\.catch\(reportStartFailure\)/g) ?? [];
+  assert.ok(handled.length >= 6, `expected every start call to handle rejection, found ${handled.length}`);
+});
+
+test('a start reconciles music only after its await and only when it is still current', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  const startBody = main.match(/async function start\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(startBody, '');
+  const awaitIndex = startBody.indexOf('await ensureScene()');
+  const generationIndex = startBody.indexOf('shouldAbandonStart(generation, startGeneration)');
+  const spawnIndex = startBody.indexOf('spawnObstacles()');
+  const musicIndex = startBody.indexOf('reconcileStartMusic(');
+  assert.ok(awaitIndex !== -1 && generationIndex !== -1 && spawnIndex !== -1 && musicIndex !== -1);
+  assert.ok(awaitIndex < generationIndex, 'the token check must follow the await');
+  assert.ok(generationIndex < spawnIndex, 'a stale start must return before spawning');
+  assert.ok(generationIndex < musicIndex, 'a stale start must return before touching music');
+  assert.match(startBody, /const generation = \+\+startGeneration;/);
+  assert.match(startBody, /const selectedLevelId = level\.id;/);
+  // Selection and campaign changes funnel through reset(), which must invalidate the old start.
+  const resetBody = main.match(/function reset\(\{ keepAttempt = false \} = \{\}\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(resetBody, '');
+  assert.match(resetBody, /startGeneration \+= 1;/);
+  assert.match(main, /reconcileStartMusic, safeCheckpointDistance, shouldAbandonStart/);
 });

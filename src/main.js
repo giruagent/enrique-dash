@@ -3,7 +3,7 @@ import packageInfo from '../package.json';
 import { levelValidationError } from './levels.js';
 import { campaigns } from './campaigns.js';
 import { createLossCue, playOneShot, primeOneShot, stopOneShot } from './audio-cues.js';
-import { activeEffects, advanceRunner, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, motionTuning, parseProgress, portalEffects, portalLabel, safeCheckpointDistance, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy, stepPlayerMotion, visibleHalfWidth } from './game-logic.js';
+import { activeEffects, advanceRunner, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, motionTuning, parseProgress, portalEffects, portalLabel, reconcileStartMusic, safeCheckpointDistance, shouldAbandonStart, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy, stepPlayerMotion, visibleHalfWidth } from './game-logic.js';
 import { MusicEngine } from './music.js';
 import { createSfxEngine, nextStreak, shardChimeDegree } from './sfx.js';
 import { isNewBest, medalFor, medalLabel, streakLabel } from './medals.js';
@@ -94,6 +94,7 @@ const lavaEmbers = [];
 const LAVA_EMBER_COUNT = 18;
 let collectedCount = 0;
 const DEFAULT_RUN_MESSAGE = 'TAP / CLICK / SPACE TO JUMP · P TO PAUSE';
+const COURSE_BUILD_FAILURE = 'Could not build this course. Tap to try again.';
 const PORTAL_ANNOUNCEMENT_SECONDS = 1.6;
 const EFFECT_BAR_INTERVAL_MS = 100;
 let finishChipLabel = '';
@@ -106,6 +107,9 @@ const completionKey = 'enrique-dash.completed-levels.v1';
 const progressKey = 'enrique-dash.progress.v2';
 let progress = readProgress();
 let runRecorded = false;
+// Every start and every reset advances this token. A start that resumes after its await only
+// commits when its token is still current, so a selection made while the scene loads wins.
+let startGeneration = 0;
 
 // The v2 object is authoritative, but the legacy id array is still read forever so downgrades
 // and old saves keep their clears. Unknown course ids survive parsing and are ignored by the
@@ -1311,7 +1315,12 @@ function createPortalLabelSprite(type, color) {
   const canvas = document.createElement('canvas');
   canvas.width = 768;
   canvas.height = 236;
-  const context = canvas.getContext('2d');
+  let context = null;
+  try { context = canvas.getContext('2d'); } catch { /* A canvas without a 2D context still leaves a usable portal. */ }
+  // Without a context there is no label at all; the caller simply keeps the portal.
+  if (!context) return null;
+  // roundRect is newer than the rest of this drawing code. A plain rect is the whole fallback.
+  const canRoundRect = typeof context.roundRect === 'function';
   const inset = 12;
   const radius = 34;
   const left = inset;
@@ -1323,15 +1332,23 @@ function createPortalLabelSprite(type, color) {
   context.shadowColor = 'rgba(0,0,0,.6)';
   context.shadowBlur = 20;
   context.fillStyle = 'rgba(7,11,22,.82)';
-  context.beginPath();
-  context.roundRect(left, top, width, height, radius);
-  context.fill();
+  if (canRoundRect) {
+    context.beginPath();
+    context.roundRect(left, top, width, height, radius);
+    context.fill();
+  } else {
+    context.fillRect(left, top, width, height);
+  }
   context.restore();
   context.lineWidth = 3;
   context.strokeStyle = 'rgba(255,255,255,.16)';
-  context.beginPath();
-  context.roundRect(left, top, width, height, radius);
-  context.stroke();
+  if (canRoundRect) {
+    context.beginPath();
+    context.roundRect(left, top, width, height, radius);
+    context.stroke();
+  } else if (typeof context.strokeRect === 'function') {
+    context.strokeRect(left, top, width, height);
+  }
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
@@ -2244,8 +2261,11 @@ function spawnCourseFeatures() {
     );
     strip.position.y = .06;
     const label = createPortalLabelSprite(definition.type, color);
-    label.position.set(0, 2.4, .04);
-    group.add(ring, disc, strip, label);
+    group.add(ring, disc, strip);
+    if (label) {
+      label.position.set(0, 2.4, .04);
+      group.add(label);
+    }
     scene.add(group);
     portals.push({ center, type: definition.type, triggered: false, mesh: group, spin: ring });
   }
@@ -2577,11 +2597,11 @@ function updateLevelHeading() {
 function advanceAfterClear() {
   if (selectedLevelIndex < activeLevels.length - 1) {
     selectLevel(selectedLevelIndex + 1);
-    void start();
+    start().catch(reportStartFailure);
     return;
   }
   reset({ keepAttempt: false });
-  void start();
+  start().catch(reportStartFailure);
 }
 
 function selectLevel(index) {
@@ -2610,35 +2630,86 @@ async function start() {
   if (running) return true;
   const resuming = isGamePaused({ started, running, dead, completed });
   if (dead || completed) reset({ keepAttempt: true });
+  const generation = ++startGeneration;
+  const selectedLevelId = level.id;
   primeOneShot(lossCue);
   ensureSfx();
   sfxEngine?.setEnabled(musicEnabled);
+  // Start inside the gesture; the post-await reconciliation repairs this if the selection moved
+  // or a reset stopped the engine while the scene was loading.
   if (musicEnabled) musicEngine.start(level.music).catch((error) => console.warn('Music could not start.', error));
   const ready = await ensureScene();
+  // A campaign or course change bumps the token and has already restored the ready state: this
+  // start must leave quietly, without spawning, touching music, or scheduling a second loop.
+  if (shouldAbandonStart(generation, startGeneration) || level.id !== selectedLevelId) return false;
   if (!ready || graphicsUnavailable) {
     void musicEngine.stop();
     return false;
   }
   if (running) return true;
   const initializeCourse = shouldSpawnCourseFeatures(started);
-  started = true;
-  running = true;
-  gameWrap.classList.remove('is-paused');
-  overlay.hidden = true;
-  stage.focus({ preventScroll: true });
-  gameStatus.textContent = resuming ? 'Game resumed.' : `${level.name} started.`;
-  message.textContent = DEFAULT_RUN_MESSAGE;
-  playButton.innerHTML = '<span class="play-icon" aria-hidden="true">↻</span> RESTART LEVEL';
-  if (initializeCourse) {
-    spawnObstacles();
-    spawnCourseFeatures();
-    if (attemptStart > 0) resumeCourseFromCheckpoint();
+  const sceneBaseline = initializeCourse && scene ? new Set(scene.children) : null;
+  try {
+    // Build the course before committing the run. If a spawner throws, the overlay never left
+    // the ready state and reportStartFailure restores every partial feature.
+    if (initializeCourse) {
+      spawnObstacles();
+      spawnCourseFeatures();
+      if (attemptStart > 0) resumeCourseFromCheckpoint();
+    }
+    started = true;
+    running = true;
+    gameWrap.classList.remove('is-paused');
+    overlay.hidden = true;
+    stage.focus({ preventScroll: true });
+    gameStatus.textContent = resuming ? 'Game resumed.' : `${level.name} started.`;
+    message.textContent = DEFAULT_RUN_MESSAGE;
+    playButton.innerHTML = '<span class="play-icon" aria-hidden="true">↻</span> RESTART LEVEL';
+    // Reconcile right before the first active frame: the awaited load or a reset during it may
+    // have stopped the engine. Never restart it when this level's track is already running.
+    const musicPlan = reconcileStartMusic({
+      enabled: musicEnabled,
+      playing: Boolean(musicEngine.desired) && musicEngine.timer !== null,
+      currentTrack: musicEngine.track,
+      levelTrack: level.music,
+    });
+    if (musicPlan.stopMusic) void musicEngine.stop();
+    else if (musicPlan.startMusic) musicEngine.start(level.music).catch((error) => console.warn('Music could not start.', error));
+    // A tap that starts a run must never be spent as a jump: with the composed courses an
+    // unavoidable jump at distance 0 lands the player straight into the first gap.
+    startRenderLoop();
+    syncPauseButton();
+  } catch (error) {
+    reportStartFailure(error, sceneBaseline);
+    return false;
   }
-  // A tap that starts a run must never be spent as a jump: with the composed courses an
-  // unavoidable jump at distance 0 lands the player straight into the first gap.
-  startRenderLoop();
-  syncPauseButton();
   return true;
+}
+
+// The single recovery path for any start that could not build or begin. It cancels the in-flight
+// token, removes every course feature (including objects a spawner threw between creating and
+// registering), and leaves the overlay visible so the next tap can retry.
+function reportStartFailure(error, sceneBaseline = null) {
+  console.error('The course could not be built or started.', error);
+  running = false;
+  started = false;
+  stopRenderLoop();
+  try {
+    reset();
+  } catch (resetError) {
+    console.error('The course could not be reset after a failed build.', resetError);
+  }
+  if (scene && sceneBaseline) {
+    for (const child of [...scene.children]) {
+      if (!sceneBaseline.has(child)) disposeMesh(child);
+    }
+  }
+  overlay.hidden = false;
+  playButton.innerHTML = '<span class="play-icon" aria-hidden="true">▶</span> PLAY LEVEL';
+  playButton.disabled = graphicsUnavailable;
+  gameStatus.textContent = COURSE_BUILD_FAILURE;
+  message.textContent = COURSE_BUILD_FAILURE;
+  syncPauseButton();
 }
 
 function syncPauseButton() {
@@ -2668,7 +2739,7 @@ function togglePause() {
     pauseGame();
     return;
   }
-  if (isGamePaused({ started, running, dead, completed })) void start();
+  if (isGamePaused({ started, running, dead, completed })) start().catch(reportStartFailure);
 }
 
 function consumeBufferedJump() {
@@ -2692,7 +2763,7 @@ function jump() {
   }
   if (dead) reset({ keepAttempt: true });
   if (!sceneStarted || !running) {
-    void start();
+    start().catch(reportStartFailure);
     return;
   }
   player.userData.jumpBufferTimer = jumpTuning.inputBufferSeconds;
@@ -2760,6 +2831,9 @@ function finish() {
 // rebuild at the checkpoint; selecting a course, or pressing the Play button, clears both and
 // always starts from zero.
 function reset({ keepAttempt = false } = {}) {
+  // Any reset (selection, restart, campaign switch) invalidates a start still waiting on the
+  // scene import, so that stale start cannot spawn over or re-arm music for the new selection.
+  startGeneration += 1;
   stopRenderLoop();
   stopOneShot(lossCue);
   gameWrap.classList.remove('is-paused');
@@ -3001,7 +3075,7 @@ function toggleMusic() {
 
 playButton.addEventListener('click', () => {
   if (started || running || dead || completed) reset();
-  void start();
+  start().catch(reportStartFailure);
 });
 pauseButton.addEventListener('click', togglePause);
 gameWrap.addEventListener('pointerdown', (event) => {
@@ -3034,7 +3108,7 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   if (!shouldAcceptJumpInput(event.repeat)) return;
   if (isGamePaused({ started, running, dead, completed })) {
-    void start();
+    start().catch(reportStartFailure);
     return;
   }
   jump();
