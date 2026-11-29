@@ -54,6 +54,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -472,7 +476,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 9342611, platform: 3811878 },
-    signature: "The Crucible: 7 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.", designHook: "The Crucible lays out 7 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, 2 float and dash portals, ember moth, cinder and spark hopper hold 106.5, 11.2 and 32, 2 shards in one arc.",
+    signature: 'The Crucible: 7 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.',
     designHook: 'The Crucible lays out 9 magma spike groups, 4 open gaps, 2 portals (float and dash), 1 drone and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[12.16, 2, 'magma-spike'], [49.07, 1, 'obsidian-block'], [66.16, 2, 'fire-jet'], [87.37, 1, 'cinder-beam'], [97.94, 2, 'magma-spike'], [115.04, 1, 'obsidian-block'], [123.56, 2, 'fire-jet']],
@@ -483,5 +487,32 @@ export const lavaLevels = [
     collectibles: [{ at: 21.31, height: 1.38, arc: 2 }, { at: 22.94, height: 1.85 }],
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 140, root: 59, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-17-slagworks',
+    name: 'Slagworks',
+    zone: 'THE CRUCIBLE',
+    campaign: 'lava',
+    color: 16731438,
+    background: 2755336,
+    floor: 2365976,
+    speed: 9.4,
+    length: 140,
+    checkpointMinimumLength: 140,
+    environment: 'lava-17-slagworks',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 16731438, platform: 3811878 },
+    signature: "Slagworks: 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.", designHook: "Slagworks lays out 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, 2 spring and float portals, ember moth, cinder and spark hopper hold 119.1, 11.3 and 45, 7 shards in 2 arcs.",
+    designHook: 'Slagworks lays out 10 magma spike groups, 4 open gaps, 2 portals (spring and float), 1 drone and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[19.9, 2, 'magma-spike'], [66.26, 1, 'obsidian-block'], [83.54, 1, 'fire-jet'], [92.15, 1, 'cinder-beam'], [109.44, 1, 'magma-spike'], [110.44, 1, 'obsidian-block'], [120.1, 1, 'fire-jet'], [128.72, 1, 'cinder-beam']],
+    gaps: [{ at: 36.35, width: 2.5 }, { at: 57.64, width: 2.5 }, { at: 74.92, width: 2.5 }, { at: 100.82, width: 2.5 }],
+    platforms: [{ at: 25.5, width: 4.5, height: 0.45, kind: 'hover' }, { at: 85.5, width: 4.5, height: 0.45, kind: 'hover' }],
+    portals: [{ at: 50.29, type: 'spring' }, { at: 95.79, type: 'float' }],
+    enemies: [{ at: 119.1, type: 'ember-moth', height: 1.05 }, { at: 11.28, type: 'cinder' }, { at: 44.96, type: 'spark-hopper' }],
+    collectibles: [{ at: 9.92, height: 1.85 }, { at: 27.75, height: 1.65 }, { at: 87.75, height: 1.65 }, { at: 34.15, height: 1.38, arc: 2 }, { at: 35.8, height: 1.85 }, { at: 58.36, height: 1.38, arc: 2 }, { at: 60, height: 1.85 }],
+    decor: { arches: ['checkpoint', 'finish'] },
+    music: { bpm: 142, root: 61, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0] },
   },
 ];
