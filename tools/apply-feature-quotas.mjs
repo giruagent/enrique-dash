@@ -970,6 +970,40 @@ function placeIceDrift(level, index, catalog, config) {
   return level;
 }
 
+// A carry gap is the level design that makes the mechanic load-bearing in a real course: the gap is
+// wider than the grip reach and narrower than the carry reach, so it is only crossable because the
+// takeoff happens on the pond. Both halves are checked here — completed with ice, dead without it.
+function applyIceCarryGap(level, index, catalog, config) {
+  const brief = config.blueprint[index] ?? {};
+  if (!brief.vocabulary?.carryGap) return level;
+  const airtime = .678;
+  const width = round(level.speed * airtime * 1.14 - .5, 1);
+  const gripReach = level.speed * airtime;
+  if (width <= gripReach + .15) return level;
+  for (const [gapIndex, gap] of level.gaps.entries()) {
+    if (gap.at < 24 || gap.at > level.length - 20) continue;
+    const pondAt = round(gap.at - 6);
+    const spans = [
+      ...level.obstacles.map(([obstacleAt]) => [obstacleAt, obstacleAt + 1]),
+      ...level.platforms.map((platform) => [platform.at, platform.at + platform.width]),
+      ...level.gaps.filter((other) => other !== gap).map((other) => [other.at, other.at + other.width]),
+    ];
+    if (spans.some(([from, to]) => pondAt < to + 1.2 && pondAt + 6 > from - 1.2)) continue;
+    const trial = clone(level);
+    trial.gaps = trial.gaps.map((entry, position) => (position === gapIndex ? { ...entry, width, carry: true } : entry));
+    trial.slick = [{ at: pondAt, width: 6 }];
+    if (!keep(catalog, trial, index, config)) continue;
+    const withIce = playLevel(trial);
+    if (!withIce.completed || withIce.deaths > 0) continue;
+    const withoutIce = playLevel({ ...trial, slick: [] });
+    if (withoutIce.completed) continue;
+    // The drifting pass may have left a pond that now clashes with the wider gap: keep only the one
+    // on the edge, which is the only one the design needs.
+    return trial;
+  }
+  return level;
+}
+
 function applyIceVocabulary(level, index, catalog, config) {
   const quota = iceVocabularyQuota(index, config);
   let next = retypeIceEnemies(level);
@@ -991,6 +1025,7 @@ function applyIceVocabulary(level, index, catalog, config) {
     next = replaced;
   }
   next = placeIceDrift(next, index, catalog, config);
+  next = applyIceCarryGap(next, index, catalog, config);
   return next;
 }
 

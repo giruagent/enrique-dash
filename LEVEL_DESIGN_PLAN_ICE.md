@@ -23,11 +23,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 100 BPM with the existing sixteen-step procedural motif.
 
 ### 02 — Snowdrift Bend (82 units)
-- **Signature:** Snowdrift Bend
+- **Signature:** One pond at 16.6 and the drift right after it at 23.5: you cross the ice sliding and the snow brings you to a stop.
 - **Rhythm:** 1 + 1 + 1 + 2 + 2 input beats; target 0.68 inputs/s, measured 0.69; 3 open gaps.
-- **Design hook:** Snowdrift Bend
+- **Design hook:** Snowdrift Bend teaches the second half of the slide: a pond you run through and a drift 0.9 units later that takes the carry away; 3 gaps, 3 hazard groups and one frost-slime.
 - **Layout:** Hazard groups at 42.73, 57.56, 72.4; gaps at 27.2 (2.5), 50.1 (2.5), 64.94 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.6; shards: 8.48 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 100 BPM with the existing sixteen-step procedural motif.
+
+### 03 — Rime Ridge (86 units)
+- **Signature:** Rime Ridge
+- **Rhythm:** 1 + 1 + 1 + 2 + 2 input beats; target 0.67 inputs/s, measured 0.67; 3 open gaps.
+- **Design hook:** Rime Ridge
+- **Layout:** Hazard groups at 43.74, 61.29, 76.28; gaps at 26.73 (5.8), 53.77 (2.5), 68.76 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.72; shards: 8.6 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 104 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
