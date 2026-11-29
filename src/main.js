@@ -3064,13 +3064,21 @@ function campaignClearedCount(campaign) {
 
 function updateCampaignSwitcher() {
   if (!campaignSwitcher) return;
+  let activeTabId = null;
   for (const button of campaignSwitcher.querySelectorAll('.campaign-tab')) {
     const campaign = campaigns.find((item) => item.id === button.dataset.campaignId);
     if (!campaign) continue;
-    button.setAttribute('aria-pressed', String(campaign === activeCampaign));
+    const selected = campaign === activeCampaign;
+    button.setAttribute('aria-selected', String(selected));
+    button.removeAttribute('aria-pressed');
+    // Roving tabindex: only the selected campaign is a Tab stop; arrow keys move between tabs.
+    button.tabIndex = selected ? 0 : -1;
+    if (selected) activeTabId = button.id;
     const count = button.querySelector('.campaign-tab-count');
     if (count) count.textContent = `${campaignClearedCount(campaign)} / ${campaign.levels.length}`;
   }
+  const panel = document.querySelector('#level-list');
+  if (panel && activeTabId) panel.setAttribute('aria-labelledby', activeTabId);
 }
 
 function switchCampaign(id) {
