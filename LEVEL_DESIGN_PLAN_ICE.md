@@ -52,7 +52,7 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 
 ### 06 — Glacier Gallery (106 units)
 - **Signature:** 9 inputs over 106 units at 8.4: 3 hazard groups, 4 gaps, 2 enemies, a snowdrift at 67.8, a pond at 60.6, 2 shards.
-- **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.71 inputs/s, measured 0.72; 4 open gaps and 1 kerb.
+- **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.71 inputs/s, measured 0.73; 4 open gaps and 1 kerb.
 - **Design hook:** Glacier Gallery runs 0.71 inputs per second: the drift at 67.8 ends the slide the pond before it starts; the frost-slime, penguin-sentry give the ice world its fauna; 1 platform break the flat.
 - **Layout:** Hazard groups at 72, 88.22, 95.92; gaps at 10.08 (2.5), 30.7 (2.5), 47.5 (2.5), 75.82 (2.5); platforms: kerb at 61.5, width 4.5, height 0.45; portals: float at 32.71; enemies: frost-slime at 26.88, penguin-sentry at 55.2; shards: 9.91 (height 1.85), 63.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 108 BPM with the existing sixteen-step procedural motif.
@@ -82,7 +82,7 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Signature:** 11 inputs over 111 units at 8.8: 4 hazard groups, 4 gaps, 2 enemies, a snowdrift at 31.41, a pond at 24.21, 3 shards.
 - **Rhythm:** 2 + 2 + 2 + 2 + 2 input beats; target 0.79 inputs/s, measured 0.80; 4 open gaps and 1 kerb.
 - **Design hook:** Frozen Chapel runs 0.87 inputs per second: the drift at 31.41 ends the slide the pond before it starts; the frost-slime, penguin-sentry give the ice world its fauna; 1 platform break the flat.
-- **Layout:** Hazard groups at 18.63, 43.85 (double), 68.59, 79.21; gaps at 35.79 (2.5), 60.52 (2.5), 83.28 (2.5), 91.57 (2.5); platforms: kerb at 24, width 4.5, height 0.45; portals: float at 22.4, spring at 70.93; enemies: frost-slime at 99.64, crystal-wisp at 10.56; shards: 9.26 (height 1.85), 17.33 (height 1.85), 26.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Layout:** Hazard groups at 18.63, 43.85 (double), 68.59, 79.21; gaps at 35.79 (2.5), 60.52 (2.5), 83.28 (2.5), 91.57 (2.5); platforms: kerb at 49.5, width 4.5, height 0.45; portals: float at 22.4, spring at 70.93; enemies: frost-slime at 99.64, crystal-wisp at 10.56; shards: 9.26 (height 1.85), 17.33 (height 1.85), 51.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 112 BPM with the existing sixteen-step procedural motif.
 
 ### 11 — Blizzard Basin (119 units)
@@ -108,7 +108,7 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 
 ### 14 — Aurora Arch (134 units)
 - **Signature:** 13 inputs over 131 units at 9.2: 5 hazard groups, 4 gaps, 3 enemies, a pond at 25.67, 5 shards.
-- **Rhythm:** 2 + 2 + 2 + 2 + 2 + 2 input beats; target 0.84 inputs/s, measured 0.87; 5 open gaps and 1 kerb, 1 island and 1 perch.
+- **Rhythm:** 2 + 2 + 2 + 2 + 2 + 2 input beats; target 0.84 inputs/s, measured 0.86; 5 open gaps and 1 kerb, 1 island and 1 perch.
 - **Design hook:** Aurora Arch runs 0.91 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
 - **Layout:** Hazard groups at 19.47 (double), 80.4, 94.79, 105.24; gaps at 11.04 (2.5), 41.97 (4.9), 60.37 (2.5), 84.27 (2.5), 113.73 (6.4); platforms: kerb at 27, width 4.5, height 0.45; island at 41.97, width 2.5, height 0.5; perch at 66.56, width 4.5, height 0.45; portals: float at 44.18, dash at 85.53; enemies: icicle-bat at 126.06, frost-slime at 37.87, snowman-brute at 68.81; shards: 10.68 (height 1.85), 18.62 (height 1.75), 36.51 (height 1.85), 29.25 (height 1.65), 43.22 (height 1.7). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 118 BPM with the existing sixteen-step procedural motif.
@@ -124,7 +124,7 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Signature:** 19 inputs over 145 units at 9.4: 8 hazard groups, 4 gaps, 3 enemies, a snowdrift at 40, a pond at 17.74, 5 shards.
 - **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 0.97 inputs/s, measured 1.02; 4 open gaps and 1 island, 1 hover and 1 perch.
 - **Design hook:** The Summit Steps runs 1.23 inputs per second: the drift at 40 ends the slide the pond before it starts; the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
-- **Layout:** Hazard groups at 19.9 (double), 67.11, 84.39, 93.01, 114.44, 115.44, 125.1, 133.72; gaps at 36.82 (2.5), 58.49 (2.5), 75.77 (2.5), 103.75 (4.9); platforms: island at 103.75, width 2.5, height 0.5; hover at 25.5, width 4.5, height 0.45; perch at 43.18, width 4.5, height 0.45; portals: float at 50.92, dash at 97.52; enemies: icicle-bat at 124.1, frost-slime at 11.28, snowman-brute at 45.43; shards: 9.92 (height 1.85), 19.04 (height 1.77), 35.58 (height 1.85), 105 (height 1.7), 27.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Layout:** Hazard groups at 12.28, 37.82, 55.52 (double), 73, 81.61 (double), 113.97 (double), 131.44, 132.44 (double); gaps at 29.2 (2.5), 46.91 (2.5), 64.38 (2.5), 92.6 (4.9); platforms: island at 92.6, width 2.5, height 0.5; hover at 17, width 4.5, height 0.45; perch at 101.03, width 4.5, height 0.45; portals: float at 39.82, dash at 84.03; enemies: icicle-bat at 122.82, frost-slime at 11.28, snowman-brute at 103.28; shards: 10.31 (height 1.81), 28.21 (height 1.85), 36.22 (height 1.85), 93.85 (height 1.7), 19.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 120 BPM with the existing sixteen-step procedural motif.
 
 ### 17 — Hailstone Hall (144 units)
@@ -143,16 +143,16 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 
 ### 19 — North Wind (149 units)
 - **Signature:** 21 inputs over 149 units at 9.6: 9 hazard groups, 4 gaps, 3 enemies, a pond at 23.44, 4 shards.
-- **Rhythm:** 2 + 2 + 3 + 3 + 3 + 3 input beats; target 1.03 inputs/s, measured 1.08; 4 open gaps and 1 island, 1 hover and 1 perch.
+- **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 1.03 inputs/s, measured 1.02; 4 open gaps and 1 island, 1 hover and 1 perch.
 - **Design hook:** North Wind runs 1.35 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
-- **Layout:** Hazard groups at 20.32, 41.35 (double), 67.9 (double), 85.65, 94.44 (double), 116.45, 117.45 (double), 127.4, 136.2 (double); gaps at 32.55 (2.5), 50.3 (2.5), 76.85 (2.5), 105.54 (4.9); platforms: island at 105.54, width 2.5, height 0.5; hover at 23, width 4.5, height 0.45; perch at 56.85, width 4.5, height 0.45; portals: float at 45.56, dash at 99.66; enemies: icicle-bat at 126.4, frost-slime at 11.52, snowman-brute at 59.1; shards: 10.03 (height 1.85), 18.91 (height 1.85), 106.79 (height 1.7), 25.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Layout:** Hazard groups at 12.52, 37.64, 57.67 (double), 84.31 (double), 106.44, 117.35 (double), 135.2, 136.2 (double); gaps at 28.84 (2.5), 48.87 (2.5), 66.72 (2.5), 95.53 (4.9); platforms: island at 95.53, width 2.5, height 0.5; hover at 17, width 4.5, height 0.45; perch at 73.27, width 4.5, height 0.45; portals: float at 40.11, dash at 86.78; enemies: icicle-bat at 126.4, frost-slime at 11.52, snowman-brute at 75.52; shards: 10.57 (height 1.81), 27.48 (height 1.85), 96.78 (height 1.7), 19.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 124 BPM with the existing sixteen-step procedural motif.
 
 ### 20 — Aurora Crown (148 units)
 - **Signature:** 16 inputs over 148 units at 9.7: 8 hazard groups, 4 gaps, 3 enemies, a pond at 23.59, 5 shards.
 - **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 1.05 inputs/s, measured 1.03; 4 open gaps and 1 island, 1 hover and 1 perch.
 - **Design hook:** Aurora Crown runs 1.05 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
-- **Layout:** Hazard groups at 20.53, 41.54 (double), 81.71, 82.71, 100.65, 109.54, 127.47, 136.36; gaps at 32.65 (2.5), 52.75 (4.9), 72.82 (2.5), 91.75 (2.5); platforms: island at 52.75, width 2.5, height 0.5; hover at 23, width 4.5, height 0.45; perch at 61.53, width 4.5, height 0.45; portals: dash at 45.13, shield at 85.61; enemies: icicle-bat at 118.58, frost-slime at 11.64, snowman-brute at 63.78; shards: 10.15 (height 1.85), 19.04 (height 1.85), 30.98 (height 1.85), 54 (height 1.7), 25.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Layout:** Hazard groups at 20.53 (double), 71.97, 89.8, 98.69, 116.53, 117.53, 127.47, 136.36; gaps at 37.02 (2.5), 60.94 (4.9), 80.91 (2.5), 107.63 (2.5); platforms: island at 60.94, width 2.5, height 0.5; hover at 26, width 4.5, height 0.45; perch at 43.66, width 4.5, height 0.45; portals: dash at 52.22, shield at 102.45; enemies: icicle-bat at 126.47, frost-slime at 11.64, snowman-brute at 45.91; shards: 10.15 (height 1.85), 19.68 (height 1.79), 35.64 (height 1.85), 62.19 (height 1.7), 28.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 126 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist

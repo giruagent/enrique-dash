@@ -14,13 +14,14 @@ import {
   iceLevels,
   SLICK_GRIP_CLEARANCE,
   SLICK_OPENING_GRIP,
-  slickGapClearance,
+  slickClearance,
   validateLevels as validateIceLevels,
   validateCarryGaps,
 } from './levels-ice.js';
 
 const SPEED = 8;
 const CAP = SPEED * motionTuning.slip.gain;
+const round = (value, digits = 2) => Math.round(value * 10 ** digits) / 10 ** digits;
 
 // Rule 1 — slick, grounded: carry climbs toward speed * gain at rampUp and never passes it.
 test('slip rule 1: carry builds on slick at rampUp and is capped at speed * gain', () => {
@@ -132,14 +133,42 @@ test('ice course 1 validates, opens on grip and keeps the grip-zone invariant', 
     assert.equal(Number.isInteger(level.palette[key]), true, `palette.${key} is missing`);
   }
   assert.ok(Math.min(...level.slick.map(({ at }) => at)) >= SLICK_OPENING_GRIP, 'the opening must be grip');
-  assert.ok(slickGapClearance(level) >= SLICK_GRIP_CLEARANCE, 'a pond is inside the grip zone');
-  for (const slick of level.slick) {
-    for (const gap of level.gaps) {
-      const clearance = slick.at >= gap.at + gap.width
-        ? slick.at - (gap.at + gap.width)
-        : gap.at - (slick.at + slick.width);
-      assert.ok(clearance >= SLICK_GRIP_CLEARANCE, `pond at ${slick.at} is ${clearance.toFixed(2)} from a gap`);
-    }
+  assert.ok(slickClearance(level) >= SLICK_GRIP_CLEARANCE, 'a pond is inside the grip zone');
+});
+
+test('every ice course keeps the grip-zone clearance from gaps, hazards and enemies', () => {
+  for (const level of iceLevels) {
+    const clearance = slickClearance(level);
+    assert.ok(
+      clearance >= SLICK_GRIP_CLEARANCE,
+      `${level.id}: a pond is ${clearance.toFixed(2)} u from a gap edge, hazard or enemy`,
+    );
+  }
+});
+
+test('a pond inside a hazard grip zone is rejected', () => {
+  const base = iceLevels[0];
+  const [hazardAt] = base.obstacles[0];
+  const synthetic = {
+    ...base,
+    id: 'ice-fixture-hazard-grip',
+    name: 'Hazard Grip Fixture',
+    signature: 'A synthetic course that parks a pond inside a hazard.',
+    environment: 'ice-fixture-hazard-grip',
+    slick: [{ at: round(hazardAt - 1.5), width: 6 }],
+  };
+  assert.ok(slickClearance(synthetic) < SLICK_GRIP_CLEARANCE, 'the fixture must actually break the grip zone');
+  assert.throws(
+    () => validateIceLevels([synthetic], { expected: 1 }),
+    /slick within 3 units of a gap edge, hazard or enemy/,
+  );
+});
+
+test('every carry gap still proves both halves with and without its pond', () => {
+  const carryLevels = iceLevels.filter((level) => level.gaps.some((gap) => gap.carry));
+  assert.ok(carryLevels.length >= 3, `only ${carryLevels.length} courses carry a load-bearing gap`);
+  for (const level of carryLevels) {
+    validateCarryGaps(level, { play: playLevel });
   }
 });
 
