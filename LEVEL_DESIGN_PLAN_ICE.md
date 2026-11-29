@@ -36,11 +36,11 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Layout:** Hazard groups at 43.74, 61.29, 76.28; gaps at 26.73 (5.8), 53.77 (2.5), 68.76 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.72; shards: 8.6 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 104 BPM with the existing sixteen-step procedural motif.
 
-### 04 — Sleet Steps (89 units)
+### 04 — Sleet Steps (84 units)
 - **Signature:** Sleet Steps
-- **Rhythm:** 2 + 2 + 2 input beats; target 0.55 inputs/s, measured 0.56; 2 open gaps.
+- **Rhythm:** 1 + 2 + 2 + 2 input beats; target 0.68 inputs/s, measured 0.69; 3 open gaps.
 - **Design hook:** Sleet Steps
-- **Layout:** Hazard groups at 17.36 (double), 47.62, 77.88 (double); gaps at 40.03 (2.5), 70.3 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.84; shards: 8.72 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Layout:** Hazard groups at 34.64, 59.02, 74.16; gaps at 27.06 (2.5), 51.43 (2.5), 66.58 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.84; shards: 8.72 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 104 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
