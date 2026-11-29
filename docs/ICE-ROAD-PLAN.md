@@ -95,7 +95,7 @@ brute is wide but its ground slab is the same, so a jump that clears a crawler c
 ### Objects and props
 
 - **Frozen pond** — the slick segment. The mechanic itself, drawn as polished ice with sheen streaks.
-- **Snowdrift** — a soft pad that *absorbs*: landing zeroes `carry`. The safe landing after a slip.
+- **Snowdrift** — a soft snow *surface*, not a ledge: it does not move the runner vertically at all, it only brings `carry` to zero. That is deliberate: a launcher in the middle of a beat flies the runner over the next hazard and the gate rejects it (seven inputs became two in the experiment), while a pure grip patch cannot disturb the rhythm.
 - **Ice shelf** — platform kind with icicles hanging underneath.
 - **Icicle fence** — hazard skin: `#FF5C7A` core inside a translucent blue casing.
 - **Frozen geyser** — spring pad that also zeroes carry: the reward for a grip reset.
@@ -127,7 +127,7 @@ brute is wide but its ground slab is the same, so a jump that clears a crawler c
 | # | Course | Length | Signature |
 | --- | --- | --- | --- |
 | 1 | Frostline Pass | 78 | A slip strip on a straight. No gap on ice: learn the lean. |
-| 2 | Snowdrift Bend | 82 | First snowdrift: the pad eats the carry. |
+| 2 | Snowdrift Bend | 82 | First drift: a pond at 16.6, snow at 23.5 that takes the carry away. |
 | 3 | Rime Ridge | 86 | **Carry as gift**: a shelf only reachable with carry. |
 | 4 | Sleet Steps | 89 | Platform steps with snow caps. |
 | 5 | Penguin Parade | 93 | Penguin sentries, first stompable ice enemy. |
