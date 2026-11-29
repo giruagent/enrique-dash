@@ -30,10 +30,17 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 100 BPM with the existing sixteen-step procedural motif.
 
 ### 03 — Rime Ridge (86 units)
-- **Signature:** Rime Ridge
+- **Signature:** A 5.8-unit gap at 26.73 with the pond ending on its edge: the grip jump falls 5.49 short, only the carry reaches 6.26.
 - **Rhythm:** 1 + 1 + 1 + 2 + 2 input beats; target 0.67 inputs/s, measured 0.67; 3 open gaps.
-- **Design hook:** Rime Ridge
+- **Design hook:** Rime Ridge is the first course where the ice is the answer: the wide gap at 26.73 is deliberately wider than the grip reach, and the pond is laid right up to the takeoff edge.
 - **Layout:** Hazard groups at 43.74, 61.29, 76.28; gaps at 26.73 (5.8), 53.77 (2.5), 68.76 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.72; shards: 8.6 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 104 BPM with the existing sixteen-step procedural motif.
+
+### 04 — Sleet Steps (89 units)
+- **Signature:** Sleet Steps
+- **Rhythm:** 2 + 2 + 2 input beats; target 0.55 inputs/s, measured 0.56; 2 open gaps.
+- **Design hook:** Sleet Steps
+- **Layout:** Hazard groups at 17.36 (double), 47.62, 77.88 (double); gaps at 40.03 (2.5), 70.3 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.84; shards: 8.72 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 104 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
