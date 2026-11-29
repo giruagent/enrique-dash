@@ -58,11 +58,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 108 BPM with the existing sixteen-step procedural motif.
 
 ### 07 — Icefall Alley (105 units)
-- **Signature:** Icefall Alley
+- **Signature:** 9 inputs over 105 units at 8.5: 3 hazard groups, 4 gaps, 2 enemies, a pond at 40.49, 2 shards.
 - **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.73 inputs/s, measured 0.75; 4 open gaps and 1 kerb.
-- **Design hook:** Icefall Alley
+- **Design hook:** Icefall Alley runs 0.73 inputs per second: the frost-slime, penguin-sentry give the ice world its fauna; 1 platform break the flat.
 - **Layout:** Hazard groups at 34.99, 59.78, 74.8; gaps at 10.2 (2.5), 51.99 (2.5), 78.37 (2.5), 86.21 (2.5); platforms: kerb at 65, width 4.5, height 0.45; portals: float at 37.03; enemies: frost-slime at 94, penguin-sentry at 27.2; shards: 10.04 (height 1.85), 67.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 108 BPM with the existing sixteen-step procedural motif.
+
+### 08 — Whiteout Way (103 units)
+- **Signature:** Whiteout Way
+- **Rhythm:** 1 + 1 + 1 + 2 + 2 + 2 input beats; target 0.75 inputs/s, measured 0.76; 4 open gaps and 1 kerb.
+- **Design hook:** Whiteout Way
+- **Layout:** Hazard groups at 42, 60.26, 76.07; gaps at 27.09 (2.5), 52.37 (2.5), 68.19 (2.5), 84 (2.5); platforms: kerb at 15, width 4.5, height 0.45; portals: spring at 43.24; enemies: frost-slime at 91.88, penguin-sentry at 10.32; shards: 9.15 (height 1.85), 17.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 110 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
