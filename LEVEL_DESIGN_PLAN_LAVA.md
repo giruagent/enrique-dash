@@ -72,11 +72,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 120 BPM with the existing sixteen-step procedural motif.
 
 ### 09 — Charred Causeway (108 units)
-- **Signature:** A magma spike run of 5 hazard groups over 4 open gaps, every landing clear.
+- **Signature:** Charred Causeway: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.
 - **Rhythm:** 1 + 1 + 1 + 1 + 2 + 2 + 2 input beats; target 0.80 inputs/s, measured 0.83; 4 open gaps and 1 kerb and 1 geyser.
 - **Design hook:** Charred Causeway lays out 5 magma spike groups, 4 open gaps, 1 portal (dash), 1 crawler and 1 shard.
 - **Layout:** Hazard groups at 35.84 [magma-spike], 45.67 [obsidian-block], 65.26 (double) [fire-jet], 81.07 [magma-spike]; gaps at 27.09 (2.5), 55.48 (2.5), 73.19 (2.5), 89 (2.5); platforms: kerb at 15, width 4.5, height 0.45; bounce at 20.5, width 3.5, height 0.35; portals: dash at 37.02; enemies: cinder at 96.88, spark-hopper at 10.32; shards: 9.15 (height 1.85), 17.25 (height 1.65), 27.73 (height 1.38, arc of 2), 29.38 (height 1.85). arches: none; pom-poms: 0
 - **Audio:** 122 BPM with the existing sixteen-step procedural motif.
+
+### 10 — Smoke Spire (112 units)
+- **Signature:** A magma spike group into an open gap.
+- **Rhythm:** 2 + 2 + 2 + 2 + 2 input beats; target 0.78 inputs/s, measured 0.78; 4 open gaps and 1 kerb and 1 geyser.
+- **Design hook:** Smoke Spire lays out 5 magma spike groups, 4 open gaps, 2 portals (float and spring), 1 crawler and 1 shard.
+- **Layout:** Hazard groups at 43.35 [magma-spike], 60.32 [obsidian-block], 76.7 [fire-jet], 84.68 [magma-spike]; gaps at 10.44 (2.5), 35.38 (2.5), 64.12 (2.5), 92.79 (2.5); platforms: kerb at 49.5, width 4.5, height 0.45; bounce at 26, width 3.5, height 0.35; portals: float at 21.3, spring at 66.26; enemies: cinder at 100.76, spark-hopper at 18.41; shards: 10.23 (height 1.85), 51.75 (height 1.65), 27.55 (height 1.23, arc of 2), 28.71 (height 1.85). arches: none; pom-poms: 0
+- **Audio:** 124 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
