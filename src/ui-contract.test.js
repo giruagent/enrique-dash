@@ -249,3 +249,11 @@ test('a retry keeps the attempt count and every enemy paints from the shared pal
   assert.match(main, /import \{ ENEMY_VISUALS \} from '\.\/accessibility\.js'/);
   assert.ok(!/color: 0x241A18/.test(main), 'an enemy body is still painted the lane colour');
 });
+
+test('the finish gate is taller than the runner and features leave the frame before they vanish', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  const pillar = Number(main.match(/const pillarHeight = ([\d.]+)/)?.[1]);
+  assert.ok(pillar >= 3.4, `the gate must clear the runner, got ${pillar}`);
+  assert.match(main, /visibleHalfWidth\(\{ fovDegrees: camera\.fov, aspect: camera\.aspect, distance: depth \}\)/);
+  assert.ok(!/feature\.center \+ \(feature\.width \?\? 0\) \/ 2 < -9/.test(main), 'culling still uses a fixed world x');
+});

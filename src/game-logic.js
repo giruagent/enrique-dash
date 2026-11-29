@@ -509,6 +509,16 @@ export function isStompableEnemy(type) {
   return getEnemyProfile(type).stompable;
 }
 
+/**
+ * Half the world width the camera can see at a given depth. The renderer uses it to decide when a
+ * feature has truly left the screen; culling on a fixed world coordinate made objects vanish while
+ * they were still a third of the screen ahead of the runner.
+ */
+export function visibleHalfWidth({ fovDegrees = 48, aspect = 1, distance = 16 } = {}) {
+  const halfVertical = Math.tan((Math.max(1, fovDegrees) * Math.PI) / 360) * Math.max(.1, distance);
+  return halfVertical * Math.max(.1, aspect);
+}
+
 export function shouldStompEnemy(
   playerHeight,
   velocityY,
