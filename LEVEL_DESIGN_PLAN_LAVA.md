@@ -79,11 +79,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 122 BPM with the existing sixteen-step procedural motif.
 
 ### 10 — Smoke Spire (112 units)
-- **Signature:** A magma spike group into an open gap.
+- **Signature:** Smoke Spire: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.
 - **Rhythm:** 2 + 2 + 2 + 2 + 2 input beats; target 0.78 inputs/s, measured 0.78; 4 open gaps and 1 kerb and 1 geyser.
 - **Design hook:** Smoke Spire lays out 5 magma spike groups, 4 open gaps, 2 portals (float and spring), 1 crawler and 1 shard.
 - **Layout:** Hazard groups at 43.35 [magma-spike], 60.32 [obsidian-block], 76.7 [fire-jet], 84.68 [magma-spike]; gaps at 10.44 (2.5), 35.38 (2.5), 64.12 (2.5), 92.79 (2.5); platforms: kerb at 49.5, width 4.5, height 0.45; bounce at 26, width 3.5, height 0.35; portals: float at 21.3, spring at 66.26; enemies: cinder at 100.76, spark-hopper at 18.41; shards: 10.23 (height 1.85), 51.75 (height 1.65), 27.55 (height 1.23, arc of 2), 28.71 (height 1.85). arches: none; pom-poms: 0
 - **Audio:** 124 BPM with the existing sixteen-step procedural motif.
+
+### 11 — Magma Falls (116 units)
+- **Signature:** Two magma spike groups on one arc.
+- **Rhythm:** 1 + 1 + 1 + 2 + 2 + 2 + 2 input beats; target 0.83 inputs/s, measured 0.83; 4 open gaps and 1 kerb and 2 geysers.
+- **Design hook:** Magma Falls lays out 6 magma spike groups, 4 open gaps, 1 portal (float), 1 drone and 1 shard.
+- **Layout:** Hazard groups at 27.28 (double) [magma-spike], 59.17 [obsidian-block], 60.17 (double) [fire-jet], 76.35 [cinder-beam], 84.46 [magma-spike]; gaps at 44 (2.5), 68.28 (2.5), 88.46 (2.5), 96.57 (2.5); platforms: kerb at 16.5, width 4.5, height 0.45; bounce at 33.5, width 3.5, height 0.35; bounce at 53, width 3, height 0.35; portals: float at 45.82; enemies: ember-moth at 104.64, cinder at 10.56; shards: 9.26 (height 1.85), 18.75 (height 1.65), 42.02 (height 1.38, arc of 2), 43.63 (height 1.85), 35.49 (height 1.21, arc of 2), 37.11 (height 1.48). arches: finish; pom-poms: 0
+- **Audio:** 128 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
