@@ -22,6 +22,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -227,7 +231,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 13214247, platform: 3811878 },
-    signature: 'Furnace Flats: geysers at 18 and 65, a float over the flats, and a hopping flame burning at 27.2.', designHook: 'Furnace Flats raises geysers at 18 and 65 around a float at 37, posts a spark hopper at 27.2 and a cinder at 93, and threads three hazard groups over four molten gaps with a shard arc.',
+    signature: 'Furnace Flats: geysers at 18 and 65, a float over the flats, and a hopping flame burning at 27.2.',
     designHook: 'Furnace Flats lays out 4 magma spike groups, 4 open gaps, 1 portal (float), 1 crawler and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[34.99, 1, 'magma-spike'], [59.78, 1, 'obsidian-block'], [73.51, 1, 'fire-jet']],
@@ -238,5 +242,31 @@ export const lavaLevels = [
     collectibles: [{ at: 10.04, height: 1.85 }, { at: 19.97, height: 1.21, arc: 2 }, { at: 21.6, height: 1.45 }],
     decor: {  },
     music: { bpm: 120, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 4, 2], motif: [5, null, 3, 7, null, 5, 3, null, 7, null, 5, 3, null, 2, 3, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-09-charred-causeway',
+    name: 'Charred Causeway',
+    zone: 'OBSIDIAN GALLERY',
+    campaign: 'lava',
+    color: 10502959,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.6,
+    length: 108,
+    environment: 'lava-09-charred-causeway',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 10502959, platform: 3811878 },
+    signature: "Charred Causeway: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.", designHook: "Charred Causeway lays out 4 hazard groups across magma spike, obsidian block and fire jet, 4 lava gaps, a geyser at 20.5, a dash portal, cinder and spark hopper hold 96.9 and 10.3, 4 shards in one arc.",
+    designHook: 'Charred Causeway lays out 5 magma spike groups, 4 open gaps, 1 portal (dash), 1 crawler and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[35.84, 1, 'magma-spike'], [45.67, 1, 'obsidian-block'], [65.26, 2, 'fire-jet'], [81.07, 1, 'magma-spike']],
+    gaps: [{ at: 27.09, width: 2.5 }, { at: 55.48, width: 2.5 }, { at: 73.19, width: 2.5 }, { at: 89, width: 2.5 }],
+    platforms: [{ at: 15, width: 4.5, height: 0.45, kind: 'kerb' }, { at: 20.5, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 37.02, type: 'dash' }],
+    enemies: [{ at: 96.88, type: 'cinder' }, { at: 10.32, type: 'spark-hopper' }],
+    collectibles: [{ at: 9.15, height: 1.85 }, { at: 17.25, height: 1.65 }, { at: 27.73, height: 1.38, arc: 2 }, { at: 29.38, height: 1.85 }],
+    decor: {  },
+    music: { bpm: 122, root: 62, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0] },
   },
 ];
