@@ -26,6 +26,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -257,7 +261,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 10502959, platform: 3811878 },
-    signature: "Charred Causeway: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.", designHook: "Charred Causeway lays out 4 hazard groups across magma spike, obsidian block and fire jet, 4 lava gaps, a geyser at 20.5, a dash portal, cinder and spark hopper hold 96.9 and 10.3, 4 shards in one arc.",
+    signature: 'Charred Causeway: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.',
     designHook: 'Charred Causeway lays out 5 magma spike groups, 4 open gaps, 1 portal (dash), 1 crawler and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[35.84, 1, 'magma-spike'], [45.67, 1, 'obsidian-block'], [65.26, 2, 'fire-jet'], [81.07, 1, 'magma-spike']],
@@ -268,5 +272,31 @@ export const lavaLevels = [
     collectibles: [{ at: 9.15, height: 1.85 }, { at: 17.25, height: 1.65 }, { at: 27.73, height: 1.38, arc: 2 }, { at: 29.38, height: 1.85 }],
     decor: {  },
     music: { bpm: 122, root: 62, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0] },
+  },
+  {
+    ...emptyCourse, id: 'lava-10-smoke-spire',
+    name: 'Smoke Spire',
+    zone: 'OBSIDIAN GALLERY',
+    campaign: 'lava',
+    color: 16739133,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.7,
+    length: 112,
+    environment: 'lava-10-smoke-spire',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 16739133, platform: 3811878 },
+    signature: "Smoke Spire: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.", designHook: "Smoke Spire lays out 4 hazard groups across magma spike, obsidian block and fire jet, 4 lava gaps, a geyser at 26, 2 float and spring portals, cinder and spark hopper hold 100.8 and 18.4, 4 shards in one arc.",
+    designHook: 'Smoke Spire lays out 5 magma spike groups, 4 open gaps, 2 portals (float and spring), 1 crawler and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[43.35, 1, 'magma-spike'], [60.32, 1, 'obsidian-block'], [76.7, 1, 'fire-jet'], [84.68, 1, 'magma-spike']],
+    gaps: [{ at: 10.44, width: 2.5 }, { at: 35.38, width: 2.5 }, { at: 64.12, width: 2.5 }, { at: 92.79, width: 2.5 }],
+    platforms: [{ at: 49.5, width: 4.5, height: 0.45, kind: 'kerb' }, { at: 26, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 21.3, type: 'float' }, { at: 66.26, type: 'spring' }],
+    enemies: [{ at: 100.76, type: 'cinder' }, { at: 18.41, type: 'spark-hopper' }],
+    collectibles: [{ at: 10.23, height: 1.85 }, { at: 51.75, height: 1.65 }, { at: 27.55, height: 1.23, arc: 2 }, { at: 28.71, height: 1.85 }],
+    decor: {  },
+    music: { bpm: 124, root: 64, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null] },
   },
 ];
