@@ -121,11 +121,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 136 BPM with the existing sixteen-step procedural motif.
 
 ### 16 — The Crucible (136 units)
-- **Signature:** Two magma spike groups on one arc.
+- **Signature:** The Crucible: 7 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.
 - **Rhythm:** 2 + 2 + 2 + 2 + 3 + 3 input beats; target 0.96 inputs/s, measured 0.99; 4 open gaps and 1 island and 1 hover.
 - **Design hook:** The Crucible lays out 9 magma spike groups, 4 open gaps, 2 portals (float and dash), 1 drone and 1 shard.
 - **Layout:** Hazard groups at 12.16 (double) [magma-spike], 49.07 [obsidian-block], 66.16 (double) [fire-jet], 87.37 [cinder-beam], 97.94 (double) [magma-spike], 115.04 [obsidian-block], 123.56 (double) [fire-jet]; gaps at 23.44 (2.5), 40.54 (2.5), 57.64 (2.5), 76.8 (4.9); platforms: island at 76.8, width 2.5, height 0.5; hover at 90, width 4.5, height 0.45; portals: float at 33, dash at 67.44; enemies: ember-moth at 106.51, cinder at 11.16, spark-hopper at 31.97; shards: 21.31 (height 1.38, arc of 2), 22.94 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 140 BPM with the existing sixteen-step procedural motif.
+
+### 17 — Slagworks (140 units)
+- **Signature:** Two magma spike groups on one arc.
+- **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 1.01 inputs/s, measured 1.01; 4 open gaps and 2 hovers.
+- **Design hook:** Slagworks lays out 10 magma spike groups, 4 open gaps, 2 portals (spring and float), 1 drone and 1 shard.
+- **Layout:** Hazard groups at 19.9 (double) [magma-spike], 66.26 [obsidian-block], 83.54 [fire-jet], 92.15 [cinder-beam], 109.44 [magma-spike], 110.44 [obsidian-block], 120.1 [fire-jet], 128.72 [cinder-beam]; gaps at 36.35 (2.5), 57.64 (2.5), 74.92 (2.5), 100.82 (2.5); platforms: hover at 25.5, width 4.5, height 0.45; hover at 85.5, width 4.5, height 0.45; portals: spring at 50.29, float at 95.79; enemies: ember-moth at 119.1, cinder at 11.28, spark-hopper at 44.96; shards: 9.92 (height 1.85), 27.75 (height 1.65), 87.75 (height 1.65), 34.15 (height 1.38, arc of 2), 35.8 (height 1.85), 58.36 (height 1.38, arc of 2), 60 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 142 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
