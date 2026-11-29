@@ -107,10 +107,17 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 116 BPM with the existing sixteen-step procedural motif.
 
 ### 14 — Aurora Arch (131 units)
-- **Signature:** Aurora Arch
+- **Signature:** 13 inputs over 131 units at 9.2: 5 hazard groups, 4 gaps, 3 enemies, a pond at 25.67, 5 shards.
 - **Rhythm:** 2 + 2 + 2 + 2 + 2 + 2 input beats; target 0.84 inputs/s, measured 0.88; 4 open gaps and 1 kerb, 1 island and 1 perch.
-- **Design hook:** Aurora Arch
+- **Design hook:** Aurora Arch runs 0.91 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
 - **Layout:** Hazard groups at 46.31, 73.14 (double), 82.52, 97.21, 98.21; gaps at 37.87 (2.5), 64.71 (2.5), 86.46 (4.9), 108.7 (2.5); platforms: kerb at 52, width 4.5, height 0.45; island at 86.46, width 2.5, height 0.5; perch at 20, width 4.5, height 0.45; portals: float at 50.35, dash at 88.83; enemies: icicle-bat at 119.16, frost-slime at 11.04, snowman-brute at 22.25; shards: 9.69 (height 1.85), 37.47 (height 1.85), 44.97 (height 1.85), 54.25 (height 1.65), 87.71 (height 1.7). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 118 BPM with the existing sixteen-step procedural motif.
+
+### 15 — Whiteout Wall (129 units)
+- **Signature:** Whiteout Wall
+- **Rhythm:** 2 + 2 + 3 + 3 + 3 input beats; target 0.94 inputs/s, measured 0.94; 5 open gaps and 2 hovers and 1 perch.
+- **Design hook:** Whiteout Wall
+- **Layout:** Hazard groups at 19.68, 44.95 (double), 74.2 (double), 91.56, 104.29; gaps at 36.42 (2.5), 65.68 (2.5), 83.03 (2.5), 95.62 (2.5), 108.52 (2.5); platforms: hover at 51.5, width 4.5, height 0.45; hover at 24.5, width 4.5, height 0.45; perch at 59.44, width 4.5, height 0.45; portals: spring at 22.53, float at 75.7; enemies: icicle-bat at 117.04, frost-slime at 11.16, snowman-brute at 61.69; shards: 9.81 (height 1.85), 18.33 (height 1.85), 53.75 (height 1.65), 26.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 118 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
