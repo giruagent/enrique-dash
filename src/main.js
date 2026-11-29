@@ -7,6 +7,7 @@ import { activeEffects, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProg
 import { MusicEngine } from './music.js';
 import { createSfxEngine, nextStreak, shardChimeDegree } from './sfx.js';
 import { isNewBest, medalFor, medalLabel, streakLabel } from './medals.js';
+import { ENEMY_VISUALS } from './accessibility.js';
 import './style.css';
 
 const stage = document.querySelector('#game-canvas');
@@ -741,6 +742,35 @@ function triggerPortals() {
   }
 }
 
+// The rim is a back-side shell of the same silhouette, lit flat in the enemy's rim colour. It is what
+// keeps a dark enemy readable against a dark lane without changing a single collision number, and it
+// costs one extra draw per enemy (there are at most four on screen).
+function createEnemyObject(type) {
+  const visuals = ENEMY_VISUALS[type] ?? ENEMY_VISUALS.crawler;
+  const group = buildEnemyObject(type, visuals);
+  // Two cues, because one was not enough on a near-black lane: a back-side shell that peeks around
+  // the silhouette, and a flat glowing marker on the ground under the enemy. The marker is the one
+  // that reads at a glance — it is the same trick as a shadow, inverted.
+  const shell = group.clone(true);
+  const rimMaterial = new THREE.MeshBasicMaterial({ color: visuals.rim, side: THREE.BackSide, transparent: true, opacity: .95 });
+  shell.traverse((child) => {
+    if (!child.isMesh) return;
+    child.material = rimMaterial;
+    child.scale.multiplyScalar(1.12);
+  });
+  group.add(shell);
+  const marker = new THREE.Mesh(
+    new THREE.RingGeometry(.5, .74, 20),
+    new THREE.MeshBasicMaterial({ color: visuals.rim, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  // The group origin sits on the lane, so 0.01 lays the ring on the surface instead of inside it.
+  marker.position.y = .01;
+  marker.userData.marker = true;
+  group.add(marker);
+  return group;
+}
+
 function handleEnemyCollisions() {
   const effects = player.userData.effects;
   for (let index = enemies.length - 1; index >= 0; index--) {
@@ -1062,7 +1092,9 @@ function createWoolHazard(profile) {
 // same shipped profiles, so the composer and the auto-player cannot tell the skins apart.
 function createLavaHazard(profile) {
   const material = hazardMaterial();
-  const charred = new THREE.MeshStandardMaterial({ color: 0x241A18, metalness: .12, roughness: .92, flatShading: true });
+  // The hazard's rock base is deliberately a touch lighter than the lane, so the silhouette reads
+  // even before the ember seams: the crimson spire on top is the danger signal.
+  const charred = new THREE.MeshStandardMaterial({ color: 0x6B4034, metalness: .12, roughness: .86, flatShading: true });
   const ember = new THREE.MeshStandardMaterial({
     color: 0xFF7A2F,
     emissive: 0xFF7A2F,
@@ -1222,9 +1254,9 @@ function createPortalLabelSprite(type, color) {
   return sprite;
 }
 
-function createEnemyObject(type) {
-  const color = GAMEPLAY_COLORS.hazard;
-  const material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .6, metalness: .18, roughness: .35, flatShading: true });
+function buildEnemyObject(type, visuals) {
+  const color = visuals.body;
+  const material = new THREE.MeshStandardMaterial({ color, emissive: visuals.rim, emissiveIntensity: .45, metalness: .18, roughness: .42, flatShading: true });
   const group = new THREE.Group();
   if (type === 'moth') {
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(.1, .3, 4, 8), material);
@@ -1286,8 +1318,8 @@ function createEnemyObject(type) {
     return group;
   }
   if (type === 'cinder') {
-    const charred = new THREE.MeshStandardMaterial({ color: 0x241A18, metalness: .12, roughness: .9, flatShading: true });
-    const ember = new THREE.MeshStandardMaterial({ color: 0xFF7A2F, emissive: 0xFF7A2F, emissiveIntensity: .85, roughness: .6 });
+    const charred = new THREE.MeshStandardMaterial({ color: visuals.body, metalness: .12, roughness: .82, flatShading: true });
+    const ember = new THREE.MeshStandardMaterial({ color: visuals.rim, emissive: visuals.rim, emissiveIntensity: .95, roughness: .6 });
     const body = new THREE.Group();
     const dome = new THREE.Mesh(new THREE.SphereGeometry(.4, 8, 6), charred);
     dome.scale.set(1.05, .68, .92);
@@ -1336,8 +1368,8 @@ function createEnemyObject(type) {
     return group;
   }
   if (type === 'magma-hound') {
-    const charred = new THREE.MeshStandardMaterial({ color: 0x2A0B08, metalness: .1, roughness: .94, flatShading: true });
-    const ember = new THREE.MeshStandardMaterial({ color: 0xFF7A2F, emissive: 0xFF7A2F, emissiveIntensity: .8, roughness: .55 });
+    const charred = new THREE.MeshStandardMaterial({ color: visuals.body, metalness: .1, roughness: .88, flatShading: true });
+    const ember = new THREE.MeshStandardMaterial({ color: visuals.rim, emissive: visuals.rim, emissiveIntensity: .9, roughness: .55 });
     const body = new THREE.Group();
     const torso = new THREE.Mesh(new THREE.DodecahedronGeometry(.36, 0), charred);
     torso.scale.set(1.12, .82, .9);
@@ -2382,8 +2414,9 @@ function reset({ keepAttempt = false } = {}) {
   damageVignette?.classList.remove('is-active');
   collectibleCountDisplay?.classList.remove('is-pop');
   finishChip?.classList.remove('is-pop');
-  attempt = 1;
+  // A retry keeps counting: resetting here was why the HUD always read 01.
   if (!keepAttempt) {
+    attempt = 1;
     attemptStart = 0;
     checkpointPassed = false;
   }
@@ -2413,7 +2446,9 @@ function reset({ keepAttempt = false } = {}) {
   if (finishChip) finishChip.hidden = true;
   finishChipLabel = '';
   portalAnnouncementTime = 0;
-  attemptDisplay.textContent = '01';
+  // Render the attempt that is actually in progress. Forcing 01 here meant every retry — which
+  // rebuilds the course — silently reset the counter the HUD was showing.
+  attemptDisplay.textContent = String(attempt).padStart(2, '0');
   updateProgress(0);
   message.textContent = 'TAP / CLICK / SPACE TO JUMP';
   playButton.innerHTML = '<span class="play-icon" aria-hidden="true">▶</span> PLAY LEVEL';
