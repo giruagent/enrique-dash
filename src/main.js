@@ -114,6 +114,11 @@ let runRecorded = false;
 // Every start and every reset advances this token. A start that resumes after its await only
 // commits when its token is still current, so a selection made while the scene loads wins.
 let startGeneration = 0;
+// Dev-only resource probe: the clean geometry count after the last teardown/scenery rebuild, and
+// whether the one allowed warning has already been printed. These stay inert in production.
+let devGeometryBaseline = null;
+let devGeometryWarned = false;
+const DEV_GEOMETRY_DELTA_LIMIT = 2;
 
 // The v2 object is authoritative, but the legacy id array is still read forever so downgrades
 // and old saves keep their clears. Unknown course ids survive parsing and are ignored by the
@@ -738,6 +743,9 @@ function removeGap(feature, index = gaps.indexOf(feature)) {
 
 function removeMeshFeature(feature, index, group) {
   disposeMesh(feature.mesh);
+  // Surface patches (slick ponds, drifts) and lava gaps keep separate decoration meshes beside
+  // their main mesh. They are added to the scene directly, so teardown has to release them too.
+  feature.decorations?.forEach(disposeMesh);
   group.splice(index, 1);
 }
 
@@ -759,6 +767,20 @@ function disposeMesh(mesh) {
     if (Array.isArray(mesh.material)) mesh.material.forEach(disposeMaterial);
     else if (mesh.material) disposeMaterial(mesh.material);
   }
+}
+
+// Dev-only leak guard. A course load should return to the same clean GPU geometry count once its
+// teardown has run; a larger jump means a spawned mesh was added to the scene without a matching
+// disposal path. The previous teardown is the baseline, so the check fails only when counts grow.
+function checkCourseTeardownGeometries() {
+  if (!import.meta.env.DEV || !renderer) return;
+  const geometries = renderer.info?.memory?.geometries;
+  if (!Number.isFinite(geometries)) return;
+  if (devGeometryBaseline !== null && !devGeometryWarned && geometries - devGeometryBaseline > DEV_GEOMETRY_DELTA_LIMIT) {
+    devGeometryWarned = true;
+    console.warn(`[QA-08] Course teardown left ${geometries - devGeometryBaseline} extra geometries behind (limit +${DEV_GEOMETRY_DELTA_LIMIT}).`);
+  }
+  devGeometryBaseline = geometries;
 }
 
 // A passed checkpoint is a one-way door for the rest of the level: it never un-passes on a
@@ -2937,6 +2959,7 @@ function reset({ keepAttempt = false } = {}) {
   while (finishGates.length) removeMeshFeature(finishGates[finishGates.length - 1], finishGates.length - 1, finishGates);
   while (checkpointFlags.length) removeMeshFeature(checkpointFlags[checkpointFlags.length - 1], checkpointFlags.length - 1, checkpointFlags);
   while (sceneryObjects.length) removeMeshFeature(sceneryObjects[sceneryObjects.length - 1], sceneryObjects.length - 1, sceneryObjects);
+  checkCourseTeardownGeometries();
   collectedCount = 0;
   updateCollectibleHud();
   if (finishChip) finishChip.hidden = true;
@@ -3231,6 +3254,8 @@ if (import.meta.env.DEV) {
     started,
     simulationTime,
     renderLoopActive: raf != null,
+    // Dev-only: GPU-side counts. A growing geometry/material total across course loads is a leak.
+    rendererInfo: renderer ? { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0, calls: renderer.info.render.calls } : null,
     featureCounts: {
       obstacles: obstacles.length,
       gaps: gaps.length,
