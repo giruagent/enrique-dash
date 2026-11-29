@@ -34,6 +34,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -317,7 +321,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 14963999, platform: 3811878 },
-    signature: "Magma Falls: 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.", designHook: "Magma Falls lays out 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, 2 geysers at 33.5 and 53, a float portal, ember moth and cinder hold 104.6 and 10.6, 6 shards in 2 arcs.",
+    signature: 'Magma Falls: 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.',
     designHook: 'Magma Falls lays out 6 magma spike groups, 4 open gaps, 1 portal (float), 1 drone and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[27.28, 2, 'magma-spike'], [59.17, 1, 'obsidian-block'], [60.17, 2, 'fire-jet'], [76.35, 1, 'cinder-beam'], [84.46, 1, 'magma-spike']],
@@ -328,5 +332,32 @@ export const lavaLevels = [
     collectibles: [{ at: 9.26, height: 1.85 }, { at: 18.75, height: 1.65 }, { at: 42.02, height: 1.38, arc: 2 }, { at: 43.63, height: 1.85 }, { at: 35.49, height: 1.21, arc: 2 }, { at: 37.11, height: 1.48 }],
     decor: { arches: ['finish'] },
     music: { bpm: 128, root: 59, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3] },
+  },
+  {
+    ...emptyCourse, id: 'lava-12-caldera-climb',
+    name: 'Caldera Climb',
+    zone: 'MAGMA FALLS',
+    campaign: 'lava',
+    color: 16742959,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.9,
+    length: 120,
+    checkpointMinimumLength: 120,
+    environment: 'lava-12-caldera-climb',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 16742959, platform: 3811878 },
+    signature: "Caldera Climb: 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, a geyser over the burn, and ember moth on the lane.", designHook: "Caldera Climb lays out 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, a geyser at 35.5, 2 spring and float portals, ember moth and cinder hold 108.5 and 10.7, 5 shards in one arc.",
+    designHook: 'Caldera Climb lays out 6 magma spike groups, 4 open gaps, 2 portals (spring and float), 1 drone and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[44.5, 1, 'magma-spike'], [59.8, 1, 'obsidian-block'], [71.9, 1, 'fire-jet'], [84, 1, 'cinder-beam'], [92.16, 1, 'magma-spike']],
+    gaps: [{ at: 27.59, width: 2.5 }, { at: 63.7, width: 2.5 }, { at: 75.79, width: 2.5 }, { at: 100.36, width: 2.5 }],
+    platforms: [{ at: 49.5, width: 4.5, height: 0.45, kind: 'kerb' }, { at: 14.5, width: 10, height: 0.5, kind: 'shelf' }, { at: 35.5, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 30.46, type: 'spring' }, { at: 65.09, type: 'float' }],
+    enemies: [{ at: 108.52, type: 'ember-moth', height: 1.05 }, { at: 10.68, type: 'cinder' }],
+    collectibles: [{ at: 9.38, height: 1.85 }, { at: 51.75, height: 1.65 }, { at: 23.95, height: 1.7 }, { at: 38.2, height: 1.21, arc: 2 }, { at: 39.83, height: 1.48 }],
+    decor: { arches: ['finish'] },
+    music: { bpm: 130, root: 61, scale: [0, 3, 5, 7, 10], progression: [0, 3, 4, 2], motif: [null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3, 5] },
   },
 ];
