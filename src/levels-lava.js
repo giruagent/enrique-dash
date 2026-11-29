@@ -42,6 +42,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -379,7 +383,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 10365733, platform: 3811878 },
-    signature: "Ember Arcade: 4 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.", designHook: "Ember Arcade lays out 4 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 5 lava gaps, 2 dash and float portals, ember moth and cinder hold 112.4 and 27.4, 2 shards in one arc.",
+    signature: 'Ember Arcade: 4 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.',
     designHook: 'Ember Arcade lays out 5 magma spike groups, 5 open gaps, 2 portals (dash and float), 1 drone and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[44.1, 2, 'magma-spike'], [66.68, 1, 'obsidian-block'], [83.41, 1, 'fire-jet'], [91.89, 1, 'cinder-beam']],
@@ -390,5 +394,32 @@ export const lavaLevels = [
     collectibles: [{ at: 12.9, height: 1.35, arc: 2 }, { at: 14.25, height: 1.44 }],
     decor: { arches: ['finish'] },
     music: { bpm: 132, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 2, 4, 3], motif: [3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3, 5, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-14-pyre-plains',
+    name: 'Pyre Plains',
+    zone: 'MAGMA FALLS',
+    campaign: 'lava',
+    color: 14248491,
+    background: 2755336,
+    floor: 2365976,
+    speed: 9.1,
+    length: 128,
+    checkpointMinimumLength: 128,
+    environment: 'lava-14-pyre-plains',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 14248491, platform: 3811878 },
+    signature: "Pyre Plains: 6 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.", designHook: "Pyre Plains lays out 6 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 5 lava gaps, 2 geysers at 18 and 22.5, 2 spring and dash portals, ember moth and cinder hold 116.3 and 10.9, 6 shards in 2 arcs.",
+    designHook: 'Pyre Plains lays out 7 magma spike groups, 5 open gaps, 2 portals (spring and dash), 1 drone and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[11.92, 2, 'magma-spike'], [37.1, 1, 'obsidian-block'], [61.93, 1, 'fire-jet'], [70.27, 1, 'cinder-beam'], [91.02, 1, 'magma-spike'], [103.73, 1, 'obsidian-block']],
+    gaps: [{ at: 28.76, width: 2.5 }, { at: 53.59, width: 2.5 }, { at: 80.68, width: 2.5 }, { at: 95.34, width: 2.5 }, { at: 107.94, width: 2.5 }],
+    platforms: [{ at: 42, width: 4.5, height: 0.45, kind: 'kerb' }, { at: 18, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }, { at: 22.5, width: 3, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 13.94, type: 'spring' }, { at: 71.52, type: 'dash' }],
+    enemies: [{ at: 116.28, type: 'ember-moth', height: 1.05 }, { at: 10.92, type: 'cinder' }],
+    collectibles: [{ at: 9.99, height: 1.59 }, { at: 44.25, height: 1.65 }, { at: 27.6, height: 1.38, arc: 2 }, { at: 29.27, height: 1.85 }, { at: 21.61, height: 1.23, arc: 2 }, { at: 23.28, height: 1.31 }],
+    decor: { arches: ['finish'] },
+    music: { bpm: 134, root: 62, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3, 5, null, 3] },
   },
 ];
