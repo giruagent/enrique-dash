@@ -100,11 +100,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 116 BPM with the existing sixteen-step procedural motif.
 
 ### 13 — Cold Snap (119 units)
-- **Signature:** Cold Snap
+- **Signature:** 12 inputs over 119 units at 9.1: 3 hazard groups, 4 gaps, 3 enemies, a pond at 44.56, 4 shards.
 - **Rhythm:** 2 + 2 + 2 + 2 + 2 input beats; target 0.84 inputs/s, measured 0.81; 4 open gaps and 1 kerb, 1 shelf and 1 perch.
-- **Design hook:** Cold Snap
+- **Design hook:** Cold Snap runs 0.92 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
 - **Layout:** Hazard groups at 11.92 (double), 38.46, 90.55 (double); gaps at 30.12 (2.5), 56.66 (2.5), 82.21 (2.5), 98.94 (2.5); platforms: kerb at 44, width 4.5, height 0.45; shelf at 16.5, width 10, height 0.5; perch at 64.75, width 4.5, height 0.45; portals: dash at 40.64; enemies: icicle-bat at 107.28, frost-slime at 10.92, snowman-brute at 67; shards: 29.44 (height 1.85), 37.1 (height 1.85), 46.25 (height 1.65), 25.95 (height 1.7). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 116 BPM with the existing sixteen-step procedural motif.
+
+### 14 — Aurora Arch (131 units)
+- **Signature:** Aurora Arch
+- **Rhythm:** 2 + 2 + 2 + 2 + 2 + 2 input beats; target 0.84 inputs/s, measured 0.88; 4 open gaps and 1 kerb, 1 island and 1 perch.
+- **Design hook:** Aurora Arch
+- **Layout:** Hazard groups at 46.31, 73.14 (double), 82.52, 97.21, 98.21; gaps at 37.87 (2.5), 64.71 (2.5), 86.46 (4.9), 108.7 (2.5); platforms: kerb at 52, width 4.5, height 0.45; island at 86.46, width 2.5, height 0.5; perch at 20, width 4.5, height 0.45; portals: float at 50.35, dash at 88.83; enemies: icicle-bat at 119.16, frost-slime at 11.04, snowman-brute at 22.25; shards: 9.69 (height 1.85), 37.47 (height 1.85), 44.97 (height 1.85), 54.25 (height 1.65), 87.71 (height 1.7). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 118 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
