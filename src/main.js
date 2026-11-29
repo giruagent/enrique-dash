@@ -14,6 +14,7 @@ const stage = document.querySelector('#game-canvas');
 const gameWrap = document.querySelector('#game-wrap');
 const overlay = document.querySelector('#game-overlay');
 const playButton = document.querySelector('#play-button');
+const instructionsElement = document.querySelector('#game-instructions');
 const pauseButton = document.querySelector('#pause-toggle');
 const nextLevelButton = document.querySelector('#next-level-button');
 const progressFill = document.querySelector('#progress-fill');
@@ -2612,10 +2613,17 @@ function clearMedal() {
   overlay.classList.remove('is-celebrating');
 }
 
+// The overlay lives inside the canvas box, which is only 320 px tall on a phone: a second sentence
+// there gets clipped. The rule is mirrored into the microcopy under the game, which can wrap freely,
+// and the in-canvas copy is hidden on the narrowest layouts.
+const baseInstructions = instructionsElement?.textContent ?? '';
 function setOverlayInstructions(instructions, iceRule = null) {
   const paragraph = overlay.querySelector('p');
   paragraph.textContent = instructions;
   overlay.classList.toggle('has-ice-rule', Boolean(iceRule));
+  if (instructionsElement) {
+    instructionsElement.textContent = iceRule ? `${baseInstructions} ${iceRule}` : baseInstructions;
+  }
   if (!iceRule) return;
   // A compact block-level sentence, so it wraps under the jump instructions without covering
   // the lane; the overlay also lifts slightly while the rule is present.
