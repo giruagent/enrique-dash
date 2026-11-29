@@ -239,3 +239,13 @@ test('the medal helpers use the overlay element that actually exists', async () 
   assert.match(main, /const overlay = document\.querySelector\('#game-overlay'\)/);
   assert.match(main, /overlay\.classList\.toggle\('is-celebrating'/);
 });
+
+test('a retry keeps the attempt count and every enemy paints from the shared palette', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  // The counter reset on every retry because `attempt = 1` ran before the keepAttempt check.
+  assert.match(main, /if \(!keepAttempt\) \{\s*\n\s*attempt = 1;/);
+  // Rebuilding the course must not repaint 01 over an attempt that is still running.
+  assert.ok(!/portalAnnouncementTime = 0;\s*\n\s*attemptDisplay\.textContent = '01';/.test(main));
+  assert.match(main, /import \{ ENEMY_VISUALS \} from '\.\/accessibility\.js'/);
+  assert.ok(!/color: 0x241A18/.test(main), 'an enemy body is still painted the lane colour');
+});
