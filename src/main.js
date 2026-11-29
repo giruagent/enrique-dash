@@ -2720,6 +2720,15 @@ if (import.meta.env.DEV) {
   window.__enriqueDashDebug = () => ({
     levelId: level.id,
     distance,
+    // Dev-only probe: what the pickup test sees for the shards closest to the runner.
+    nearShards: collectibles
+      .filter((shard) => Math.abs(shard.center - player.position.x) < 2.5)
+      .map((shard) => ({
+        at: +shard.center.toFixed(2),
+        height: shard.height,
+        playerHeight: +(player.position.y - laneY).toFixed(2),
+        contact: isCollectibleContact(player.position.x, shard.center, player.position.y - laneY, shard.height),
+      })),
     running,
     paused: isGamePaused({ started, running, dead, completed }),
     dead,

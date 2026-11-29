@@ -349,17 +349,17 @@ test('crawler stomps accept a small apex grace but reject high-speed upward cont
   assert.equal(shouldStompEnemy(.84, .8), false);
 });
 
-test('collectibles are forgiving on both axes but cannot be taken from the ground', () => {
+test('a shard is taken whether the runner passes under it or leaps over it', () => {
   assert.equal(isCollectibleContact(-3, -3.4, 1.6, 1.7), true);
   assert.equal(isCollectibleContact(-3, -4.1, 1.6, 1.7), false, 'a full unit away is a miss');
-  assert.equal(isCollectibleContact(-3, -3.1, 0, 1.7), false, 'an apex shard is out of reach on the ground');
-  assert.equal(isCollectibleContact(-3, -3.1, 1.6, 1.7), true);
-  // The body is a box: feet at .85 already reach a shard at the apex (1.85), which is what makes a
-  // slightly early or late jump still collect it.
-  assert.equal(isCollectibleContact(-3, -3.2, .85, 1.85), true);
-  assert.equal(isCollectibleContact(-3, -3.2, .2, 1.85), false);
-  assert.equal(isCollectibleContact(-3, -3.2, 0, 1.24), true, 'a low shard is collected while running');
-  assert.equal(isCollectibleContact(-3, -3.2, 1.9, 1.2), false, 'a shard under the feet is not grabbed');
+  // The regression the player reported: shards sat above the running reach and never came along.
+  assert.equal(isCollectibleContact(-3, -3.1, 0, 1.7), true, 'an apex shard is taken at a run');
+  assert.equal(isCollectibleContact(-3, -3.1, 0, 1.85), true, 'the tallest single is taken at a run');
+  // And the mirror case, so lowering the shards never trades one complaint for the other.
+  assert.equal(isCollectibleContact(-3, -3.2, 1.85, 1.21), true, 'a low arc shard is taken mid-jump');
+  assert.equal(isCollectibleContact(-3, -3.2, .2, 1.85), true, 'a jump in progress still reaches the apex');
+  // The window is a body, not a vacuum: two units of air above the head is a genuine miss.
+  assert.equal(isCollectibleContact(-3, -3.2, 0, 3.4), false, 'a shard well overhead stays out of reach');
 });
 
 test('pause is distinct from a new, failed, or completed run', () => {
