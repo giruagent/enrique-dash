@@ -63,6 +63,10 @@ let selectedLevelIndex = Math.min(lastPlayedByCampaign[activeCampaign.id] ?? 0, 
 let level = activeLevels[selectedLevelIndex];
 const iceCourses = campaigns.find((campaign) => campaign.id === 'ice')?.levels ?? [];
 let renderer, scene, camera, player, playerSprite, spriteMaterial, atlasTexture, spriteMap, clock, raf, resizeObserver;
+// Half the visible frustum width at the lane, refreshed only when the camera or viewport changes.
+// The cull test itself runs for every feature of every group each frame, so it must stay a
+// subtraction rather than a trigonometry problem.
+let cullHalfWidth = 0;
 let sceneStarted = false;
 let scenePromise = null;
 let floor, floorMaterial, trackEdgeMaterial, sceneryGroup, grid, hemisphereLight, directionalLight;
@@ -104,10 +108,26 @@ const PORTAL_ANNOUNCEMENT_SECONDS = 1.6;
 const EFFECT_BAR_INTERVAL_MS = 100;
 let finishChipLabel = '';
 let portalAnnouncementTime = 0;
-let effectHudSignature = '';
+const effectHudTypes = [];
+let effectHudCount = -1;
 let effectHudBarElapsedMs = 0;
 const effectPills = new Map();
 let effectHalo = null;
+// The frame path reuses these records instead of rebuilding them every tick. They are only read
+// inside update(), after the shared pure helpers have filled them for the current frame.
+const runnerResult = { x: 0, carry: 0, slipped: false };
+const motionPlayer = { x: 0, y: 0, velocityY: 0, grounded: true, coyoteTimer: 0 };
+const gapSpans = [];
+const motionCourse = { baseHeight: laneY, gaps: gapSpans, platforms };
+const motionOptions = { gravityMultiplier: 1 };
+const motionResult = {
+  y: 0, velocityY: 0, grounded: true, coyoteTimer: 0, supportY: laneY,
+  steppedUp: false, landed: false, fell: false, bounced: false,
+};
+const activeEffectBuffer = [];
+const NO_SLICK = Object.freeze([]);
+const NO_DRIFTS = Object.freeze([]);
+const obstacleCollisionOptions = { horizontalRadius: 0, clearanceHeight: 0, verticalForgiveness: 0 };
 const completionKey = 'enrique-dash.completed-levels.v1';
 const progressKey = 'enrique-dash.progress.v2';
 let progress = readProgress();
@@ -259,6 +279,7 @@ function initScene() {
   camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
   camera.position.set(0, 5.6, 15);
   camera.lookAt(0, 0, 0);
+  refreshCullHalfWidth();
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
   } catch {
@@ -351,9 +372,8 @@ function initScene() {
   loadCharacter();
   updateTheme();
   warmEffectAuras();
-  // Compile every program the first frame needs, including the aura and particle materials, so
-  // the first pickup or burst does not pay for it mid-run.
-  try { renderer.compile(scene, camera); } catch { /* older three builds compile lazily */ }
+  // Course meshes and portal labels do not exist yet, so the real compile is deferred to
+  // compileCourse() after the spawners run, just before the first active frame.
   gameWrap.classList.add('scene-ready');
   renderScene();
   return true;
@@ -452,6 +472,7 @@ function resize() {
   if (!renderer || !stage.clientWidth || !stage.clientHeight) return;
   camera.aspect = stage.clientWidth / stage.clientHeight;
   camera.updateProjectionMatrix();
+  refreshCullHalfWidth();
   renderer.setSize(stage.clientWidth, stage.clientHeight);
   renderScene();
 }
@@ -459,6 +480,17 @@ function resize() {
 function renderScene() {
   if (!renderer || !scene || !camera || graphicsUnavailable) return;
   renderer.render(scene, camera);
+}
+
+// Course meshes, portal label canvas textures and every feature material exist only after the
+// spawners have run. Compiling here — still inside the start transition, before the render loop —
+// keeps that shader work off the first active frame, where it was the longest frame of a run.
+// compile() only builds programs; it uploads no vertex buffers or textures, so one covered render
+// follows it to pay the course's GPU setup while the ready overlay still hides the canvas.
+function compileCourse() {
+  if (!renderer || !scene || !camera || graphicsUnavailable) return;
+  try { renderer.compile(scene, camera); } catch { /* older three builds compile lazily */ }
+  renderScene();
 }
 
 function startRenderLoop() {
@@ -507,11 +539,11 @@ function update(dt) {
     x: distance,
     speed,
     carry,
-    slick: level.slick ?? [],
-    drifts: level.drifts ?? [],
+    slick: level.slick ?? NO_SLICK,
+    drifts: level.drifts ?? NO_DRIFTS,
     airborne: !player.userData.grounded,
     dt,
-  });
+  }, runnerResult);
   const deltaX = runner.x - distance;
   distance = runner.x;
   carry = runner.carry;
@@ -533,19 +565,13 @@ function update(dt) {
   triggerPortals();
   updateCheckpoint();
   const fallVelocity = Math.max(0, -player.userData.vy);
-  const result = stepPlayerMotion({
-    x: player.position.x,
-    y: player.position.y,
-    velocityY: player.userData.vy,
-    grounded: player.userData.grounded,
-    coyoteTimer: player.userData.coyoteTimer,
-  }, dt, {
-    baseHeight: laneY,
-    gaps: gaps.map(({ center, width }) => ({ center, width })),
-    platforms,
-  }, {
-    gravityMultiplier: effects.gravityTimer > 0 ? portalEffects.float.gravityMultiplier : 1,
-  });
+  motionPlayer.x = player.position.x;
+  motionPlayer.y = player.position.y;
+  motionPlayer.velocityY = player.userData.vy;
+  motionPlayer.grounded = player.userData.grounded;
+  motionPlayer.coyoteTimer = player.userData.coyoteTimer;
+  motionOptions.gravityMultiplier = effects.gravityTimer > 0 ? portalEffects.float.gravityMultiplier : 1;
+  const result = stepPlayerMotion(motionPlayer, dt, motionCourse, motionOptions, motionResult);
   player.position.y = result.y;
   player.userData.vy = result.velocityY;
   player.userData.grounded = result.grounded;
@@ -598,11 +624,10 @@ function update(dt) {
     for (let index = obstacles.length - 1; index >= 0; index--) {
       const obstacle = obstacles[index];
       const jumpHeight = player.position.y - player.userData.supportY;
-      if (!isObstacleCollision(player.position.x, obstacle.mesh.position.x, jumpHeight, {
-        horizontalRadius: obstacle.width / 2 + .15,
-        clearanceHeight: obstacle.clearanceHeight,
-        verticalForgiveness: jumpTuning.obstacleVerticalForgiveness,
-      })) continue;
+      obstacleCollisionOptions.horizontalRadius = obstacle.width / 2 + .15;
+      obstacleCollisionOptions.clearanceHeight = obstacle.clearanceHeight;
+      obstacleCollisionOptions.verticalForgiveness = jumpTuning.obstacleVerticalForgiveness;
+      if (!isObstacleCollision(player.position.x, obstacle.mesh.position.x, jumpHeight, obstacleCollisionOptions)) continue;
       if (effects.shieldCharges > 0) {
         effects.shieldCharges--;
         removeObstacle(obstacle, index);
@@ -619,8 +644,9 @@ function update(dt) {
 
   updateProgress(levelProgressPercent(distance, level.length));
   updateFinishChip();
-  updateEffectHud(dt);
-  updateEffectVisuals();
+  const active = activeEffects(effects, activeEffectBuffer);
+  updateEffectHud(dt, active);
+  updateEffectVisuals(active);
   updatePortalAnnouncement(dt);
   if (distance >= level.length) finish();
 }
@@ -636,13 +662,22 @@ function updateSlipPresentation(speed) {
   lastSlipped = slipped;
 }
 
-// The left edge of the visible world, two units behind it. Recomputed per frame because the camera
-// follows the runner and the aspect changes with the window.
+// The camera is fixed and its field of view never changes, so only the viewport aspect can move
+// this number. Refresh it from init and resize instead of recomputing the same tangent per feature.
+function refreshCullHalfWidth() {
+  if (!camera) {
+    cullHalfWidth = 0;
+    return;
+  }
+  const depth = Math.hypot(camera.position.z, camera.position.y - laneY);
+  cullHalfWidth = visibleHalfWidth({ fovDegrees: camera.fov, aspect: camera.aspect, distance: depth });
+}
+
+// The left edge of the visible world, two units behind it. `refreshCullHalfWidth` keeps the
+// frustum width current, so this stays a subtraction in the per-frame cull.
 function cullBehindX() {
   if (!camera || !player) return -9;
-  const depth = Math.hypot(camera.position.z, camera.position.y - laneY);
-  const halfWidth = visibleHalfWidth({ fovDegrees: camera.fov, aspect: camera.aspect, distance: depth });
-  return camera.position.x - halfWidth - 2;
+  return camera.position.x - cullHalfWidth - 2;
 }
 
 function moveFeatureGroup(group, deltaX, removeFeature, dt = 0) {
@@ -713,10 +748,14 @@ function moveFeatureGroup(group, deltaX, removeFeature, dt = 0) {
         // New silhouettes animate only their inner body/wings; the collision group never moves, so
         // the auto-player's fixed profile stays exact. All offsets stay inside the profile box.
         if (feature.body) feature.body.position.y = Math.sin(simulationTime * 2.4 + feature.phase) * enemyTuning.groundBob;
-        for (const [wingIndex, wing] of (feature.wings ?? []).entries()) {
-          const side = wingIndex === 0 ? -1 : 1;
-          wing.position.y = Math.sin(simulationTime * 7 + feature.phase) * enemyTuning.mothWingOffset * side;
-          wing.rotation.z = Math.sin(simulationTime * 7 + feature.phase) * .12 * side;
+        const wings = feature.wings;
+        if (wings) {
+          for (let wingIndex = 0; wingIndex < wings.length; wingIndex++) {
+            const side = wingIndex === 0 ? -1 : 1;
+            const wing = wings[wingIndex];
+            wing.position.y = Math.sin(simulationTime * 7 + feature.phase) * enemyTuning.mothWingOffset * side;
+            wing.rotation.z = Math.sin(simulationTime * 7 + feature.phase) * .12 * side;
+          }
         }
       }
     }
@@ -1003,13 +1042,17 @@ function updateFinishChip() {
 }
 
 // The pill list is rebuilt only when the set of active effects changes. Between rebuilds a bar
-// moves at most every 100 ms, and only when its rounded percentage actually changes.
-function updateEffectHud(dt) {
+// moves at most every 100 ms, and only when its rounded percentage actually changes. The caller
+// passes the frame's single active-effects array so the HUD never rebuilds it.
+function updateEffectHud(dt, active) {
   if (!effectHud || !player) return;
-  const active = activeEffects(player.userData.effects);
-  const signature = active.map((effect) => effect.type).join(',');
-  if (signature !== effectHudSignature) {
-    effectHudSignature = signature;
+  let changed = active.length !== effectHudCount;
+  for (let index = 0; !changed && index < active.length; index++) {
+    if (active[index].type !== effectHudTypes[index]) changed = true;
+  }
+  if (changed) {
+    effectHudCount = active.length;
+    for (let index = 0; index < active.length; index++) effectHudTypes[index] = active[index].type;
     effectHudBarElapsedMs = 0;
     effectPills.clear();
     effectHud.replaceChildren();
@@ -1054,6 +1097,9 @@ function updateEffectHud(dt) {
 // stall — exactly the "fps drop when I take a power-up" the parent reported. Building them up front
 // and toggling `visible` keeps the pickup free.
 const effectAuras = new Map();
+// The frame path hides every aura, so keep the ordered list beside the map: iterating a Map
+// allocates an iterator, and this runs once per frame.
+const effectAuraList = [];
 
 function createEffectAura(color) {
   const aura = new THREE.Mesh(
@@ -1075,6 +1121,7 @@ function createEffectAura(color) {
   aura.frustumCulled = false;
   scene?.add(aura);
   effectAuras.set(color, aura);
+  effectAuraList.push(aura);
   return aura;
 }
 
@@ -1086,12 +1133,13 @@ function warmEffectAuras() {
 }
 
 function disposeEffectAuras() {
-  for (const aura of effectAuras.values()) {
+  for (const aura of effectAuraList) {
     scene?.remove(aura);
     aura.geometry.dispose();
     aura.material.dispose();
   }
   effectAuras.clear();
+  effectAuraList.length = 0;
 }
 
 function ensureEffectAura(color) {
@@ -1100,12 +1148,17 @@ function ensureEffectAura(color) {
 
 // The ring sits on the lane, not on the jumping body, and fades with the strongest remaining
 // effect. Reduced motion keeps the fade but drops the pulse.
-function updateEffectVisuals() {
-  const active = activeEffects(player?.userData.effects);
-  if (effectHalo) effectHalo.visible = active.some((effect) => effect.type === 'shield');
-  for (const aura of effectAuras.values()) aura.visible = false;
+function updateEffectVisuals(active) {
+  let hasShield = false;
+  let ratio = 0;
+  for (let index = 0; index < active.length; index++) {
+    const effect = active[index];
+    if (effect.type === 'shield') hasShield = true;
+    if (effect.ratio > ratio) ratio = effect.ratio;
+  }
+  if (effectHalo) effectHalo.visible = hasShield;
+  for (let index = 0; index < effectAuraList.length; index++) effectAuraList[index].visible = false;
   if (active.length === 0) return;
-  const ratio = active.reduce((strongest, effect) => Math.max(strongest, effect.ratio), 0);
   const aura = ensureEffectAura(active[0].color);
   const pulse = reducedMotion ? 0 : Math.sin(simulationTime * 5) * .08;
   aura.visible = true;
@@ -2022,8 +2075,12 @@ function updateScenery(deltaX) {
 
 function spawnCourseFeatures() {
   checkpointDistance = safeCheckpointDistance(level);
+  // The support tests only need each gap's centre and width. Build that immutable view once here
+  // instead of mapping the live (mesh-bearing) feature list every frame.
+  gapSpans.length = 0;
   for (const definition of level.gaps ?? []) {
     const center = definition.at - 3 + definition.width / 2;
+    gapSpans.push({ center, width: definition.width });
     if (level.lavaGaps && level.scenery === 'lava') {
       // Molten rock instead of the void. The rim top is the lane top here; the molten surface
       // sits 0.06 below it so the gap still reads as a recess, not a shard or a hazard.
@@ -2411,6 +2468,10 @@ function resumeCourseFromCheckpoint() {
   for (const group of [obstacles, gaps, platforms, portals, enemies, collectibles, surfacePatches, finishGates, checkpointFlags, sceneryObjects]) {
     shiftGroup(group);
   }
+  // The cached support spans describe the pre-shift course. Rebuild them from the gaps that
+  // survived the shift, so a checkpoint retry tests support at the same coordinates it draws.
+  gapSpans.length = 0;
+  for (const gap of gaps) gapSpans.push({ center: gap.center, width: gap.width });
   distance = shift;
   runBestDistance = shift;
   carry = 0;
@@ -2427,8 +2488,9 @@ function resumeCourseFromCheckpoint() {
   player.userData.supportY = laneY;
   player.userData.effects = { dashTimer: 0, gravityTimer: 0, shieldCharges: 0, phaseTimer: 0 };
   if (player.userData.renderGroup) player.userData.renderGroup.rotation.z = 0;
-  updateEffectHud(0);
-  updateEffectVisuals();
+  const active = activeEffects(player?.userData.effects, activeEffectBuffer);
+  updateEffectHud(0, active);
+  updateEffectVisuals(active);
 }
 
 function renderScenery() {
@@ -2738,6 +2800,7 @@ async function start() {
       spawnObstacles();
       spawnCourseFeatures();
       if (attemptStart > 0) resumeCourseFromCheckpoint();
+      compileCourse();
     }
     started = true;
     running = true;
@@ -2955,8 +3018,9 @@ function reset({ keepAttempt = false } = {}) {
     if (player.userData.renderGroup) player.userData.renderGroup.rotation.z = 0;
   }
   if (slipChip) slipChip.hidden = true;
-  updateEffectHud(0);
-  updateEffectVisuals();
+  const active = activeEffects(player?.userData.effects, activeEffectBuffer);
+  updateEffectHud(0, active);
+  updateEffectVisuals(active);
   while (obstacles.length) removeObstacle(obstacles[obstacles.length - 1]);
   while (gaps.length) removeGap(gaps[gaps.length - 1]);
   while (platforms.length) removeMeshFeature(platforms[platforms.length - 1], platforms.length - 1, platforms);
