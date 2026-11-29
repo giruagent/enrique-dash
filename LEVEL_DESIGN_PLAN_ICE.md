@@ -121,11 +121,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 118 BPM with the existing sixteen-step procedural motif.
 
 ### 16 — The Summit Steps (145 units)
-- **Signature:** The Summit Steps
+- **Signature:** 19 inputs over 145 units at 9.4: 8 hazard groups, 4 gaps, 3 enemies, a snowdrift at 40, a pond at 17.74, 5 shards.
 - **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 0.97 inputs/s, measured 1.02; 4 open gaps and 1 island, 1 hover and 1 perch.
-- **Design hook:** The Summit Steps
-- **Layout:** Hazard groups at 12.28, 37.82, 55.52 (double), 73, 81.61 (double), 113.97 (double), 131.44, 132.44 (double); gaps at 29.2 (2.5), 46.91 (2.5), 64.38 (2.5), 92.6 (4.9); platforms: island at 92.6, width 2.5, height 0.5; hover at 17, width 4.5, height 0.45; perch at 101.03, width 4.5, height 0.45; portals: float at 39.82, dash at 84.03; enemies: icicle-bat at 122.82, frost-slime at 11.28, snowman-brute at 103.28; shards: 10.31 (height 1.81), 28.21 (height 1.85), 36.22 (height 1.85), 93.85 (height 1.7), 19.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Design hook:** The Summit Steps runs 1.23 inputs per second: the drift at 40 ends the slide the pond before it starts; the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
+- **Layout:** Hazard groups at 19.9 (double), 67.11, 84.39, 93.01, 114.44, 115.44, 125.1, 133.72; gaps at 36.82 (2.5), 58.49 (2.5), 75.77 (2.5), 103.75 (4.9); platforms: island at 103.75, width 2.5, height 0.5; hover at 25.5, width 4.5, height 0.45; perch at 43.18, width 4.5, height 0.45; portals: float at 50.92, dash at 97.52; enemies: icicle-bat at 124.1, frost-slime at 11.28, snowman-brute at 45.43; shards: 9.92 (height 1.85), 19.04 (height 1.77), 35.58 (height 1.85), 105 (height 1.7), 27.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 120 BPM with the existing sixteen-step procedural motif.
+
+### 17 — Hailstone Hall (144 units)
+- **Signature:** Hailstone Hall
+- **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 0.99 inputs/s, measured 1.00; 4 open gaps and 2 hovers and 1 perch.
+- **Design hook:** Hailstone Hall
+- **Layout:** Hazard groups at 20.11 (double), 69.49, 86.96, 95.67, 113.13, 114.13, 123.89, 132.6; gaps at 36.73 (2.5), 60.79 (2.5), 78.25 (2.5), 104.43 (2.5); platforms: hover at 25.5, width 4.5, height 0.45; hover at 126, width 4.5, height 0.45; perch at 43.19, width 4.5, height 0.45; portals: spring at 51.88, float at 99.35; enemies: icicle-bat at 122.89, frost-slime at 11.4, snowman-brute at 45.44; shards: 9.99 (height 1.85), 19.27 (height 1.77), 27.75 (height 1.65), 128.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 122 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
