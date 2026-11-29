@@ -118,8 +118,8 @@ test('the one-delta contract: every world group moves by the runner delta, never
 });
 
 test('ice course 1 validates, opens on grip and keeps the grip-zone invariant', () => {
-  assert.equal(iceLevels.length, 3);
-  assert.equal(validateIceLevels(iceLevels, { expected: 3 }), true);
+  assert.ok(iceLevels.length >= 3, 'the campaign keeps growing, one course per deployment');
+  assert.equal(validateIceLevels(iceLevels, { expected: iceLevels.length }), true);
   const level = iceLevels[0];
   assert.equal(level.id, 'ice-01-frostline-pass');
   assert.equal(level.name, 'Frostline Pass');
