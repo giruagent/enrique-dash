@@ -114,11 +114,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 134 BPM with the existing sixteen-step procedural motif.
 
 ### 15 — Obsidian Gate (132 units)
-- **Signature:** A magma spike group into an open gap.
+- **Signature:** Obsidian Gate: 6 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.
 - **Rhythm:** 2 + 2 + 3 + 3 + 3 input beats; target 0.91 inputs/s, measured 0.91; 5 open gaps and 2 hovers and 2 geysers.
 - **Design hook:** Obsidian Gate lays out 7 magma spike groups, 5 open gaps, 2 portals (float and spring), 1 drone and 1 shard.
 - **Layout:** Hazard groups at 19.47 [magma-spike], 44.47 (double) [obsidian-block], 61.03 [fire-jet], 73.48 (double) [cinder-beam], 95.11 [magma-spike], 107.78 [obsidian-block]; gaps at 36.03 (2.5), 65.05 (2.5), 86.67 (2.5), 99.21 (2.5), 111.73 (2.5); platforms: hover at 51, width 4.5, height 0.45; hover at 24, width 4.5, height 0.45; bounce at 79, width 3, height 0.35; bounce at 29.5, width 3, height 0.35; portals: float at 22.29, spring at 75.72; enemies: ember-moth at 120.16, cinder at 11.04; shards: 9.69 (height 1.85), 53.25 (height 1.65), 26.25 (height 1.65). arches: finish; pom-poms: 0
 - **Audio:** 136 BPM with the existing sixteen-step procedural motif.
+
+### 16 — The Crucible (136 units)
+- **Signature:** Two magma spike groups on one arc.
+- **Rhythm:** 2 + 2 + 2 + 2 + 3 + 3 input beats; target 0.96 inputs/s, measured 0.99; 4 open gaps and 1 island and 1 hover.
+- **Design hook:** The Crucible lays out 9 magma spike groups, 4 open gaps, 2 portals (float and dash), 1 drone and 1 shard.
+- **Layout:** Hazard groups at 12.16 (double) [magma-spike], 49.07 [obsidian-block], 66.16 (double) [fire-jet], 87.37 [cinder-beam], 97.94 (double) [magma-spike], 115.04 [obsidian-block], 123.56 (double) [fire-jet]; gaps at 23.44 (2.5), 40.54 (2.5), 57.64 (2.5), 76.8 (4.9); platforms: island at 76.8, width 2.5, height 0.5; hover at 90, width 4.5, height 0.45; portals: float at 33, dash at 67.44; enemies: ember-moth at 106.51, cinder at 11.16, spark-hopper at 31.97; shards: 21.31 (height 1.38, arc of 2), 22.94 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 140 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 

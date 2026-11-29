@@ -50,6 +50,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -441,7 +445,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 16756794, platform: 3811878 },
-    signature: "Obsidian Gate: 6 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.", designHook: "Obsidian Gate lays out 6 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 5 lava gaps, 2 geysers at 79 and 29.5, 2 float and spring portals, ember moth and cinder hold 120.2 and 11, 3 shards.",
+    signature: 'Obsidian Gate: 6 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.',
     designHook: 'Obsidian Gate lays out 7 magma spike groups, 5 open gaps, 2 portals (float and spring), 1 drone and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[19.47, 1, 'magma-spike'], [44.47, 2, 'obsidian-block'], [61.03, 1, 'fire-jet'], [73.48, 2, 'cinder-beam'], [95.11, 1, 'magma-spike'], [107.78, 1, 'obsidian-block']],
@@ -452,5 +456,32 @@ export const lavaLevels = [
     collectibles: [{ at: 9.69, height: 1.85 }, { at: 53.25, height: 1.65 }, { at: 26.25, height: 1.65 }],
     decor: { arches: ['finish'] },
     music: { bpm: 136, root: 64, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3, 5, null, 3, 2] },
+  },
+  {
+    ...emptyCourse, id: 'lava-16-the-crucible',
+    name: 'The Crucible',
+    zone: 'THE CRUCIBLE',
+    campaign: 'lava',
+    color: 9342611,
+    background: 2755336,
+    floor: 2365976,
+    speed: 9.3,
+    length: 136,
+    checkpointMinimumLength: 136,
+    environment: 'lava-16-the-crucible',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 9342611, platform: 3811878 },
+    signature: "The Crucible: 7 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.", designHook: "The Crucible lays out 7 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, 2 float and dash portals, ember moth, cinder and spark hopper hold 106.5, 11.2 and 32, 2 shards in one arc.",
+    designHook: 'The Crucible lays out 9 magma spike groups, 4 open gaps, 2 portals (float and dash), 1 drone and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[12.16, 2, 'magma-spike'], [49.07, 1, 'obsidian-block'], [66.16, 2, 'fire-jet'], [87.37, 1, 'cinder-beam'], [97.94, 2, 'magma-spike'], [115.04, 1, 'obsidian-block'], [123.56, 2, 'fire-jet']],
+    gaps: [{ at: 23.44, width: 2.5 }, { at: 40.54, width: 2.5 }, { at: 57.64, width: 2.5 }, { at: 76.8, width: 4.9 }],
+    platforms: [{ at: 76.8, width: 2.5, height: 0.5, kind: 'island' }, { at: 90, width: 4.5, height: 0.45, kind: 'hover' }],
+    portals: [{ at: 33, type: 'float' }, { at: 67.44, type: 'dash' }],
+    enemies: [{ at: 106.51, type: 'ember-moth', height: 1.05 }, { at: 11.16, type: 'cinder' }, { at: 31.97, type: 'spark-hopper' }],
+    collectibles: [{ at: 21.31, height: 1.38, arc: 2 }, { at: 22.94, height: 1.85 }],
+    decor: { arches: ['checkpoint', 'finish'] },
+    music: { bpm: 140, root: 59, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
   },
 ];
