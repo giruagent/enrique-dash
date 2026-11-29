@@ -133,3 +133,9 @@
   .overlay-best,
   .collectible-hud.is-pop .hud-value { animation: none; }
 }
+
+/* Ice Road's one-line rule, shown on the ready overlay only until the first ice clear. The overlay
+   lifts slightly while the rule is present so the extra line never reaches the runner's lane. */
+.overlay-ice-rule{display:block;margin-top:3px;color:#bdeaff;font-size:10px;line-height:1.35;letter-spacing:.2px}
+.game-overlay.has-ice-rule{top:39%}
+@media(max-width:480px){.overlay-ice-rule{font-size:10px;margin-top:3px}}

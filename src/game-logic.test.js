@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { activeEffects, canConsumeJumpBuffer, checkpointTuning, courseMedal, effectCopy, emptyProgress, enemyProfiles, enemyTuning, findStepSurface, finishGateDistance, getEnemyProfile, getHazardProfile, getObstacleProfile, getTrackSupportHeight, hazardStyleForGroup, integrateVerticalMotion, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeJumpRequest, mergeRunProgress, parseProgress, portalCopy, portalEffects, portalLabel, PROGRESS_VERSION, safeCheckpointDistance, shouldAcceptJumpInput, shouldApplyBufferedStartJump, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy } from './game-logic.js';
+import { activeEffects, canConsumeJumpBuffer, checkpointTuning, courseMedal, effectCopy, emptyProgress, enemyProfiles, enemyTuning, findStepSurface, finishGateDistance, getEnemyProfile, getHazardProfile, getObstacleProfile, getTrackSupportHeight, hazardStyleForGroup, integrateVerticalMotion, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, LAST_PLAYED_VERSION, levelProgressPercent, mergeJumpRequest, mergeRunProgress, parseLastPlayed, parseProgress, portalCopy, portalEffects, portalLabel, PROGRESS_VERSION, safeCheckpointDistance, serializeLastPlayed, shouldAcceptJumpInput, shouldApplyBufferedStartJump, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy } from './game-logic.js';
 import { levels } from './levels.js';
 import { woolLevels } from './levels-wool.js';
+import { campaigns } from './campaigns.js';
 import { beatWindows, jumpApexHeight } from '../tools/level-physics.mjs';
 
 function sourceFiles(directory) {
@@ -495,6 +496,58 @@ test('mergeRunProgress takes maxima, ORs cleared and stays immutable', () => {
     mergeRunProgress(emptyProgress(), 'candy-comet', { reached: .82, shards: 1.9, cleared: false }).courses['candy-comet'],
     { best: .82, shards: 1, cleared: false },
   );
+});
+
+test('an interrupted run banks distance and shards without clearing or moving a medal', () => {
+  const courseId = 'ice-01-frostline-pass';
+  const course = { collectibles: [{}, {}, {}] };
+  const partial = mergeRunProgress(emptyProgress(), courseId, { reached: .25, shards: 1, cleared: false });
+  const banked = mergeRunProgress(partial, courseId, { reached: .6, shards: 3, cleared: false, interrupted: true });
+  assert.equal(banked.courses[courseId].best, .6);
+  assert.equal(banked.courses[courseId].shards, 3);
+  assert.equal(banked.courses[courseId].cleared, false, 'an interrupted run is never a clear');
+  assert.equal(courseMedal(banked.courses[courseId], course), null, 'banking cannot mint a medal');
+
+  // A course that was already cleared keeps the exact medal it earned: a bronze clear must not
+  // become gold just because the interrupted run never touched its checkpoint.
+  const bronze = mergeRunProgress(emptyProgress(), courseId, { reached: 1, cleared: true, usedCheckpoint: true });
+  const bankedBronze = mergeRunProgress(bronze, courseId, { reached: .7, shards: 1, cleared: false, interrupted: true });
+  assert.equal(bankedBronze.courses[courseId].cleared, true);
+  assert.equal(bankedBronze.courses[courseId].noCheckpoint, undefined);
+  assert.equal(courseMedal(bankedBronze.courses[courseId], course), 'bronze');
+
+  const gold = mergeRunProgress(emptyProgress(), courseId, { reached: 1, cleared: true, usedCheckpoint: false });
+  const bankedGold = mergeRunProgress(gold, courseId, { reached: .4, shards: 0, cleared: false, interrupted: true });
+  assert.equal(bankedGold.courses[courseId].noCheckpoint, true);
+  assert.equal(courseMedal(bankedGold.courses[courseId], course), 'gold');
+});
+
+test('last-played parsing restores valid ids and falls back from stale or corrupt storage', () => {
+  const core = campaigns.find(({ id }) => id === 'core');
+  const ice = campaigns.find(({ id }) => id === 'ice');
+  const stored = serializeLastPlayed({ core: 3, ice: 2 }, campaigns);
+  assert.equal(LAST_PLAYED_VERSION, 1);
+  assert.deepEqual(stored, {
+    version: 1,
+    courses: { core: core.levels[3].id, ice: ice.levels[2].id },
+  });
+  assert.deepEqual(parseLastPlayed(JSON.stringify(stored), campaigns), { core: 3, ice: 2 });
+
+  const stale = parseLastPlayed(JSON.stringify({
+    version: 1,
+    courses: {
+      core: 'course-that-was-removed',
+      wool: core.levels[2].id,
+      ghost: ice.levels[0].id,
+    },
+  }), campaigns);
+  assert.equal(stale.core, undefined, 'a removed course id is ignored');
+  assert.equal(stale.ghost, undefined, 'an unknown campaign id is ignored');
+  assert.equal(stale.core ?? 0, 0, 'a missing entry falls back to course one');
+
+  for (const junk of ['{', 'null', '[]', '42', '"core"']) {
+    assert.deepEqual(parseLastPlayed(junk, campaigns), {});
+  }
 });
 
 test('course medals are bronze for a clear, silver for every shard, and none before clearing', () => {

@@ -3,7 +3,7 @@ import packageInfo from '../package.json';
 import { levelValidationError } from './levels.js';
 import { campaigns } from './campaigns.js';
 import { createLossCue, playOneShot, primeOneShot, stopOneShot } from './audio-cues.js';
-import { activeEffects, advanceRunner, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, motionTuning, parseProgress, portalEffects, portalLabel, reconcileStartMusic, safeCheckpointDistance, shouldAbandonStart, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy, stepPlayerMotion, visibleHalfWidth } from './game-logic.js';
+import { activeEffects, advanceRunner, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, ICE_ONBOARDING_COPY, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, motionTuning, parseLastPlayed, parseProgress, portalEffects, portalLabel, reconcileStartMusic, safeCheckpointDistance, shouldAbandonStart, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldShowIceOnboarding, shouldSpawnCourseFeatures, shouldStompEnemy, serializeLastPlayed, stepPlayerMotion, visibleHalfWidth } from './game-logic.js';
 import { MusicEngine } from './music.js';
 import { createSfxEngine, nextStreak, shardChimeDegree } from './sfx.js';
 import { isNewBest, medalFor, medalLabel, streakLabel } from './medals.js';
@@ -56,9 +56,11 @@ const musicEngine = new MusicEngine();
 const lossCue = typeof Audio === 'function' ? createLossCue(import.meta.env.BASE_URL, Audio) : null;
 let activeCampaign = campaigns[0];
 let activeLevels = activeCampaign.levels;
-let selectedLevelIndex = 0;
+const lastPlayedKey = 'enrique-dash.last-played.v1';
+let lastPlayedByCampaign = readLastPlayed();
+let selectedLevelIndex = Math.min(lastPlayedByCampaign[activeCampaign.id] ?? 0, activeLevels.length - 1);
 let level = activeLevels[selectedLevelIndex];
-const lastPlayedByCampaign = {};
+const iceCourses = campaigns.find((campaign) => campaign.id === 'ice')?.levels ?? [];
 let renderer, scene, camera, player, playerSprite, spriteMaterial, atlasTexture, spriteMap, clock, raf, resizeObserver;
 let sceneStarted = false;
 let scenePromise = null;
@@ -94,6 +96,8 @@ const lavaEmbers = [];
 const LAVA_EMBER_COUNT = 18;
 let collectedCount = 0;
 const DEFAULT_RUN_MESSAGE = 'TAP / CLICK / SPACE TO JUMP · P TO PAUSE';
+const READY_INSTRUCTIONS = 'Tap/click or press Space, ↑, or W to jump. Press P to pause.';
+const BANKED_MESSAGE = 'Saved your best so far.';
 const COURSE_BUILD_FAILURE = 'Could not build this course. Tap to try again.';
 const PORTAL_ANNOUNCEMENT_SECONDS = 1.6;
 const EFFECT_BAR_INTERVAL_MS = 100;
@@ -134,6 +138,20 @@ function readProgress() {
       : entry;
   }
   return { ...emptyProgress(), courses };
+}
+
+// The remembered course shares the progress storage but not its key or its shape. A missing,
+// corrupt or stale value simply means "course one"; private-mode failures are ignored.
+function readLastPlayed() {
+  let raw = null;
+  try { raw = localStorage.getItem(lastPlayedKey); } catch { /* Storage is optional. */ }
+  return parseLastPlayed(raw, campaigns);
+}
+
+function persistLastPlayed() {
+  try {
+    localStorage.setItem(lastPlayedKey, JSON.stringify(serializeLastPlayed(lastPlayedByCampaign, campaigns)));
+  } catch { /* The preference remains available for this session. */ }
 }
 
 // Sound effects get their own context and master gain, so they can never move the music's gain.
@@ -2572,12 +2590,33 @@ function clearMedal() {
   overlay.classList.remove('is-celebrating');
 }
 
-function showOverlay(title, instructions, showNext = false) {
+function setOverlayInstructions(instructions, iceRule = null) {
+  const paragraph = overlay.querySelector('p');
+  paragraph.textContent = instructions;
+  overlay.classList.toggle('has-ice-rule', Boolean(iceRule));
+  if (!iceRule) return;
+  // A compact block-level sentence, so it wraps under the jump instructions without covering
+  // the lane; the overlay also lifts slightly while the rule is present.
+  const rule = document.createElement('span');
+  rule.className = 'overlay-ice-rule';
+  rule.textContent = iceRule;
+  paragraph.append(' ', rule);
+}
+
+function iceOnboardingRule() {
+  return shouldShowIceOnboarding(level, progress, iceCourses) ? ICE_ONBOARDING_COPY : null;
+}
+
+function showReadyOverlay() {
+  showOverlay(`${level.name} is ready.`, READY_INSTRUCTIONS, false, iceOnboardingRule());
+}
+
+function showOverlay(title, instructions, showNext = false, iceRule = null) {
   // Every overlay that is not the finish result starts clean: the medal belongs to one run only.
   clearMedal();
   overlay.hidden = false;
   overlay.querySelector('h2').textContent = title;
-  overlay.querySelector('p').textContent = instructions;
+  setOverlayInstructions(instructions, iceRule);
   nextLevelButton.hidden = !showNext;
 }
 
@@ -2604,12 +2643,21 @@ function advanceAfterClear() {
   start().catch(reportStartFailure);
 }
 
+// Leaving a run through the course shelf banks the attempt exactly like a run end, except that it
+// is not a clear, no medal moves, and no attempt is spent: the child did not crash.
+function bankInterruptedRun() {
+  if (!started || !(distance > 0) || runRecorded) return false;
+  return recordRunEnd(false, { interrupted: true });
+}
+
 function selectLevel(index) {
   if (!Number.isInteger(index) || index < 0 || index >= activeLevels.length) return;
+  const banked = bankInterruptedRun();
   reset();
   selectedLevelIndex = index;
   level = activeLevels[index];
   lastPlayedByCampaign[activeCampaign.id] = index;
+  persistLastPlayed();
   updateLevelHeading();
   attempt = 1;
   attemptDisplay.textContent = '01';
@@ -2617,7 +2665,11 @@ function selectLevel(index) {
   updateCollectibleHud();
   updateProgress(0);
   updateTheme();
-  showOverlay(`${level.name} is ready.`, 'Tap/click or press Space, ↑, or W to jump. Press P to pause.');
+  showReadyOverlay();
+  if (banked) {
+    message.textContent = BANKED_MESSAGE;
+    gameStatus.textContent = BANKED_MESSAGE;
+  }
   document.querySelectorAll('.level-card').forEach((card, cardIndex) => {
     const selected = cardIndex === selectedLevelIndex;
     card.classList.toggle('selected', selected);
@@ -2897,16 +2949,17 @@ function reset({ keepAttempt = false } = {}) {
   message.textContent = 'TAP / CLICK / SPACE TO JUMP';
   playButton.innerHTML = '<span class="play-icon" aria-hidden="true">▶</span> PLAY LEVEL';
   playButton.disabled = graphicsUnavailable;
-  showOverlay(`${level.name} is ready.`, 'Tap/click or press Space, ↑, or W to jump. Press P to pause.');
+  showReadyOverlay();
   syncPauseButton();
   renderScene();
   void musicEngine.stop();
 }
 
 // A run ends exactly once: crash() and finish() each funnel into here. Staying out of the render
-// loop keeps storage writes to one per run end and leaves pause untouched.
-function recordRunEnd(cleared) {
-  if (runRecorded) return;
+// loop keeps storage writes to one per run end and leaves pause untouched. An interrupted run
+// (course switch) banks here too, but mergeRunProgress keeps it from clearing or moving a medal.
+function recordRunEnd(cleared, { interrupted = false } = {}) {
+  if (runRecorded) return false;
   runRecorded = true;
   const reached = level.length > 0 ? Math.min(1, runBestDistance / level.length) : 0;
   progress = mergeRunProgress(progress, level.id, {
@@ -2914,6 +2967,7 @@ function recordRunEnd(cleared) {
     shards: collectedCount,
     cleared,
     usedCheckpoint: attemptStart > 0,
+    interrupted,
   });
   const clearedIds = Object.entries(progress.courses)
     .filter(([id, entry]) => entry.cleared && campaigns.some((campaign) => campaign.levels.some((item) => item.id === id)))
@@ -2924,6 +2978,7 @@ function recordRunEnd(cleared) {
   } catch { /* Progress remains available for this session. */ }
   renderLevelCards();
   updateCampaignSwitcher();
+  return true;
 }
 
 function renderLevelCards() {
@@ -3247,6 +3302,10 @@ syncPauseButton();
 renderLevelCards();
 updateCampaignSwitcher();
 updateLevelHeading();
+// A restored ice course shows the same one-sentence rule the ready overlay will show when the
+// player selects it, without changing the initial title or starting anything.
+const initialIceRule = iceOnboardingRule();
+if (initialIceRule) setOverlayInstructions(overlay.querySelector('p').textContent, initialIceRule);
 if (levelValidationError) {
   showOverlay('Course data error', levelValidationError.message);
   playButton.disabled = true;
