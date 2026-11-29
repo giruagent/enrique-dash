@@ -22,6 +22,13 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Layout:** Hazard groups at 51.64, 67.24 (double); gaps at 26.86 (2.5), 44.24 (2.5), 59.84 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.48; shards: 8.36 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 100 BPM with the existing sixteen-step procedural motif.
 
+### 02 — Snowdrift Bend (82 units)
+- **Signature:** Snowdrift Bend
+- **Rhythm:** 1 + 1 + 1 + 2 + 2 input beats; target 0.68 inputs/s, measured 0.69; 3 open gaps.
+- **Design hook:** Snowdrift Bend
+- **Layout:** Hazard groups at 42.73, 57.56, 72.4; gaps at 27.2 (2.5), 50.1 (2.5), 64.94 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.6; shards: 8.48 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 100 BPM with the existing sixteen-step procedural motif.
+
 ## Playtest checklist
 
 1. Confirm a single jump can clear each authored gap from its marked approach and that the destination has a clean landing window.

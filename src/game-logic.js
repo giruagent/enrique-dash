@@ -221,7 +221,13 @@ function bounceSurfaceAt(playerX, supportHeight, baseHeight, platforms) {
     if (platform.kind !== 'bounce') continue;
     if (Math.abs(playerX - platform.center) > platform.width / 2) continue;
     const surface = baseHeight + (platform.currentHeight ?? platform.height);
-    if (Math.abs(surface - supportHeight) <= motionTuning.landingTolerance) return surface;
+    if (Math.abs(surface - supportHeight) <= motionTuning.landingTolerance) {
+      return {
+        surface,
+        soft: platform.soft === true,
+        velocity: platform.soft === true ? motionTuning.snowdriftVelocity : motionTuning.bounceVelocity,
+      };
+    }
   }
   return null;
 }
@@ -426,6 +432,15 @@ export function slickAt(x, slick = []) {
 // The carry value this frame is heading for: the cap on slick, zero on grip. It moves toward that
 // target at rampUp/rampDown per second and is clamped to [0, speed * gain], so two ponds in a row
 // can never stack.
+// Is this x on a snowdrift? A drift is a soft snow surface, not a ledge: it does not move the runner
+// vertically at all, it only takes the slide away.
+export function driftAt(x, drifts = []) {
+  if (!Number.isFinite(x) || !Array.isArray(drifts)) return false;
+  return drifts.some(({ at, width }) => (
+    Number.isFinite(at) && Number.isFinite(width) && width > 0 && x >= at && x <= at + width
+  ));
+}
+
 export function slipTarget({ speed, slick, carry = 0, dt = 0 }) {
   const maximum = Math.max(0, Number.isFinite(speed) ? speed : 0) * motionTuning.slip.gain;
   const current = Math.min(maximum, Math.max(0, Number.isFinite(carry) ? carry : 0));
@@ -437,14 +452,17 @@ export function slipTarget({ speed, slick, carry = 0, dt = 0 }) {
 // The one place horizontal advance happens. On slick and grounded the carry follows slipTarget; in
 // the air it is frozen (that is what makes an ice takeoff travel further); with zero carry this is
 // bit-identical to x + speed * dt.
-export function advanceRunner({ x, speed, carry = 0, slick = [], airborne = false, dt = 0 }) {
+export function advanceRunner({ x, speed, carry = 0, slick = [], drifts = [], airborne = false, dt = 0 }) {
   const base = Number.isFinite(x) ? x : 0;
   const velocity = Number.isFinite(speed) ? speed : 0;
   const step = Number.isFinite(dt) ? dt : 0;
   const currentCarry = Number.isFinite(carry) ? carry : 0;
-  const nextCarry = airborne
-    ? currentCarry
-    : slipTarget({ speed: velocity, slick: slickAt(base, slick), carry: currentCarry, dt: step });
+  // A snowdrift is handled exactly like grip, even in the air: it is the surface that ends a slide.
+  const nextCarry = driftAt(base, drifts)
+    ? Math.max(0, currentCarry - motionTuning.slip.rampDown * step)
+    : airborne
+      ? currentCarry
+      : slipTarget({ speed: velocity, slick: slickAt(base, slick), carry: currentCarry, dt: step });
   return {
     x: base + (velocity + nextCarry) * step,
     carry: nextCarry,

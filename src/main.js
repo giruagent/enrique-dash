@@ -480,6 +480,7 @@ function update(dt) {
     speed,
     carry,
     slick: level.slick ?? [],
+    drifts: level.drifts ?? [],
     airborne: !player.userData.grounded,
     dt,
   });
@@ -2048,6 +2049,38 @@ function spawnCourseFeatures() {
     surfacePatches.push({ center, width: definition.width, mesh: surface, decorations });
   }
 
+  // Snowdrifts: soft snow surfaces laid on the lane. They are a grip patch, not a platform — nothing
+  // to step on, nothing to bump into — so they cannot disturb a beat.
+  for (const definition of level.drifts ?? []) {
+    const center = definition.at - 3 + definition.width / 2;
+    const driftGroup = new THREE.Group();
+    const snowMaterial = new THREE.MeshStandardMaterial({
+      color: 0xF4FBFF,
+      emissive: 0xBFE6FF,
+      emissiveIntensity: .22,
+      metalness: .04,
+      roughness: .96,
+      flatShading: true,
+    });
+    const shadowMaterial = new THREE.MeshStandardMaterial({ color: 0xC7E4F5, emissive: 0x8FC6E0, emissiveIntensity: .1, roughness: .98, flatShading: true });
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(definition.width / 2, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2), snowMaterial);
+    mound.scale.set(1, .34, .62);
+    driftGroup.add(mound);
+    const lip = new THREE.Mesh(new THREE.SphereGeometry(definition.width / 2 + .06, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), shadowMaterial);
+    lip.scale.set(1, .12, .68);
+    driftGroup.add(lip);
+    const sparkleMaterial = new THREE.MeshBasicMaterial({ color: 0xEAFBFF });
+    for (let sparkle = 0; sparkle < 4; sparkle++) {
+      const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(.055, 0), sparkleMaterial);
+      const angle = (sparkle / 4) * Math.PI * 2;
+      crystal.position.set(Math.cos(angle) * definition.width * .3, .28, Math.sin(angle) * .3);
+      driftGroup.add(crystal);
+    }
+    driftGroup.position.set(center, laneY + .01, -.04);
+    scene.add(driftGroup);
+    surfacePatches.push({ center, width: definition.width, mesh: driftGroup, decorations: [] });
+  }
+
   for (const definition of level.platforms ?? []) {
     const center = definition.at - 3 + definition.width / 2;
     const height = definition.height ?? 0;
@@ -2062,7 +2095,38 @@ function spawnCourseFeatures() {
     });
     let mesh;
     const geyser = kind === 'bounce' && (definition.skin === 'geyser' || level.scenery === 'lava');
-    if (geyser) {
+    if (drift) {
+      // Snowdrift: a soft mound of snow that lifts less than a plush pad and — the whole point —
+      // absorbs the slide. The collision box is the pad's, untouched.
+      material.dispose();
+      const snowMaterial = new THREE.MeshStandardMaterial({
+        color: 0xF4FBFF,
+        emissive: 0xBFE6FF,
+        emissiveIntensity: .22,
+        metalness: .05,
+        roughness: .95,
+        flatShading: true,
+      });
+      const shadowMaterial = new THREE.MeshStandardMaterial({ color: 0xC7E4F5, emissive: 0x8FC6E0, emissiveIntensity: .10, roughness: .98, flatShading: true });
+      mesh = new THREE.Group();
+      const mound = new THREE.Mesh(new THREE.SphereGeometry(1.55, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2), snowMaterial);
+      mound.scale.set(1, .42, .62);
+      mound.position.y = .12;
+      mesh.add(mound);
+      const lip = new THREE.Mesh(new THREE.SphereGeometry(1.62, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), shadowMaterial);
+      lip.scale.set(1, .16, .66);
+      lip.position.y = .04;
+      mesh.add(lip);
+      // Frozen sparkles: tiny crystals that read as cold without a texture.
+      const sparkleMaterial = new THREE.MeshBasicMaterial({ color: 0xEAFBFF });
+      for (let sparkle = 0; sparkle < 5; sparkle++) {
+        const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(.055, 0), sparkleMaterial);
+        const angle = (sparkle / 5) * Math.PI * 2;
+        crystal.position.set(Math.cos(angle) * 1.05, .34, Math.sin(angle) * .42);
+        mesh.add(crystal);
+      }
+      mesh.position.set(center, laneY + height - .12, -.06);
+    } else if (geyser) {
       // The geyser is the lava pad: a cracked basalt vent with an ember crater and a flame plume.
       // It shares the bounce pad's collision box and physics exactly; only the silhouette differs.
       material.dispose();

@@ -6,6 +6,7 @@ import {
   motionTuning,
   slipTarget,
   slickAt,
+  driftAt,
 } from './game-logic.js';
 import { playLevel, FIXED_STEP } from '../tools/auto-player.mjs';
 import { analyzeLevel } from '../tools/level-report.mjs';
@@ -116,8 +117,8 @@ test('the one-delta contract: every world group moves by the runner delta, never
 });
 
 test('ice course 1 validates, opens on grip and keeps the grip-zone invariant', () => {
-  assert.equal(iceLevels.length, 1);
-  assert.equal(validateIceLevels(iceLevels, { expected: 1 }), true);
+  assert.equal(iceLevels.length, 2);
+  assert.equal(validateIceLevels(iceLevels, { expected: 2 }), true);
   const level = iceLevels[0];
   assert.equal(level.id, 'ice-01-frostline-pass');
   assert.equal(level.name, 'Frostline Pass');
@@ -203,4 +204,39 @@ test('carry is what makes a wide gap crossable, so the verifier must model it', 
   const gripOnly = playLevel({ ...fixture, slick: [] });
   assert.equal(gripOnly.completed, false, 'without the pond the same gap has to be impossible');
   assert.equal(gripOnly.deaths, 1);
+});
+
+test('a snowdrift is a surface: it ends the slide without touching the runner\'s height', () => {
+  const drifts = [{ at: 23.5, width: 2.8 }];
+  assert.equal(driftAt(24, drifts), true);
+  assert.equal(driftAt(27, drifts), false);
+
+  // Sliding at full carry, still airborne, the runner crosses the drift and comes out gripping.
+  let carry = 9 * motionTuning.slip.gain;
+  let x = 23.4;
+  for (let step = 0; step < 40; step++) {
+    const next = advanceRunner({ x, speed: 9, carry, slick: [], drifts, airborne: false, dt: 1 / 60 });
+    x = next.x;
+    carry = next.carry;
+  }
+  assert.ok(x > 23.5 + 2.8, 'the runner crossed the drift');
+  assert.equal(carry, 0, 'the drift must take the slide away');
+
+});
+
+test('Snowdrift Bend arrives at the drift sliding and leaves it gripping', () => {
+  const level = iceLevels[1];
+  const result = playLevel(level, { trace: true });
+  assert.equal(result.completed, true);
+  assert.equal(result.deaths, 0);
+
+  const drift = level.drifts?.[0];
+  assert.ok(drift, 'the course must lay a snowdrift');
+  const pond = level.slick.find((patch) => patch.at + patch.width <= drift.at);
+  assert.ok(pond, 'the drift must come after a pond');
+
+  const before = result.samples.filter((sample) => sample.at < drift.at).at(-1);
+  const after = result.samples.find((sample) => sample.at > drift.at + drift.width);
+  assert.ok(before.carry > motionTuning.slip.resting, `carry before the drift was ${before.carry}`);
+  assert.equal(after.carry, 0, 'the drift must wipe the carry');
 });
