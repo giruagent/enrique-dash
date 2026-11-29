@@ -72,10 +72,17 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 110 BPM with the existing sixteen-step procedural motif.
 
 ### 09 — Skater's Loop (113 units)
-- **Signature:** Skater's Loop
+- **Signature:** 9 inputs over 113 units at 8.7: 3 hazard groups, 4 gaps, 2 enemies, a pond at 40.86, 3 shards.
 - **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.77 inputs/s, measured 0.74; 4 open gaps and 1 kerb.
-- **Design hook:** Skater's Loop
+- **Design hook:** Skater's Loop runs 0.69 inputs per second: the frost-slime, penguin-sentry give the ice world its fauna; 1 platform break the flat.
 - **Layout:** Hazard groups at 35.38, 62.23, 85.76; gaps at 27.41 (2.5), 52.34 (2.5), 77.79 (2.5), 93.79 (2.5); platforms: kerb at 15.5, width 4.5, height 0.45; portals: dash at 37.42; enemies: frost-slime at 101.76, penguin-sentry at 10.44; shards: 9.14 (height 1.85), 27.2 (height 1.85), 17.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 112 BPM with the existing sixteen-step procedural motif.
+
+### 10 — Frozen Chapel (111 units)
+- **Signature:** Frozen Chapel
+- **Rhythm:** 2 + 2 + 2 + 2 + 2 input beats; target 0.79 inputs/s, measured 0.80; 4 open gaps and 1 kerb.
+- **Design hook:** Frozen Chapel
+- **Layout:** Hazard groups at 18.63, 43.85 (double), 68.59, 79.21; gaps at 35.79 (2.5), 60.52 (2.5), 83.28 (2.5), 91.57 (2.5); platforms: kerb at 49.5, width 4.5, height 0.45; portals: float at 22.4, spring at 70.93; enemies: frost-slime at 99.64, penguin-sentry at 10.56; shards: 9.26 (height 1.85), 17.33 (height 1.85), 51.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 112 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist

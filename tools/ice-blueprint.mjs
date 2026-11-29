@@ -35,7 +35,7 @@ export const iceBlueprint = [
   { id: 'ice-07-icefall-alley', target: .73, phrase: [2, 2], rest: 2.0, portals: ['float'], shards: 1 },
   { id: 'ice-08-whiteout-way', target: .75, phrase: [2, 1], rest: 1.95, portals: ['spring'], shards: 1 , vocabulary: {"drift": 1} },
   { id: 'ice-09-skaters-loop', target: .77, phrase: [2, 2], rest: 1.95, portals: ['dash'], shards: 2 , vocabulary: {"carryGap": 1} },
-  { id: 'ice-10-frozen-chapel', target: .79, phrase: [2, 2], rest: 1.95, portals: ['float', 'spring'], shards: 2 },
+  { id: 'ice-10-frozen-chapel', target: .79, phrase: [2, 2], rest: 1.95, portals: ['float', 'spring'], shards: 2 , vocabulary: {"drift": 1} },
   // Chapter 3 — BLIZZARD BASIN.
   { id: 'ice-11-blizzard-basin', target: .82, phrase: [2, 1], rest: 1.9, portals: ['float'], shards: 2 },
   { id: 'ice-12-icicle-hollow', target: .85, phrase: [2, 1], rest: 1.9, portals: ['spring'], shards: 2 },
