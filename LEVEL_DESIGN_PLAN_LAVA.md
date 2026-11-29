@@ -86,11 +86,18 @@ Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road l
 - **Audio:** 124 BPM with the existing sixteen-step procedural motif.
 
 ### 11 — Magma Falls (116 units)
-- **Signature:** Two magma spike groups on one arc.
+- **Signature:** Magma Falls: 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.
 - **Rhythm:** 1 + 1 + 1 + 2 + 2 + 2 + 2 input beats; target 0.83 inputs/s, measured 0.83; 4 open gaps and 1 kerb and 2 geysers.
 - **Design hook:** Magma Falls lays out 6 magma spike groups, 4 open gaps, 1 portal (float), 1 drone and 1 shard.
 - **Layout:** Hazard groups at 27.28 (double) [magma-spike], 59.17 [obsidian-block], 60.17 (double) [fire-jet], 76.35 [cinder-beam], 84.46 [magma-spike]; gaps at 44 (2.5), 68.28 (2.5), 88.46 (2.5), 96.57 (2.5); platforms: kerb at 16.5, width 4.5, height 0.45; bounce at 33.5, width 3.5, height 0.35; bounce at 53, width 3, height 0.35; portals: float at 45.82; enemies: ember-moth at 104.64, cinder at 10.56; shards: 9.26 (height 1.85), 18.75 (height 1.65), 42.02 (height 1.38, arc of 2), 43.63 (height 1.85), 35.49 (height 1.21, arc of 2), 37.11 (height 1.48). arches: finish; pom-poms: 0
 - **Audio:** 128 BPM with the existing sixteen-step procedural motif.
+
+### 12 — Caldera Climb (120 units)
+- **Signature:** A magma spike group into an open gap.
+- **Rhythm:** 1 + 1 + 1 + 2 + 2 + 2 + 2 input beats; target 0.83 inputs/s, measured 0.82; 4 open gaps and 1 kerb, 1 shelf and 1 geyser.
+- **Design hook:** Caldera Climb lays out 6 magma spike groups, 4 open gaps, 2 portals (spring and float), 1 drone and 1 shard.
+- **Layout:** Hazard groups at 44.5 [magma-spike], 59.8 [obsidian-block], 71.9 [fire-jet], 84 [cinder-beam], 92.16 [magma-spike]; gaps at 27.59 (2.5), 63.7 (2.5), 75.79 (2.5), 100.36 (2.5); platforms: kerb at 49.5, width 4.5, height 0.45; shelf at 14.5, width 10, height 0.5; bounce at 35.5, width 3.5, height 0.35; portals: spring at 30.46, float at 65.09; enemies: ember-moth at 108.52, cinder at 10.68; shards: 9.38 (height 1.85), 51.75 (height 1.65), 23.95 (height 1.7), 38.2 (height 1.21, arc of 2), 39.83 (height 1.48). arches: finish; pom-poms: 0
+- **Audio:** 130 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
