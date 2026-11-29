@@ -140,6 +140,7 @@ function advanceMotion(state, level, prepared, events) {
     speed: currentSpeed(level, state),
     carry: state.carry ?? 0,
     slick: level.slick ?? [],
+    drifts: level.drifts ?? [],
     airborne: !state.grounded,
     dt: FIXED_STEP,
   });
@@ -287,11 +288,14 @@ export function playLevel(level, { trace = false } = {}) {
         supportY: state.supportY,
         grounded: state.grounded,
         velocityY: state.velocityY,
+        carry: state.carry ?? 0,
       });
     }
     if (motion.steppedUp) events.push({ type: 'step-up', at: state.distance, time: state.time });
     if (motion.landed) events.push({ type: 'land', at: state.distance, time: state.time });
-    if (motion.bounced) events.push({ type: 'bounce', at: state.distance, time: state.time });
+    if (motion.bounced) {
+      events.push({ type: 'bounce', at: state.distance, time: state.time });
+    }
 
     if (motion.fell) {
       deaths++;

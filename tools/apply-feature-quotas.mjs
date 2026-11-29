@@ -942,6 +942,34 @@ function swapHazardForIceEnemy(level, groupIndex, type, index, catalog, config) 
   return keep(catalog, trial, index, config) ? trial : null;
 }
 
+// The snowdrift is the ice world's way out of a slide. It is a *surface*, not a ledge: it does not
+// move the runner at all — which is why it cannot disturb a beat — it only brings the carry to zero.
+// It goes a little after the pond, so the runner reaches it still sliding.
+function placeIceDrift(level, index, catalog, config) {
+  const brief = config.blueprint[index] ?? {};
+  if (!brief.vocabulary?.drift) return level;
+  const pond = level.slick?.[0];
+  const candidates = [];
+  if (pond) candidates.push(round(pond.at + pond.width + 1.2));
+  for (let at = 16; at <= level.length - 16; at += 1.5) candidates.push(round(at));
+  for (const at of candidates) {
+    const width = 2.8;
+    const start = at;
+    const end = at + width;
+    const spans = [
+      ...level.gaps.map((gap) => [gap.at, gap.at + gap.width]),
+      ...level.obstacles.map(([obstacleAt]) => [obstacleAt, obstacleAt + 1]),
+      ...level.platforms.map((platform) => [platform.at, platform.at + platform.width]),
+      ...(level.slick ?? []).map((other) => [other.at, other.at + other.width]),
+    ];
+    if (spans.some(([from, to]) => start < to + .9 && end > from - .9)) continue;
+    const trial = clone(level);
+    trial.drifts = [{ at, width }];
+    if (keep(catalog, trial, index, config)) return trial;
+  }
+  return level;
+}
+
 function applyIceVocabulary(level, index, catalog, config) {
   const quota = iceVocabularyQuota(index, config);
   let next = retypeIceEnemies(level);
@@ -962,6 +990,7 @@ function applyIceVocabulary(level, index, catalog, config) {
     if (!replaced) break;
     next = replaced;
   }
+  next = placeIceDrift(next, index, catalog, config);
   return next;
 }
 

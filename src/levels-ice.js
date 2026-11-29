@@ -5,7 +5,7 @@ import { validateLevels as validateCourseCatalog } from './levels.js';
 const pentatonicMajor = [0, 2, 4, 7, 9];
 const pentatonicMinor = [0, 3, 5, 7, 10];
 const motif = (...steps) => steps;
-const emptyCourse = { gaps: [], platforms: [], portals: [], enemies: [], collectibles: [], slick: [] };
+const emptyCourse = { gaps: [], platforms: [], portals: [], enemies: [], collectibles: [], slick: [], drifts: [] };
 
 export const iceLevels = [
   {
@@ -22,6 +22,7 @@ export const iceLevels = [
     environment: 'ice-frostline-pass',
     scenery: 'ice',
     slick: [{ at: 33.8, width: 6 }],
+    drifts: [],
     palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
     signature: 'An icicle fence run of 3 hazard groups over 3 open gaps, every landing clear.',
     designHook: 'Frostline Pass lays out 3 icicle fence groups, 3 open gaps and 1 shard.',
@@ -32,6 +33,34 @@ export const iceLevels = [
     portals: [],
     enemies: [{ at: 9.48, type: 'frost-slime' }],
     collectibles: [{ at: 8.36, height: 1.85 }],
+    decor: { arches: ['checkpoint', 'finish'] },
+    music: { bpm: 100, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
+  },
+  {
+    ...emptyCourse, id: 'ice-02-snowdrift-bend',
+    name: 'Snowdrift Bend',
+    zone: 'FROSTLINE PASS',
+    campaign: 'ice',
+    color: 8378623,
+    background: 793386,
+    floor: 1782343,
+    speed: 8,
+    length: 82,
+    checkpointMinimumLength: 78,
+    environment: 'ice-snowdrift-bend',
+    scenery: 'ice',
+    slick: [{ at: 16.6, width: 6 }],
+    drifts: [{ at: 23.5, width: 2.8 }],
+    palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
+    signature: 'One pond at 16.6 and the drift right after it at 23.5: you cross the ice sliding and the snow brings you to a stop.',
+    designHook: 'Snowdrift Bend teaches the second half of the slide: a pond you run through and a drift 0.9 units later that takes the carry away; 3 gaps, 3 hazard groups and one frost-slime.',
+    hazardStyle: 'icicle-fence',
+    obstacles: [[42.73, 1], [57.56, 1], [72.4, 1]],
+    gaps: [{ at: 27.2, width: 2.5 }, { at: 50.1, width: 2.5 }, { at: 64.94, width: 2.5 }],
+    platforms: [],
+    portals: [],
+    enemies: [{ at: 9.6, type: 'frost-slime' }],
+    collectibles: [{ at: 8.48, height: 1.85 }],
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 100, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
   },
