@@ -142,11 +142,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 122 BPM with the existing sixteen-step procedural motif.
 
 ### 19 — North Wind (149 units)
-- **Signature:** North Wind
+- **Signature:** 21 inputs over 149 units at 9.6: 9 hazard groups, 4 gaps, 3 enemies, a pond at 23.44, 4 shards.
 - **Rhythm:** 2 + 2 + 3 + 3 + 3 + 3 input beats; target 1.03 inputs/s, measured 1.08; 4 open gaps and 1 island, 1 hover and 1 perch.
-- **Design hook:** North Wind
+- **Design hook:** North Wind runs 1.35 inputs per second: the frost-slime, icicle-bat, snowman-brute give the ice world its fauna; 3 platforms break the flat.
 - **Layout:** Hazard groups at 20.32, 41.35 (double), 67.9 (double), 85.65, 94.44 (double), 116.45, 117.45 (double), 127.4, 136.2 (double); gaps at 32.55 (2.5), 50.3 (2.5), 76.85 (2.5), 105.54 (4.9); platforms: island at 105.54, width 2.5, height 0.5; hover at 23, width 4.5, height 0.45; perch at 56.85, width 4.5, height 0.45; portals: float at 45.56, dash at 99.66; enemies: icicle-bat at 126.4, frost-slime at 11.52, snowman-brute at 59.1; shards: 10.03 (height 1.85), 18.91 (height 1.85), 106.79 (height 1.7), 25.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 124 BPM with the existing sixteen-step procedural motif.
+
+### 20 — Aurora Crown (148 units)
+- **Signature:** Aurora Crown
+- **Rhythm:** 2 + 2 + 2 + 3 + 3 + 3 input beats; target 1.05 inputs/s, measured 1.03; 4 open gaps and 1 island, 1 hover and 1 perch.
+- **Design hook:** Aurora Crown
+- **Layout:** Hazard groups at 20.53, 41.54 (double), 81.71, 82.71, 100.65, 109.54, 127.47, 136.36; gaps at 32.65 (2.5), 52.75 (4.9), 72.82 (2.5), 91.75 (2.5); platforms: island at 52.75, width 2.5, height 0.5; hover at 23, width 4.5, height 0.45; perch at 61.53, width 4.5, height 0.45; portals: dash at 45.13, shield at 85.61; enemies: icicle-bat at 118.58, frost-slime at 11.64, snowman-brute at 63.78; shards: 10.15 (height 1.85), 19.04 (height 1.85), 30.98 (height 1.85), 54 (height 1.7), 25.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 126 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
