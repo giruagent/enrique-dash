@@ -86,11 +86,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 112 BPM with the existing sixteen-step procedural motif.
 
 ### 11 — Blizzard Basin (119 units)
-- **Signature:** Blizzard Basin
+- **Signature:** 13 inputs over 119 units at 8.9: 5 hazard groups, 4 gaps, 2 enemies, a pond at 33.69, 4 shards.
 - **Rhythm:** 1 + 1 + 1 + 2 + 2 + 2 + 2 input beats; target 0.82 inputs/s, measured 0.83; 4 open gaps and 1 kerb and 1 island.
-- **Design hook:** Blizzard Basin
+- **Design hook:** Blizzard Basin runs 0.97 inputs per second: the frost-slime, icicle-bat give the ice world its fauna; 2 platforms break the flat.
 - **Layout:** Hazard groups at 27.59 (double), 61.41, 62.41 (double), 78.98, 87.19; gaps at 44.5 (4.9), 70.83 (2.5), 91.16 (2.5), 99.36 (2.5); platforms: kerb at 16.5, width 4.5, height 0.45; island at 44.5, width 2.5, height 0.5; portals: float at 46.53; enemies: icicle-bat at 107.52, frost-slime at 10.68; shards: 9.38 (height 1.85), 26.7 (height 1.73), 18.75 (height 1.65), 45.75 (height 1.7). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 114 BPM with the existing sixteen-step procedural motif.
+
+### 12 — Icicle Hollow (119 units)
+- **Signature:** Icicle Hollow
+- **Rhythm:** 2 + 2 + 2 + 2 + 2 input beats; target 0.80 inputs/s, measured 0.77; 4 open gaps and 1 kerb, 1 shelf and 1 perch.
+- **Design hook:** Icicle Hollow
+- **Layout:** Hazard groups at 11.8, 38.05 (double), 90.55; gaps at 29.8 (2.5), 56.05 (2.5), 82.3 (2.5), 99.15 (2.5); platforms: kerb at 17.5, width 4.5, height 0.45; shelf at 67.5, width 10, height 0.5; perch at 62.05, width 4.5, height 0.45; portals: spring at 42.01; enemies: icicle-bat at 107.4, frost-slime at 10.8, snowman-brute at 64.3; shards: 9.88 (height 1.8), 29.52 (height 1.85), 19.75 (height 1.65), 76.95 (height 1.7). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 116 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
