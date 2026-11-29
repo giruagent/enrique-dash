@@ -30,6 +30,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -287,7 +291,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 16739133, platform: 3811878 },
-    signature: "Smoke Spire: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.", designHook: "Smoke Spire lays out 4 hazard groups across magma spike, obsidian block and fire jet, 4 lava gaps, a geyser at 26, 2 float and spring portals, cinder and spark hopper hold 100.8 and 18.4, 4 shards in one arc.",
+    signature: 'Smoke Spire: 4 hazard groups across magma spike, obsidian block and fire jet, a geyser over the burn, and cinder on the lane.',
     designHook: 'Smoke Spire lays out 5 magma spike groups, 4 open gaps, 2 portals (float and spring), 1 crawler and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[43.35, 1, 'magma-spike'], [60.32, 1, 'obsidian-block'], [76.7, 1, 'fire-jet'], [84.68, 1, 'magma-spike']],
@@ -298,5 +302,31 @@ export const lavaLevels = [
     collectibles: [{ at: 10.23, height: 1.85 }, { at: 51.75, height: 1.65 }, { at: 27.55, height: 1.23, arc: 2 }, { at: 28.71, height: 1.85 }],
     decor: {  },
     music: { bpm: 124, root: 64, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null] },
+  },
+  {
+    ...emptyCourse, id: 'lava-11-magma-falls',
+    name: 'Magma Falls',
+    zone: 'MAGMA FALLS',
+    campaign: 'lava',
+    color: 14963999,
+    background: 2755336,
+    floor: 2365976,
+    speed: 8.8,
+    length: 116,
+    environment: 'lava-11-magma-falls',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 14963999, platform: 3811878 },
+    signature: "Magma Falls: 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, two geysers over the burn, and ember moth on the lane.", designHook: "Magma Falls lays out 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, 2 geysers at 33.5 and 53, a float portal, ember moth and cinder hold 104.6 and 10.6, 6 shards in 2 arcs.",
+    designHook: 'Magma Falls lays out 6 magma spike groups, 4 open gaps, 1 portal (float), 1 drone and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[27.28, 2, 'magma-spike'], [59.17, 1, 'obsidian-block'], [60.17, 2, 'fire-jet'], [76.35, 1, 'cinder-beam'], [84.46, 1, 'magma-spike']],
+    gaps: [{ at: 44, width: 2.5 }, { at: 68.28, width: 2.5 }, { at: 88.46, width: 2.5 }, { at: 96.57, width: 2.5 }],
+    platforms: [{ at: 16.5, width: 4.5, height: 0.45, kind: 'kerb' }, { at: 33.5, width: 3.5, height: 0.35, kind: 'bounce', skin: 'geyser' }, { at: 53, width: 3, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 45.82, type: 'float' }],
+    enemies: [{ at: 104.64, type: 'ember-moth', height: 1.05 }, { at: 10.56, type: 'cinder' }],
+    collectibles: [{ at: 9.26, height: 1.85 }, { at: 18.75, height: 1.65 }, { at: 42.02, height: 1.38, arc: 2 }, { at: 43.63, height: 1.85 }, { at: 35.49, height: 1.21, arc: 2 }, { at: 37.11, height: 1.48 }],
+    decor: { arches: ['finish'] },
+    music: { bpm: 128, root: 59, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3] },
   },
 ];
