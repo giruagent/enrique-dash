@@ -65,11 +65,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 108 BPM with the existing sixteen-step procedural motif.
 
 ### 08 — Whiteout Way (103 units)
-- **Signature:** Whiteout Way
+- **Signature:** 9 inputs over 103 units at 8.6: 3 hazard groups, 4 gaps, 2 enemies, a snowdrift at 31, a pond at 16.55, 2 shards.
 - **Rhythm:** 1 + 1 + 1 + 2 + 2 + 2 input beats; target 0.75 inputs/s, measured 0.76; 4 open gaps and 1 kerb.
-- **Design hook:** Whiteout Way
+- **Design hook:** Whiteout Way runs 0.75 inputs per second: the drift at 31 ends the slide the pond before it starts; the frost-slime, penguin-sentry give the ice world its fauna; 1 platform break the flat.
 - **Layout:** Hazard groups at 42, 60.26, 76.07; gaps at 27.09 (2.5), 52.37 (2.5), 68.19 (2.5), 84 (2.5); platforms: kerb at 15, width 4.5, height 0.45; portals: spring at 43.24; enemies: frost-slime at 91.88, penguin-sentry at 10.32; shards: 9.15 (height 1.85), 17.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 110 BPM with the existing sixteen-step procedural motif.
+
+### 09 — Skater's Loop (113 units)
+- **Signature:** Skater's Loop
+- **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.77 inputs/s, measured 0.74; 4 open gaps and 1 kerb.
+- **Design hook:** Skater's Loop
+- **Layout:** Hazard groups at 35.38, 62.23, 85.76; gaps at 27.41 (2.5), 52.34 (2.5), 77.79 (2.5), 93.79 (2.5); platforms: kerb at 15.5, width 4.5, height 0.45; portals: dash at 37.42; enemies: frost-slime at 101.76, penguin-sentry at 10.44; shards: 9.14 (height 1.85), 27.2 (height 1.85), 17.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 112 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
