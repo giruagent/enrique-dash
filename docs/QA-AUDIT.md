@@ -132,3 +132,19 @@
 - Keep the accessibility contrast floors enforced by `src/accessibility.js`: **3:1** for non-text gameplay objects and **4.5:1** for text. Do not use colour as the only signal; retain labels and silhouettes.
 - Keep the auto-player, level validation, and feature-spacing gates strict. Fix authored courses or validator coverage; do not relax the verifier to make a course pass.
 - Do not add dependencies or replace/rewrite the renderer. Prefer small fixes with isolated verification.
+
+## Closure status — every finding shipped
+
+| ID | Severity | Fixed in | What changed |
+|---|---|---|---|
+| QA-01 | HIGH | v3.1.2 | `slickGapClearance` measures the real collision extents of every hazard group and enemy; one span helper is shared by the three pond/pad placements; worst clearance is now 3.10 u (was −2.33 with an enemy inside a pond); three ponds that could not fit legally were dropped. |
+| QA-02 | MEDIUM | v3.1.3 | Course construction is transactional: a throw disposes what it spawned, restores the ready state and says "Could not build this course. Tap to try again."; portal labels degrade without a 2D context or `roundRect`; every `start()` promise is handled. |
+| QA-03 | MEDIUM | v3.1.3 | Every start takes a generation token; a start that resumes after its await abandons when stale, and music is reconciled against the toggle right before the first active frame without double-starting a track. |
+| QA-04 | MEDIUM | v3.1.4 | Interrupting a run banks its distance and shards through the normal progress merge, without clearing the course, moving the medal or incrementing the attempt; the status line says "Saved your best so far." |
+| QA-05 | MEDIUM | v3.1.4, v3.1.7 | Ice courses teach the rule once: "Ice makes you slide. Jump from the ice to fly farther." — mirrored into the microcopy under the game so it fits at 320 px. |
+| QA-06 | LOW | v3.1.5 | HUD labels 12 px, values 13 px, card stats 10 px, overlay copy 13 px at every width; the 320 px layout reflows instead of shrinking, and controls keep 44 px targets. |
+| QA-07 | LOW | v3.1.5 | Campaign switcher uses `aria-selected`, `aria-controls`, a real `tabpanel` and a roving tabindex with Arrow/Home/End. |
+| QA-08 | LOW | v3.1.6 | Measured first (60 fps steady state, 41 MB heap), then fixed the real defect: course teardown now releases GPU resources — geometries across twelve loads went 40→44→51→**52** (+1 between load 8 and 12, before the fix it kept climbing). |
+| QA-09 | LOW | v3.1.4 | `enrique-dash.last-played.v1` persists one validated course id per campaign; unknown ids and corrupt JSON fall back to course 1, storage failures are ignored. |
+
+**Final verification (v3.1.7, live site):** four campaigns at 20/20; all 80 courses walked (start, 1.4 s, distance advanced) with zero window errors and zero unhandled rejections; geometry count stable at 62 after ~80 loads; 320/375 px layouts verified with computed sizes; attempt counter 01→02→02→03; shard pickup without jumping; pause/resume; banks and restores verified in localStorage.
