@@ -44,11 +44,18 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Audio:** 104 BPM with the existing sixteen-step procedural motif.
 
 ### 05 — Penguin Parade (84 units)
-- **Signature:** Penguin Parade
+- **Signature:** 7 inputs over 84 units at 8.3: 3 hazard groups, 3 gaps, 1 enemy, a pond at 39.51, 2 shards.
 - **Rhythm:** 1 + 2 + 2 + 2 input beats; target 0.69 inputs/s, measured 0.70; 3 open gaps and 1 kerb.
-- **Design hook:** Penguin Parade
+- **Design hook:** Penguin Parade runs 0.69 inputs per second: the frost-slime give the ice world its fauna; 1 platform break the flat.
 - **Layout:** Hazard groups at 34.21, 58.45, 74.04; gaps at 26.56 (2.5), 50.81 (2.5), 66.39 (2.5); platforms: kerb at 39, width 4.5, height 0.45; portals: none; enemies: frost-slime at 9.96; shards: 8.79 (height 1.85), 41.25 (height 1.65). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 106 BPM with the existing sixteen-step procedural motif.
+
+### 06 — Glacier Gallery (106 units)
+- **Signature:** Glacier Gallery
+- **Rhythm:** 1 + 2 + 2 + 2 + 2 input beats; target 0.71 inputs/s, measured 0.72; 4 open gaps and 1 kerb.
+- **Design hook:** Glacier Gallery
+- **Layout:** Hazard groups at 72, 88.22, 95.92; gaps at 10.08 (2.5), 30.7 (2.5), 47.5 (2.5), 75.82 (2.5); platforms: kerb at 61.5, width 4.5, height 0.45; portals: float at 32.71; enemies: frost-slime at 26.88, penguin-sentry at 55.2; shards: 9.91 (height 1.85), 63.75 (height 1.65). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 108 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
 
