@@ -34,7 +34,10 @@ can be built around it.
 ### Invariants the composer must enforce
 
 1. **Grip zone before every edge.** No slick segment may end within **3.0 u** of a gap edge or a
-   hazard. Every takeoff that has to be precise happens on grip.
+   hazard. Every takeoff that has to be precise happens on grip. The single exception is a
+   **carry-designed gap** (courses 3, 9, 14): there the takeoff is deliberately on the pond, and the
+   composer must prove both halves — the gap is completed *with* the pond and the same gap kills the
+   runner without it, which is exactly the fixture now guarding the mechanic.
 2. **Ice gaps get room.** A gap whose takeoff is slick needs `width + 1.0 ≤ range(speed, carry)`.
 3. **Carry never stacks** — one clamped value, no accumulation across ponds.
 4. **Readable state.** The slick surface is visibly polished, the runner leans and throws snow spray,

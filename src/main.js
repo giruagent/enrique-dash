@@ -1517,6 +1517,181 @@ function buildEnemyObject(type, visuals) {
     group.userData.wings = wings;
     return group;
   }
+  // --- Ice Road fauna. Each one is a silhouette first: the profile is unchanged, so the verifier
+  // never sees anything new, but at a glance you know what is coming at you on a pale blue lane.
+  if (type === 'snow-owl') {
+    const body = new THREE.Group();
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), material);
+    chest.scale.set(.9, 1.05, .8);
+    body.add(chest);
+    const faceMaterial = new THREE.MeshStandardMaterial({ color: 0xE8F6FF, flatShading: true, roughness: .7 });
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(.2, 9, 7), faceMaterial);
+    mask.position.set(0, .18, .14);
+    mask.scale.set(1.05, .85, .7);
+    body.add(mask);
+    const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xFFC24A });
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.055, 7, 6), eyeMaterial);
+      eye.position.set(side * .085, .2, .27);
+      body.add(eye);
+    }
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(.05, .13, 4), new THREE.MeshStandardMaterial({ color: 0xFFB03A, flatShading: true }));
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, .13, .3);
+    body.add(beak);
+    group.add(body);
+    const wings = [];
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Mesh(new THREE.CircleGeometry(.3, 6), material);
+      wing.rotation.y = Math.PI / 2;
+      wing.scale.set(1.1, .5, 1);
+      wing.position.x = side * .26;
+      group.add(wing);
+      wings.push(wing);
+    }
+    group.userData.wings = wings;
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'icicle-bat') {
+    const body = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.OctahedronGeometry(.22, 0), material);
+    torso.scale.set(.8, 1.3, .8);
+    body.add(torso);
+    const earMaterial = new THREE.MeshBasicMaterial({ color: visuals.rim });
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(.06, .18, 4), earMaterial);
+      ear.position.set(side * .1, .3, 0);
+      ear.rotation.z = side * .25;
+      body.add(ear);
+    }
+    group.add(body);
+    const wings = [];
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Group();
+      for (let jag = 0; jag < 3; jag++) {
+        const spar = new THREE.Mesh(new THREE.ConeGeometry(.075, .34, 3), material);
+        spar.rotation.z = side * (Math.PI / 2 + .2);
+        spar.position.set(side * (.18 + jag * .14), -.05 - jag * .06, 0);
+        wing.add(spar);
+      }
+      group.add(wing);
+      wings.push(wing);
+    }
+    group.userData.wings = wings;
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'frost-slime') {
+    const body = new THREE.Group();
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(.4, 10, 7), material);
+    blob.scale.set(1.05, .72, .95);
+    body.add(blob);
+    // The frozen core is what makes it read as ice and not as a puddle.
+    const core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(.19, 0),
+      new THREE.MeshStandardMaterial({ color: 0xDFF6FF, emissive: 0x9FE8FF, emissiveIntensity: .7, flatShading: true, roughness: .3 }),
+    );
+    body.add(core);
+    const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0x0B1620 });
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 5), eyeMaterial);
+      eye.position.set(side * .13, .1, .33);
+      body.add(eye);
+    }
+    group.add(body);
+    group.userData.body = body;
+    group.userData.core = core;
+    return group;
+  }
+  if (type === 'penguin-sentry') {
+    const body = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.24, .3, 5, 9), material);
+    torso.scale.set(1, 1, .85);
+    body.add(torso);
+    const belly = new THREE.Mesh(
+      new THREE.SphereGeometry(.2, 9, 7),
+      new THREE.MeshStandardMaterial({ color: 0xF4FBFF, flatShading: true, roughness: .8 }),
+    );
+    belly.scale.set(.85, 1.05, .55);
+    belly.position.set(0, -.02, .13);
+    body.add(belly);
+    const beakMaterial = new THREE.MeshStandardMaterial({ color: 0xFF9A3C, flatShading: true, roughness: .6 });
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(.07, .16, 4), beakMaterial);
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, .2, .24);
+    body.add(beak);
+    for (const side of [-1, 1]) {
+      const flipper = new THREE.Mesh(new THREE.BoxGeometry(.06, .26, .16), material);
+      flipper.position.set(side * .27, .02, 0);
+      flipper.rotation.z = side * .22;
+      body.add(flipper);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(.14, .05, .2), beakMaterial);
+      foot.position.set(side * .1, -.32, .08);
+      body.add(foot);
+    }
+    group.add(body);
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'snowman-brute') {
+    const body = new THREE.Group();
+    const tiers = [
+      { radius: .34, y: -.24 },
+      { radius: .26, y: .12 },
+      { radius: .2, y: .4 },
+    ];
+    for (const tier of tiers) {
+      const snowball = new THREE.Mesh(new THREE.SphereGeometry(tier.radius, 9, 7), material);
+      snowball.position.y = tier.y;
+      body.add(snowball);
+    }
+    const coal = new THREE.MeshBasicMaterial({ color: 0x14202C });
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 5), coal);
+      eye.position.set(side * .07, .45, .17);
+      body.add(eye);
+    }
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.04, .18, 4), new THREE.MeshStandardMaterial({ color: 0xFF9A3C, flatShading: true }));
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, .4, .26);
+    body.add(nose);
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(.3, .035, .035), new THREE.MeshStandardMaterial({ color: 0x6B4A32, flatShading: true }));
+      arm.position.set(side * .28, .14, 0);
+      arm.rotation.z = side * .5;
+      body.add(arm);
+    }
+    group.add(body);
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'crystal-wisp') {
+    const body = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(.16, 0), material);
+    body.add(core);
+    const shardMaterial = new THREE.MeshStandardMaterial({
+      color: visuals.rim,
+      emissive: visuals.body,
+      emissiveIntensity: .9,
+      flatShading: true,
+      roughness: .25,
+      transparency: 1,
+      transparent: true,
+      opacity: .92,
+    });
+    for (let index = 0; index < 3; index++) {
+      const angle = (index / 3) * Math.PI * 2;
+      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(.1, 0), shardMaterial);
+      shard.position.set(Math.cos(angle) * .3, Math.sin(angle * 2) * .12, Math.sin(angle) * .3);
+      shard.scale.set(.7, 1.5, .7);
+      body.add(shard);
+    }
+    group.add(body);
+    group.userData.body = body;
+    group.userData.core = core;
+    return group;
+  }
   const mesh = type === 'drone'
     ? new THREE.Mesh(new THREE.OctahedronGeometry(.43, 0), material)
     : new THREE.Mesh(new THREE.DodecahedronGeometry(.42, 0), material);

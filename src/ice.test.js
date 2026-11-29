@@ -177,3 +177,30 @@ test('the auto-player finishes Frostline Pass and its trace builds carry on the 
   const cap = level.speed * motionTuning.slip.gain;
   assert.ok(Math.abs(carry - cap) < 1e-9, `carry at the end of the pond was ${carry}, expected ${cap}`);
 });
+
+test('carry is what makes a wide gap crossable, so the verifier must model it', () => {
+  // Real reach at 7.9 is 5.29 units without carry and 6.03 with it. This gap sits in between: it can
+  // only be cleared because the takeoff happens on the pond. If the verifier ignored the ice the
+  // first run would die and this test would fail — which is the point of having it.
+  const base = iceLevels[0];
+  const fixture = {
+    ...base,
+    id: 'ice-fixture-carry-gap',
+    length: 42,
+    obstacles: [],
+    gaps: [{ at: 20, width: 5.55 }],
+    platforms: [],
+    portals: [],
+    enemies: [],
+    collectibles: [],
+    slick: [{ at: 8, width: 12 }],
+  };
+
+  const withIce = playLevel(fixture);
+  assert.equal(withIce.completed, true, 'the pond must carry the runner over the gap');
+  assert.equal(withIce.deaths, 0);
+
+  const gripOnly = playLevel({ ...fixture, slick: [] });
+  assert.equal(gripOnly.completed, false, 'without the pond the same gap has to be impossible');
+  assert.equal(gripOnly.deaths, 1);
+});

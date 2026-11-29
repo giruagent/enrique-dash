@@ -19,7 +19,7 @@ Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road lay
 - **Signature:** An icicle fence run of 3 hazard groups over 3 open gaps, every landing clear.
 - **Rhythm:** 1 + 1 + 2 + 2 input beats; target 0.63 inputs/s, measured 0.61; 3 open gaps.
 - **Design hook:** Frostline Pass lays out 3 icicle fence groups, 3 open gaps and 1 shard.
-- **Layout:** Hazard groups at 9.48, 51.64, 67.24 (double); gaps at 26.86 (2.5), 44.24 (2.5), 59.84 (2.5); platforms: none; portals: none; enemies: none; shards: 8.36 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Layout:** Hazard groups at 51.64, 67.24 (double); gaps at 26.86 (2.5), 44.24 (2.5), 59.84 (2.5); platforms: none; portals: none; enemies: frost-slime at 9.48; shards: 8.36 (height 1.85). arches: checkpoint, finish; pom-poms: 0
 - **Audio:** 100 BPM with the existing sixteen-step procedural motif.
 
 ## Playtest checklist
