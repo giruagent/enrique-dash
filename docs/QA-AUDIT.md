@@ -144,7 +144,7 @@
 | QA-05 | MEDIUM | v3.1.4, v3.1.7 | Ice courses teach the rule once: "Ice makes you slide. Jump from the ice to fly farther." — mirrored into the microcopy under the game so it fits at 320 px. |
 | QA-06 | LOW | v3.1.5 | HUD labels 12 px, values 13 px, card stats 10 px, overlay copy 13 px at every width; the 320 px layout reflows instead of shrinking, and controls keep 44 px targets. |
 | QA-07 | LOW | v3.1.5 | Campaign switcher uses `aria-selected`, `aria-controls`, a real `tabpanel` and a roving tabindex with Arrow/Home/End. |
-| QA-08 | LOW | v3.1.6 | Measured first (60 fps steady state, 41 MB heap), then fixed the real defect: course teardown now releases GPU resources — geometries across twelve loads went 40→44→51→**52** (+1 between load 8 and 12, before the fix it kept climbing). |
+| QA-08 | LOW | v3.1.6, v3.1.8 | Measured first (60 fps steady state, 41 MB heap), then fixed the real defect: course teardown now releases GPU resources — geometries across twelve loads went 40→44→51→**52** (+1 between load 8 and 12, before the fix it kept climbing). |
 | QA-09 | LOW | v3.1.4 | `enrique-dash.last-played.v1` persists one validated course id per campaign; unknown ids and corrupt JSON fall back to course 1, storage failures are ignored. |
 
 **Final verification (v3.1.7, live site):** four campaigns at 20/20; all 80 courses walked (start, 1.4 s, distance advanced) with zero window errors and zero unhandled rejections; geometry count stable at 62 after ~80 loads; 320/375 px layouts verified with computed sizes; attempt counter 01→02→02→03; shard pickup without jumping; pause/resume; banks and restores verified in localStorage.

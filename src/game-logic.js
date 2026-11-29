@@ -1,6 +1,10 @@
 import { beatWindows, jumpApexHeight } from '../tools/level-physics.mjs';
 
-export function isObstacleCollision(playerX, obstacleX, jumpHeight, options = {}) {
+// Shared empty options record: a default `{}` would allocate on every call, and these helpers are
+// called once per feature per frame.
+const EMPTY_OPTIONS = Object.freeze({});
+
+export function isObstacleCollision(playerX, obstacleX, jumpHeight, options = EMPTY_OPTIONS) {
   const { horizontalRadius = .72, clearanceHeight = .95, verticalForgiveness = 0 } = options;
   const effectiveClearance = Math.max(0, clearanceHeight - verticalForgiveness);
   return Math.abs(obstacleX - playerX) < horizontalRadius && jumpHeight < effectiveClearance;
@@ -263,13 +267,16 @@ export function getTrackSupportHeight(playerX, playerY, baseHeight, gaps, platfo
     if (supportHeight === null || surface > supportHeight) supportHeight = surface;
   }
   if (supportHeight !== null) return supportHeight;
-  const hole = gaps.find(({ center, width }) => Math.abs(playerX - center) <= width / 2);
-  return hole ? null : baseHeight;
+  for (const { center, width } of gaps) {
+    if (Math.abs(playerX - center) <= width / 2) return null;
+  }
+  return baseHeight;
 }
 
 // The surface the runner is actually standing on is a bounce pad. Checking against the resolved
 // support height (rather than "any pad under the feet") keeps a pad under a higher platform from
 // launching a runner who is standing on that higher platform.
+const bounceSurfaceScratch = { surface: 0, soft: false, velocity: 0 };
 function bounceSurfaceAt(playerX, supportHeight, baseHeight, platforms) {
   if (supportHeight === null) return null;
   for (const platform of platforms) {
@@ -277,11 +284,12 @@ function bounceSurfaceAt(playerX, supportHeight, baseHeight, platforms) {
     if (Math.abs(playerX - platform.center) > platform.width / 2) continue;
     const surface = baseHeight + (platform.currentHeight ?? platform.height);
     if (Math.abs(surface - supportHeight) <= motionTuning.landingTolerance) {
-      return {
-        surface,
-        soft: platform.soft === true,
-        velocity: platform.soft === true ? motionTuning.snowdriftVelocity : motionTuning.bounceVelocity,
-      };
+      bounceSurfaceScratch.surface = surface;
+      bounceSurfaceScratch.soft = platform.soft === true;
+      bounceSurfaceScratch.velocity = platform.soft === true
+        ? motionTuning.snowdriftVelocity
+        : motionTuning.bounceVelocity;
+      return bounceSurfaceScratch;
     }
   }
   return null;
@@ -326,25 +334,63 @@ const effectTotals = Object.freeze({
   phase: portalEffects.phase.duration,
 });
 
+const activeEffectOrder = Object.freeze(['dash', 'float', 'phase']);
+// One stable record per HUD slot. Only used when the caller supplies a reusable array, so the
+// frame path can rewrite four entries instead of allocating four objects every frame.
+const reusableEffectEntries = activeEffectOrder.concat('shield').map((type) => ({
+  type,
+  remaining: 0,
+  total: 0,
+  ratio: 0,
+  name: effectCopy[type].name,
+  color: effectCopy[type].color,
+}));
+
 // The HUD reads one stable, ordered list: timed effects first, then the shield charge. A timer
 // is live only above zero, so the entry disappears exactly when the effect stops.
-export function activeEffects(effects) {
-  if (!effects || typeof effects !== 'object') return [];
-  const active = [];
-  for (const type of ['dash', 'float', 'phase']) {
+//
+// `out` is optional and may be reused across frames: the array is emptied and, when supplied,
+// filled with stable per-slot records. Without it the result is a fresh array of fresh objects,
+// exactly as before, so pure callers and tests keep their own copy.
+export function activeEffects(effects, out = null) {
+  const reusable = Array.isArray(out);
+  const active = reusable ? out : [];
+  active.length = 0;
+  if (!effects || typeof effects !== 'object') return active;
+  let slot = 0;
+  for (const type of activeEffectOrder) {
     const remaining = effects[effectTimers[type]];
     if (!Number.isFinite(remaining) || remaining <= 0) continue;
-    active.push({
-      type,
-      remaining,
-      total: effectTotals[type],
-      ratio: clampFraction(remaining / effectTotals[type]),
-      ...effectCopy[type],
-    });
+    const total = effectTotals[type];
+    const ratio = clampFraction(remaining / total);
+    if (reusable) {
+      const entry = reusableEffectEntries[slot];
+      entry.type = type;
+      entry.remaining = remaining;
+      entry.total = total;
+      entry.ratio = ratio;
+      entry.name = effectCopy[type].name;
+      entry.color = effectCopy[type].color;
+      active.push(entry);
+    } else {
+      active.push({ type, remaining, total, ratio, ...effectCopy[type] });
+    }
+    slot++;
   }
   const charges = effects.shieldCharges;
   if (Number.isFinite(charges) && charges > 0) {
-    active.push({ type: 'shield', remaining: charges, total: 1, ratio: 1, ...effectCopy.shield });
+    if (reusable) {
+      const entry = reusableEffectEntries[slot];
+      entry.type = 'shield';
+      entry.remaining = charges;
+      entry.total = 1;
+      entry.ratio = 1;
+      entry.name = effectCopy.shield.name;
+      entry.color = effectCopy.shield.color;
+      active.push(entry);
+    } else {
+      active.push({ type: 'shield', remaining: charges, total: 1, ratio: 1, ...effectCopy.shield });
+    }
   }
   return active;
 }
@@ -412,22 +458,28 @@ export function shouldApplyBufferedStartJump(requested, grounded) {
   return requested && grounded;
 }
 
-export function integrateVerticalMotion(position, velocity, gravity, deltaSeconds) {
-  return {
-    position: position + velocity * deltaSeconds - .5 * gravity * deltaSeconds ** 2,
-    velocity: velocity - gravity * deltaSeconds,
-  };
+// Optional `out` keeps the airborne step allocation-free. The result shape is unchanged.
+export function integrateVerticalMotion(position, velocity, gravity, deltaSeconds, out = null) {
+  const next = out ?? { position: 0, velocity: 0 };
+  next.position = position + velocity * deltaSeconds - .5 * gravity * deltaSeconds ** 2;
+  next.velocity = velocity - gravity * deltaSeconds;
+  return next;
 }
+
+const stepIntegrationScratch = { position: 0, velocity: 0 };
 
 /**
  * @param {{ x:number, y:number, velocityY:number, grounded:boolean, coyoteTimer:number }} player
  * @param {number} dt
  * @param {{ baseHeight:number, gaps:Array, platforms:Array }} course
  * @param {{ gravityMultiplier?:number }} [options]
+ * @param {{ y:number, velocityY:number, grounded:boolean, coyoteTimer:number,
+ *           supportY:number, steppedUp:boolean, landed:boolean, fell:boolean, bounced:boolean }} [out]
+ *   Optional reusable result record. The returned shape is identical with or without it.
  * @returns {{ y:number, velocityY:number, grounded:boolean, coyoteTimer:number,
  *             supportY:number, steppedUp:boolean, landed:boolean, fell:boolean, bounced:boolean }}
  */
-export function stepPlayerMotion(player, dt, course, options = {}) {
+export function stepPlayerMotion(player, dt, course, options = EMPTY_OPTIONS, out = null) {
   let { y, velocityY, grounded, coyoteTimer } = player;
   const { baseHeight, gaps, platforms } = course;
   const wasGrounded = grounded;
@@ -456,7 +508,7 @@ export function stepPlayerMotion(player, dt, course, options = {}) {
     }
     if (grounded && (supportHeight === null || supportHeight < y - motionTuning.groundLostThreshold)) grounded = false;
     const gravity = gravityForStep(velocityY, options.gravityMultiplier ?? 1);
-    const nextMotion = integrateVerticalMotion(y, velocityY, gravity, dt);
+    const nextMotion = integrateVerticalMotion(y, velocityY, gravity, dt, stepIntegrationScratch);
     y = nextMotion.position;
     velocityY = nextMotion.velocity;
     if (supportHeight !== null && velocityY <= 0 && y <= supportHeight && previousY >= supportHeight - motionTuning.landingTolerance) {
@@ -481,17 +533,27 @@ export function stepPlayerMotion(player, dt, course, options = {}) {
     bounced = true;
   }
 
-  return {
-    y,
-    velocityY,
-    grounded,
-    coyoteTimer,
-    supportY,
-    steppedUp,
-    landed,
-    fell: y < baseHeight - motionTuning.fallLimit,
-    bounced,
+  const result = out ?? {
+    y: 0,
+    velocityY: 0,
+    grounded: false,
+    coyoteTimer: 0,
+    supportY: 0,
+    steppedUp: false,
+    landed: false,
+    fell: false,
+    bounced: false,
   };
+  result.y = y;
+  result.velocityY = velocityY;
+  result.grounded = grounded;
+  result.coyoteTimer = coyoteTimer;
+  result.supportY = supportY;
+  result.steppedUp = steppedUp;
+  result.landed = landed;
+  result.fell = y < baseHeight - motionTuning.fallLimit;
+  result.bounced = bounced;
+  return result;
 }
 
 // Ice Road's one new verb. `slick` is a list of { at, width } ponds in course distance, the same
@@ -499,13 +561,16 @@ export function stepPlayerMotion(player, dt, course, options = {}) {
 // and every tool that calls the same functions inherit one physics.
 export function slickAt(x, slick = []) {
   if (!Number.isFinite(x) || !Array.isArray(slick)) return false;
-  return slick.some(({ at, width }) => (
-    Number.isFinite(at)
-    && Number.isFinite(width)
-    && width > 0
-    && x >= at
-    && x <= at + width
-  ));
+  for (const { at, width } of slick) {
+    if (
+      Number.isFinite(at)
+      && Number.isFinite(width)
+      && width > 0
+      && x >= at
+      && x <= at + width
+    ) return true;
+  }
+  return false;
 }
 
 // The carry value this frame is heading for: the cap on slick, zero on grip. It moves toward that
@@ -515,9 +580,10 @@ export function slickAt(x, slick = []) {
 // vertically at all, it only takes the slide away.
 export function driftAt(x, drifts = []) {
   if (!Number.isFinite(x) || !Array.isArray(drifts)) return false;
-  return drifts.some(({ at, width }) => (
-    Number.isFinite(at) && Number.isFinite(width) && width > 0 && x >= at && x <= at + width
-  ));
+  for (const { at, width } of drifts) {
+    if (Number.isFinite(at) && Number.isFinite(width) && width > 0 && x >= at && x <= at + width) return true;
+  }
+  return false;
 }
 
 export function slipTarget({ speed, slick, carry = 0, dt = 0 }) {
@@ -528,25 +594,37 @@ export function slipTarget({ speed, slick, carry = 0, dt = 0 }) {
   return Math.max(0, current - motionTuning.slip.rampDown * step);
 }
 
+// Reused by advanceRunner so the per-frame call into slipTarget does not build an argument object.
+const slipScratch = { speed: 0, slick: false, carry: 0, dt: 0 };
+
 // The one place horizontal advance happens. On slick and grounded the carry follows slipTarget; in
 // the air it is frozen (that is what makes an ice takeoff travel further); with zero carry this is
 // bit-identical to x + speed * dt.
-export function advanceRunner({ x, speed, carry = 0, slick = [], drifts = [], airborne = false, dt = 0 }) {
+//
+// `out` is an optional reusable result record, so the frame path can advance without allocating.
+export function advanceRunner({ x, speed, carry = 0, slick = [], drifts = [], airborne = false, dt = 0 }, out = null) {
   const base = Number.isFinite(x) ? x : 0;
   const velocity = Number.isFinite(speed) ? speed : 0;
   const step = Number.isFinite(dt) ? dt : 0;
   const currentCarry = Number.isFinite(carry) ? carry : 0;
   // A snowdrift is handled exactly like grip, even in the air: it is the surface that ends a slide.
-  const nextCarry = driftAt(base, drifts)
-    ? Math.max(0, currentCarry - motionTuning.slip.rampDown * step)
-    : airborne
-      ? currentCarry
-      : slipTarget({ speed: velocity, slick: slickAt(base, slick), carry: currentCarry, dt: step });
-  return {
-    x: base + (velocity + nextCarry) * step,
-    carry: nextCarry,
-    slipped: nextCarry > motionTuning.slip.resting,
-  };
+  let nextCarry;
+  if (driftAt(base, drifts)) {
+    nextCarry = Math.max(0, currentCarry - motionTuning.slip.rampDown * step);
+  } else if (airborne) {
+    nextCarry = currentCarry;
+  } else {
+    slipScratch.speed = velocity;
+    slipScratch.slick = slickAt(base, slick);
+    slipScratch.carry = currentCarry;
+    slipScratch.dt = step;
+    nextCarry = slipTarget(slipScratch);
+  }
+  const result = out ?? { x: 0, carry: 0, slipped: false };
+  result.x = base + (velocity + nextCarry) * step;
+  result.carry = nextCarry;
+  result.slipped = nextCarry > motionTuning.slip.resting;
+  return result;
 }
 
 const hazardProfiles = Object.freeze({
@@ -687,7 +765,7 @@ export function shouldStompEnemy(
 // The body is modelled as a box from the feet up (`bodyHeight`), and the shard as a point with a
 // slack on both ends, so an apex shard is still out of reach from the ground but is collected as
 // soon as the feet are inside the arc instead of demanding a pixel-perfect apex.
-export function isCollectibleContact(playerX, collectibleX, playerHeight, collectibleHeight, options = {}) {
+export function isCollectibleContact(playerX, collectibleX, playerHeight, collectibleHeight, options = EMPTY_OPTIONS) {
   const {
     horizontalRadius = .9,
     // The pickup is a volume around the runner, not a point on their feet: the body reaches 1.35 and
@@ -697,7 +775,12 @@ export function isCollectibleContact(playerX, collectibleX, playerHeight, collec
     bodyHeight = 1.35,
     verticalSlack = .75,
   } = options;
-  if (![playerX, collectibleX, playerHeight, collectibleHeight].every(Number.isFinite)) return false;
+  if (
+    !Number.isFinite(playerX)
+    || !Number.isFinite(collectibleX)
+    || !Number.isFinite(playerHeight)
+    || !Number.isFinite(collectibleHeight)
+  ) return false;
   if (Math.abs(playerX - collectibleX) > horizontalRadius) return false;
   return collectibleHeight >= playerHeight - verticalSlack
     && collectibleHeight <= playerHeight + bodyHeight + verticalSlack;
