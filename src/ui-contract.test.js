@@ -300,6 +300,29 @@ test('a failed course start restores the ready state and every handler observes 
   assert.ok(handled.length >= 6, `expected every start call to handle rejection, found ${handled.length}`);
 });
 
+test('selecting a course mid-run banks it, and the last course survives a reload without starting', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+
+  const bankBody = main.match(/function bankInterruptedRun\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(bankBody, '');
+  assert.match(bankBody, /if \(!started \|\| !\(distance > 0\) \|\| runRecorded\) return false;/, 'only a started run that moved is banked');
+  assert.match(bankBody, /recordRunEnd\(false, \{ interrupted: true \}\)/, 'the bank reuses the run-end path');
+  assert.doesNotMatch(bankBody, /attempt\s*(?:\+\+|=)/, 'banking must not spend an attempt');
+
+  const selectBody = main.match(/function selectLevel\(index\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(selectBody, '');
+  assert.match(selectBody, /const banked = bankInterruptedRun\(\);[\s\S]*?reset\(\);/, 'the bank happens before the reset transition');
+  assert.match(selectBody, /persistLastPlayed\(\);/);
+  assert.match(selectBody, /message\.textContent = BANKED_MESSAGE;/);
+  assert.doesNotMatch(selectBody, /start\(\)/, 'restoring or selecting a course must not auto-start a run');
+
+  assert.match(main, /const lastPlayedKey = 'enrique-dash\.last-played\.v1';/);
+  assert.match(main, /let lastPlayedByCampaign = readLastPlayed\(\);/);
+  assert.match(main, /function readLastPlayed\(\)[\s\S]*?parseLastPlayed\(raw, campaigns\)/);
+  assert.match(main, /localStorage\.setItem\(lastPlayedKey, JSON\.stringify\(serializeLastPlayed\(lastPlayedByCampaign, campaigns\)\)\)/);
+  assert.match(main, /let selectedLevelIndex = Math\.min\(lastPlayedByCampaign\[activeCampaign\.id\] \?\? 0, activeLevels\.length - 1\);/);
+});
+
 test('a start reconciles music only after its await and only when it is still current', async () => {
   const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
   const startBody = main.match(/async function start\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';

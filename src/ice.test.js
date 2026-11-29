@@ -3,11 +3,16 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   advanceRunner,
+  emptyProgress,
+  ICE_ONBOARDING_COPY,
+  mergeRunProgress,
   motionTuning,
+  shouldShowIceOnboarding,
   slipTarget,
   slickAt,
   driftAt,
 } from './game-logic.js';
+import { levels as coreLevels } from './levels.js';
 import { playLevel, FIXED_STEP } from '../tools/auto-player.mjs';
 import { analyzeLevel } from '../tools/level-report.mjs';
 import {
@@ -134,6 +139,25 @@ test('ice course 1 validates, opens on grip and keeps the grip-zone invariant', 
   }
   assert.ok(Math.min(...level.slick.map(({ at }) => at)) >= SLICK_OPENING_GRIP, 'the opening must be grip');
   assert.ok(slickClearance(level) >= SLICK_GRIP_CLEARANCE, 'a pond is inside the grip zone');
+});
+
+test('the ice onboarding sentence exists, is exact and is gated to uncleared ice courses', async () => {
+  assert.equal(ICE_ONBOARDING_COPY, 'Ice makes you slide. Jump from the ice to fly farther.');
+  const ice = iceLevels[0];
+  assert.equal(shouldShowIceOnboarding(ice, emptyProgress(), iceLevels), true, 'ice teaches before its first clear');
+  assert.equal(shouldShowIceOnboarding(coreLevels[0], emptyProgress(), iceLevels), false, 'other campaigns never teach it');
+
+  const cleared = mergeRunProgress(emptyProgress(), ice.id, { reached: 1, cleared: true });
+  assert.equal(shouldShowIceOnboarding(ice, cleared, iceLevels), false, 'the rule gets out of the way after a clear');
+  const bankedOnly = mergeRunProgress(emptyProgress(), ice.id, { reached: .5, shards: 1, cleared: false, interrupted: true });
+  assert.equal(shouldShowIceOnboarding(ice, bankedOnly, iceLevels), true, 'an interrupted bank is not a clear');
+
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  assert.match(main, /shouldShowIceOnboarding\(level, progress, iceCourses\)/);
+  assert.match(main, /className = 'overlay-ice-rule'/);
+  assert.match(main, /showReadyOverlay\(\);/);
+  const styles = await readFile(new URL('./style.css', import.meta.url), 'utf8');
+  assert.match(styles, /\.overlay-ice-rule\s*\{[^}]*display:\s*block/);
 });
 
 test('every ice course keeps the grip-zone clearance from gaps, hazards and enemies', () => {

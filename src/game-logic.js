@@ -62,19 +62,74 @@ export function parseProgress(raw) {
   return { version: PROGRESS_VERSION, courses };
 }
 
+// The remembered course is a preference, not progress. The catalogue is authoritatively passed in:
+// an unknown campaign is ignored, and a course id that no longer exists falls back to course one.
+// Keeping the storage value as stable course ids means a reordered catalogue can never select the
+// wrong course; `parseLastPlayed` converts the validated ids back to indices for the selector.
+export const LAST_PLAYED_VERSION = 1;
+
+export function parseLastPlayed(raw, catalog = []) {
+  let data = raw;
+  if (typeof raw === 'string') {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+  const stored = data.courses && typeof data.courses === 'object' && !Array.isArray(data.courses)
+    ? data.courses
+    : data;
+  const result = {};
+  for (const campaign of Array.isArray(catalog) ? catalog : []) {
+    if (!campaign || typeof campaign.id !== 'string' || !Array.isArray(campaign.levels)) continue;
+    const courseId = stored[campaign.id];
+    if (typeof courseId !== 'string') continue;
+    const index = campaign.levels.findIndex((course) => course?.id === courseId);
+    if (index >= 0) result[campaign.id] = index;
+  }
+  return result;
+}
+
+export function serializeLastPlayed(lastPlayed, catalog = []) {
+  const courses = {};
+  for (const campaign of Array.isArray(catalog) ? catalog : []) {
+    if (!campaign || typeof campaign.id !== 'string' || !Array.isArray(campaign.levels)) continue;
+    const index = lastPlayed?.[campaign.id];
+    const courseId = Number.isInteger(index) ? campaign.levels[index]?.id : null;
+    if (typeof courseId === 'string') courses[campaign.id] = courseId;
+  }
+  return { version: LAST_PLAYED_VERSION, courses };
+}
+
+// Ice Road teaches its one new rule on the ready overlay until the child has cleared a course in
+// that campaign. The progress shape is read exactly as medals read it: `cleared` must be true.
+export const ICE_ONBOARDING_COPY = 'Ice makes you slide. Jump from the ice to fly farther.';
+
+export function shouldShowIceOnboarding(level, progress, iceLevels = []) {
+  if (level?.campaign !== 'ice') return false;
+  const courses = progress && typeof progress === 'object' ? progress.courses : null;
+  if (!courses || typeof courses !== 'object') return true;
+  return !iceLevels.some((course) => courses[course.id]?.cleared === true);
+}
+
 // Runs only get better: the best distance, the shard count, the clear flag and the gold flag
 // never regress. A clear that did not touch the checkpoint earns gold for good.
+// An `interrupted` run (a course switch mid-run) banks its distance and shards, but it is not a
+// clear: it must not mark the course cleared and must leave any earned medal exactly as it was.
 export function mergeRunProgress(progress, levelId, run = {}) {
   const source = progress && typeof progress === 'object' && progress.courses && typeof progress.courses === 'object'
     ? progress.courses
     : {};
   const current = source[levelId] && typeof source[levelId] === 'object' ? source[levelId] : {};
+  const interrupted = run.interrupted === true;
   const entry = {
     best: Math.max(clampFraction(current.best), clampFraction(run.reached)),
     shards: Math.max(clampShards(current.shards), clampShards(run.shards)),
-    cleared: current.cleared === true || run.cleared === true,
+    cleared: current.cleared === true || (interrupted ? false : run.cleared === true),
   };
-  if (current.noCheckpoint === true || (entry.cleared && run.usedCheckpoint !== true)) {
+  if (current.noCheckpoint === true || (!interrupted && entry.cleared && run.usedCheckpoint !== true)) {
     entry.noCheckpoint = true;
   }
   return {
