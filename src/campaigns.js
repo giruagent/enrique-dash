@@ -1,6 +1,7 @@
 import { levels as coreLevels } from './levels.js';
 import { woolLevels } from './levels-wool.js';
 import { lavaLevels } from './levels-lava.js';
+import { iceLevels } from './levels-ice.js';
 
 export const campaigns = [
   { id: 'core', label: 'NEON ROAD', levels: coreLevels, chapters: null },
@@ -15,6 +16,12 @@ export const campaigns = [
       { at: 5, name: 'OBSIDIAN GALLERY' },
       { at: 10, name: 'MAGMA FALLS' },
       { at: 15, name: 'THE CRUCIBLE' },
+    ] },
+  { id: 'ice', label: 'ICE ROAD', levels: iceLevels, chapters: [
+      { at: 0, name: 'FROSTLINE PASS' },
+      { at: 5, name: 'GLACIER GALLERY' },
+      { at: 10, name: 'BLIZZARD BASIN' },
+      { at: 15, name: 'THE SUMMIT' },
     ] },
 ];
 

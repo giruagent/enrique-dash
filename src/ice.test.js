@@ -1,0 +1,179 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import {
+  advanceRunner,
+  motionTuning,
+  slipTarget,
+  slickAt,
+} from './game-logic.js';
+import { playLevel, FIXED_STEP } from '../tools/auto-player.mjs';
+import { analyzeLevel } from '../tools/level-report.mjs';
+import {
+  iceLevels,
+  SLICK_GRIP_CLEARANCE,
+  SLICK_OPENING_GRIP,
+  slickGapClearance,
+  validateLevels as validateIceLevels,
+} from './levels-ice.js';
+
+const SPEED = 8;
+const CAP = SPEED * motionTuning.slip.gain;
+
+// Rule 1 — slick, grounded: carry climbs toward speed * gain at rampUp and never passes it.
+test('slip rule 1: carry builds on slick at rampUp and is capped at speed * gain', () => {
+  let carry = 0;
+  for (let step = 0; step < 600; step++) {
+    const next = slipTarget({ speed: SPEED, slick: true, carry, dt: FIXED_STEP });
+    assert.ok(next >= carry, 'carry may not fall while the runner is on slick');
+    assert.ok(next - carry <= motionTuning.slip.rampUp * FIXED_STEP + 1e-12, 'carry climbs no faster than rampUp');
+    assert.ok(next <= CAP + 1e-12, 'carry may never pass speed * gain');
+    carry = next;
+  }
+  assert.ok(Math.abs(carry - CAP) < 1e-9, `carry settled at ${carry}, expected ${CAP}`);
+});
+
+// Rule 2 — off slick, grounded: carry falls to zero at rampDown and never goes negative.
+test('slip rule 2: carry decays off slick at rampDown and stops at zero', () => {
+  let carry = CAP;
+  for (let step = 0; step < 600; step++) {
+    const next = slipTarget({ speed: SPEED, slick: false, carry, dt: FIXED_STEP });
+    assert.ok(next <= carry, 'carry may not grow on grip');
+    assert.ok(carry - next <= motionTuning.slip.rampDown * FIXED_STEP + 1e-12, 'carry falls no faster than rampDown');
+    assert.ok(next >= 0, 'carry may never go negative');
+    carry = next;
+  }
+  assert.equal(carry, 0);
+});
+
+// Rule 3 — airborne: no friction in the air, so the carry is bit-for-bit unchanged.
+test('slip rule 3: carry is frozen while airborne', () => {
+  const result = advanceRunner({
+    x: 10,
+    speed: SPEED,
+    carry: .73,
+    slick: [{ at: 0, width: 30 }],
+    airborne: true,
+    dt: FIXED_STEP,
+  });
+  assert.equal(result.carry, .73);
+  assert.equal(result.x, 10 + (SPEED + .73) * FIXED_STEP);
+});
+
+// Rule 4 — carry is one clamped value, so two ponds in a row cannot stack.
+test('slip rule 4: two ponds in a row never exceed one cap', () => {
+  let carry = 0;
+  let x = 0;
+  let maximum = 0;
+  while (x < 20) {
+    const result = advanceRunner({
+      x,
+      speed: SPEED,
+      carry,
+      slick: [{ at: 0, width: 4 }, { at: 5, width: 6 }],
+      airborne: false,
+      dt: FIXED_STEP,
+    });
+    x = result.x;
+    carry = result.carry;
+    maximum = Math.max(maximum, carry);
+  }
+  assert.ok(maximum <= CAP + 1e-12, `two ponds stacked to ${maximum}`);
+  assert.ok(Math.abs(maximum - CAP) < 1e-9, 'the second pond must still reach the single cap');
+});
+
+// Rule 5 — speed + carry advances x; zero carry is bit-identical to the old x + speed * dt.
+test('slip rule 5: speed plus carry advances the runner, and zero carry is bit-identical', () => {
+  for (const [x, speed, carry, dt] of [[0, 8, 0, 1 / 120], [12.3, 7.9, 1.1, .016], [99, 9.6, .2, .04]]) {
+    assert.equal(advanceRunner({ x, speed, carry: 0, slick: [], airborne: false, dt }).x, x + speed * dt);
+  }
+  const slickStep = advanceRunner({ x: 0, speed: SPEED, carry: .5, slick: [], airborne: true, dt: .1 });
+  assert.equal(slickStep.x, (SPEED + .5) * .1);
+});
+
+// Rule 6 — slipped is the readable band the HUD and the spray use.
+test('slip rule 6: slipped is true only above the resting carry', () => {
+  const step = (carry) => advanceRunner({ x: 0, speed: SPEED, carry, slick: [], airborne: false, dt: FIXED_STEP });
+  assert.equal(step(motionTuning.slip.resting).slipped, false);
+  assert.equal(step(motionTuning.slip.resting + .01).slipped, false, 'one frame of decay must not flash the chip');
+  assert.equal(step(motionTuning.slip.resting + motionTuning.slip.rampDown * FIXED_STEP + .01).slipped, true);
+  assert.equal(slickAt(4, [{ at: 3, width: 2 }]), true);
+  assert.equal(slickAt(5.01, [{ at: 3, width: 2 }]), false);
+});
+
+test('the one-delta contract: every world group moves by the runner delta, never speed * dt', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  assert.match(main, /advanceRunner\(\{/, 'main.js must use the shared advanceRunner step');
+  assert.match(main, /const deltaX = runner\.x - distance;/, 'deltaX must be the one computed delta');
+  assert.match(main, /distance = runner\.x;/, 'distance must come from advanceRunner');
+  assert.doesNotMatch(main, /distance \+= (?:dt \* speed|speed \* dt)/, 'distance still advances by speed * dt');
+  assert.doesNotMatch(main, /speed\s*\*\s*dt/, 'a world feature still moves with speed * dt');
+  const movement = main.match(/function moveFeatureGroup\([\s\S]*?\n\}/)?.[0] ?? '';
+  assert.match(movement, /feature\.mesh\.position\.x -= deltaX;/, 'feature groups must move by deltaX');
+  for (const group of ['obstacles', 'gaps', 'platforms', 'portals', 'enemies', 'collectibles', 'surfacePatches', 'finishGates']) {
+    assert.match(main, new RegExp(`moveFeatureGroup\\(${group}, deltaX,`), `${group} must move by deltaX`);
+  }
+});
+
+test('ice course 1 validates, opens on grip and keeps the grip-zone invariant', () => {
+  assert.equal(iceLevels.length, 1);
+  assert.equal(validateIceLevels(iceLevels, { expected: 1 }), true);
+  const level = iceLevels[0];
+  assert.equal(level.id, 'ice-01-frostline-pass');
+  assert.equal(level.name, 'Frostline Pass');
+  assert.equal(level.length, 78);
+  assert.equal(level.speed, 7.9);
+  assert.equal(level.campaign, 'ice');
+  assert.equal(level.scenery, 'ice');
+  assert.ok(Array.isArray(level.slick) && level.slick.length > 0);
+  for (const key of ['sky', 'lane', 'accent', 'platform', 'slick']) {
+    assert.equal(Number.isInteger(level.palette[key]), true, `palette.${key} is missing`);
+  }
+  assert.ok(Math.min(...level.slick.map(({ at }) => at)) >= SLICK_OPENING_GRIP, 'the opening must be grip');
+  assert.ok(slickGapClearance(level) >= SLICK_GRIP_CLEARANCE, 'a pond is inside the grip zone');
+  for (const slick of level.slick) {
+    for (const gap of level.gaps) {
+      const clearance = slick.at >= gap.at + gap.width
+        ? slick.at - (gap.at + gap.width)
+        : gap.at - (slick.at + slick.width);
+      assert.ok(clearance >= SLICK_GRIP_CLEARANCE, `pond at ${slick.at} is ${clearance.toFixed(2)} from a gap`);
+    }
+  }
+});
+
+test('the auto-player finishes Frostline Pass and its trace builds carry on the pond', () => {
+  const level = iceLevels[0];
+  const result = playLevel(level, { trace: true });
+  assert.equal(result.completed, true);
+  assert.equal(result.deaths, 0);
+  const metrics = analyzeLevel(level, result);
+  assert.ok(metrics.inputsPerSecond >= .60 && metrics.inputsPerSecond <= .69, `measured ${metrics.inputsPerSecond.toFixed(3)} inputs/s`);
+
+  // Replay the shared step along the auto-player's real run. The verifier itself is untouched; this
+  // proves the same trace carries on the same pond the renderer and the player see.
+  let carry = 0;
+  let maximum = 0;
+  for (const sample of result.samples) {
+    carry = advanceRunner({
+      x: sample.at,
+      speed: level.speed,
+      carry,
+      slick: level.slick,
+      airborne: !sample.grounded,
+      dt: FIXED_STEP,
+    }).carry;
+    maximum = Math.max(maximum, carry);
+  }
+  assert.ok(maximum > motionTuning.slip.resting, 'the auto-player trace never carried');
+
+  const slick = level.slick[0];
+  let x = slick.at;
+  carry = 0;
+  for (let step = 0; step < 2000 && x < slick.at + slick.width; step++) {
+    const next = advanceRunner({ x, speed: level.speed, carry, slick: level.slick, airborne: false, dt: FIXED_STEP });
+    x = next.x;
+    carry = next.carry;
+  }
+  const cap = level.speed * motionTuning.slip.gain;
+  assert.ok(Math.abs(carry - cap) < 1e-9, `carry at the end of the pond was ${carry}, expected ${cap}`);
+});

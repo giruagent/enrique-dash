@@ -114,7 +114,7 @@ test('the three new enemy silhouettes reuse the two shipped collision profiles',
   assert.equal(getEnemyProfile('spark-hopper').stompable, true);
   assert.deepEqual(
     Object.keys(enemyProfiles).sort(),
-    ['beetle', 'bunny', 'cinder', 'crawler', 'drone', 'ember-moth', 'magma-hound', 'moth', 'spark-hopper'],
+    ['beetle', 'bunny', 'cinder', 'crawler', 'crystal-wisp', 'drone', 'ember-moth', 'frost-slime', 'icicle-bat', 'magma-hound', 'moth', 'penguin-sentry', 'snow-owl', 'snowman-brute', 'spark-hopper'],
   );
 });
 

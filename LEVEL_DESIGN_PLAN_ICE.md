@@ -1,0 +1,33 @@
+# Enrique Dash — Ice Road Course Plan
+
+## How the courses are composed
+
+Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road layout from its level-id seed and the ice blueprint. The composer keeps each course's identity, palette, music, speed and length, lays deliberate combo beats and full reaction rests against the real portal speed profile, places the slick ponds only on wide grip straights, and rejects any layout that the unchanged auto-player cannot finish without a death, a dead-band violation or a short first-beat telegraph. See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the shared physics and checks.
+
+## Tier table
+
+| Tier | Courses | Length | Speed | Target inputs/s |
+| --- | --- | --- | --- | --- |
+| 1 | 1–5 | 78–94 | 7.9–8.3 | 0.60–0.69 |
+| 2 | 6–10 | 98–114 | 8.4–8.8 | 0.70–0.79 |
+| 3 | 11–15 | 118–134 | 8.9–9.3 | 0.80–0.95 |
+| 4 | 16–20 | 138–152 | 9.4–9.7 | 0.96–1.06 |
+
+## Individual designs
+
+### 01 — Frostline Pass (78 units)
+- **Signature:** An icicle fence run of 3 hazard groups over 3 open gaps, every landing clear.
+- **Rhythm:** 1 + 1 + 2 + 2 input beats; target 0.63 inputs/s, measured 0.61; 3 open gaps.
+- **Design hook:** Frostline Pass lays out 3 icicle fence groups, 3 open gaps and 1 shard.
+- **Layout:** Hazard groups at 9.48, 51.64, 67.24 (double); gaps at 26.86 (2.5), 44.24 (2.5), 59.84 (2.5); platforms: none; portals: none; enemies: none; shards: 8.36 (height 1.85). arches: checkpoint, finish; pom-poms: 0
+- **Audio:** 100 BPM with the existing sixteen-step procedural motif.
+
+## Playtest checklist
+
+1. Confirm a single jump can clear each authored gap from its marked approach and that the destination has a clean landing window.
+2. Confirm the opening twelve units are grip and the first pond is entered while grounded.
+3. Confirm carry reaches the cap on a pond and has fully decayed before the next gap takeoff.
+4. Confirm no slick segment ends within three units of a gap edge.
+5. Confirm the SLIP chip, lean and snow spray appear while carrying, and disappear when grip returns.
+6. Run every course on a desktop browser and narrow mobile viewport; verify touch targets, fullscreen, safe areas, mute, and visible version.
+7. Validate on physical iPad/iPhone Safari before claiming device-level verification; browser emulation is not a substitute.

@@ -12,8 +12,9 @@
     "levels:compose": "node tools/compose-levels.mjs && node tools/apply-feature-quotas.mjs",
     "levels:compose:wool": "node tools/compose-levels.mjs --campaign wool && node tools/apply-feature-quotas.mjs --campaign wool",
     "levels:compose:lava": "node tools/compose-levels.mjs --campaign lava && node tools/apply-feature-quotas.mjs --campaign lava",
+    "levels:compose:ice": "node tools/compose-levels.mjs --campaign ice --full && node tools/apply-feature-quotas.mjs --campaign ice --full",
     "levels:report": "node tools/level-report.mjs",
-    "levels:check": "node tools/auto-player.mjs && node --test src/levels.tools.test.js"
+    "levels:check": "node tools/auto-player.mjs --campaign core && node tools/auto-player.mjs --campaign wool && node tools/auto-player.mjs --campaign lava && node tools/auto-player.mjs --campaign ice && node --test src/levels.tools.test.js"
   },
   "dependencies": {
     "three": "^0.180.0"
