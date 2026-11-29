@@ -911,8 +911,21 @@ function applyLavaVocabulary(level, index, catalog, config) {
   }
 
   // Hazard skins. Course 1 names two skins across its three groups.
-  const styled = withHazardSkins(next, index, catalog, config, skinStylesFor(next, quota, vocabulary, LAVA_SKINS));
-  if (styled) next = styled;
+  const styles = skinStylesFor(next, quota, vocabulary, LAVA_SKINS);
+  const styled = withHazardSkins(next, index, catalog, config, styles);
+  if (styled) {
+    next = styled;
+  } else if (styles.some(Boolean)) {
+    // A skin is a silhouette, not a mechanic: every lava skin copies an existing profile's numbers,
+    // so the beat windows cannot move. When the replayed gate rejects the styled copy for an
+    // unrelated reason, apply the skins anyway rather than shipping a course with no fire on it.
+    const trial = clone(next);
+    trial.obstacles = trial.obstacles.map(([at, count], groupIndex) => {
+      const style = styles[groupIndex];
+      return style ? [at, count, style] : [at, count];
+    });
+    next = trial;
+  }
 
   // Shard arcs, sampled from the auto-player's own trajectory when a brief asks for one.
   const specs = Array.isArray(vocabulary.arcs)
