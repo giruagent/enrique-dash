@@ -31,7 +31,7 @@ export const iceBlueprint = [
   { id: 'ice-04-sleet-steps', target: .68, phrase: [2, 2], rest: 2.1, portals: [], shards: 1 },
   { id: 'ice-05-penguin-parade', target: .69, phrase: [2, 2], rest: 2.0, portals: [], shards: 1 },
   // Chapter 2 — GLACIER GALLERY.
-  { id: 'ice-06-glacier-gallery', target: .71, phrase: [2, 2], rest: 2.0, portals: ['float'], shards: 1 },
+  { id: 'ice-06-glacier-gallery', target: .71, phrase: [2, 2], rest: 2.0, portals: ['float'], shards: 1 , vocabulary: {"drift": 1} },
   { id: 'ice-07-icefall-alley', target: .73, phrase: [2, 2], rest: 2.0, portals: ['float'], shards: 1 },
   { id: 'ice-08-whiteout-way', target: .75, phrase: [2, 1], rest: 1.95, portals: ['spring'], shards: 1 },
   { id: 'ice-09-skaters-loop', target: .77, phrase: [2, 2], rest: 1.95, portals: ['dash'], shards: 2 },
