@@ -123,22 +123,24 @@ test('long courses use safeCheckpointDistance and resume attempts from the check
   assert.match(main, /checkpointPassed/);
 });
 
-test('the shelf has three campaign tabs with pressed state and arrow-key navigation', async () => {
+test('the shelf has four campaign tabs with pressed state and arrow-key navigation', async () => {
   const switcher = html.match(/<div[^>]*id="campaign-switcher"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
   assert.notEqual(switcher, '');
   assert.match(switcher, /role="tablist"/);
   assert.match(switcher, /aria-label="Campaigns"/);
   const tabs = switcher.match(/<button[^>]*class="campaign-tab"[^>]*>/g) ?? [];
-  assert.equal(tabs.length, 3, 'the shelf needs exactly three campaign tabs');
+  assert.equal(tabs.length, 4, 'the shelf needs exactly four campaign tabs');
   assert.match(switcher, /data-campaign-id="core"/);
   assert.match(switcher, /data-campaign-id="wool"/);
   assert.match(switcher, /data-campaign-id="lava"/);
+  assert.match(switcher, /data-campaign-id="ice"/);
   assert.match(switcher, /NEON ROAD/);
   assert.match(switcher, /WOOL ROAD/);
   assert.match(switcher, /LAVA ROAD/);
-  assert.equal((switcher.match(/aria-pressed=/g) ?? []).length, 3);
+  assert.match(switcher, /ICE ROAD/);
+  assert.equal((switcher.match(/aria-pressed=/g) ?? []).length, 4);
   assert.match(styles, /\.campaign-switcher\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
-  assert.match(styles, /@media\s*\(min-width:\s*560px\)[^{]*\{\s*\.campaign-switcher\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(styles, /@media\s*\(min-width:\s*560px\)[^{]*\{\s*\.campaign-switcher\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(styles, /\.campaign-tab\s*\{[^}]*min-height:\s*44px/);
   const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
   assert.match(main, /campaignSwitcher/);
@@ -152,6 +154,7 @@ test('chapter headers render only for campaigns that define chapters', async () 
   assert.match(campaigns, /chapters:\s*null/, 'the core campaign must not define chapters');
   assert.match(campaigns, /chapters:\s*\[\s*\{\s*at:\s*0,\s*name:\s*'THIMBLE MEADOW'\s*\}/, 'the wool campaign needs its Thimble Meadow chapter');
   assert.match(campaigns, /chapters:\s*\[\s*\{\s*at:\s*0,\s*name:\s*'CINDER STEPS'\s*\}/, 'the lava campaign needs its Cinder Steps chapter');
+  assert.match(campaigns, /chapters:\s*\[\s*\{\s*at:\s*0,\s*name:\s*'FROSTLINE PASS'\s*\}/, 'the ice campaign needs its Frostline Pass chapter');
   assert.match(main, /if \(activeCampaign\.chapters\)/);
   assert.match(main, /activeCampaign\.chapters\.findIndex\(\(chapter\) => chapter\.at === index\)/);
   assert.match(main, /WORLD \$\{chapterIndex \+ 1\} · \$\{chapter\.name\}/);
@@ -246,7 +249,8 @@ test('a retry keeps the attempt count and every enemy paints from the shared pal
   assert.match(main, /if \(!keepAttempt\) \{\s*\n\s*attempt = 1;/);
   // Rebuilding the course must not repaint 01 over an attempt that is still running.
   assert.ok(!/portalAnnouncementTime = 0;\s*\n\s*attemptDisplay\.textContent = '01';/.test(main));
-  assert.match(main, /import \{ ENEMY_VISUALS \} from '\.\/accessibility\.js'/);
+  assert.match(main, /import \{ enemyVisuals \} from '\.\/accessibility\.js'/);
+  assert.match(main, /enemyVisuals\(type, level\.campaign\)/);
   assert.ok(!/color: 0x241A18/.test(main), 'an enemy body is still painted the lane colour');
 });
 

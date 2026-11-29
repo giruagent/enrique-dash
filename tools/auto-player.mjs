@@ -1,5 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import {
+  advanceRunner,
   getEnemyProfile,
   getObstacleProfile,
   isCollectibleContact,
@@ -85,6 +86,7 @@ function initialState() {
     y: BASE_HEIGHT,
     velocityY: 0,
     grounded: true,
+    carry: 0,
     effects: { dashTimer: 0, gravityTimer: 0, shieldCharges: 0, phaseTimer: 0 },
     coyoteTimer: 0,
     supportY: BASE_HEIGHT,
@@ -131,7 +133,19 @@ function advanceMotion(state, level, prepared, events) {
     state.effects[key] = Math.max(0, state.effects[key] - FIXED_STEP);
   }
 
-  state.distance += currentSpeed(level, state) * FIXED_STEP;
+  // The simulator advances exactly like the game does — same pure step, same carry — so a course can
+  // never pass because the verifier ignored the ice.
+  const runner = advanceRunner({
+    x: state.distance,
+    speed: currentSpeed(level, state),
+    carry: state.carry ?? 0,
+    slick: level.slick ?? [],
+    airborne: !state.grounded,
+    dt: FIXED_STEP,
+  });
+  state.distance = runner.x;
+  state.carry = runner.carry;
+  state.slipped = runner.slipped;
 
   for (const platform of prepared.platforms) {
     platform.currentHeight = platform.height + Math.sin(state.time * 2 + platform.phase) * platform.bob;

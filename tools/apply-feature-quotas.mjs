@@ -880,6 +880,91 @@ function retypeLavaEnemies(level) {
   return next;
 }
 
+// ---------------------------------------------------------------------------
+// Ice vocabulary pass
+//
+// Ice Road keeps the same rule as Wool and Lava: the collision profiles are the ones the verifier
+// already models, only the silhouette changes. Tier 1 gets one enemy so the first course is not a
+// bare lane, and the quota climbs with the tier.
+// ---------------------------------------------------------------------------
+
+const ICE_ENEMIES = ['frost-slime', 'penguin-sentry', 'snowman-brute', 'snow-owl', 'icicle-bat', 'crystal-wisp'];
+
+const ICE_TWINS = {
+  crawler: ['frost-slime', 'snowman-brute'],
+  beetle: ['penguin-sentry'],
+  drone: ['icicle-bat'],
+  moth: ['snow-owl'],
+  'ember-moth': ['crystal-wisp'],
+  'frost-slime': ['frost-slime', 'snowman-brute'],
+  'snowman-brute': ['snowman-brute', 'frost-slime'],
+  'penguin-sentry': ['penguin-sentry'],
+  'snow-owl': ['snow-owl'],
+  'icicle-bat': ['icicle-bat'],
+  'crystal-wisp': ['crystal-wisp'],
+};
+
+function iceVocabularyQuota(index, config) {
+  const tier = config.tierFor(index);
+  if (tier <= 1) return { enemies: 1 };
+  if (tier === 2) return { enemies: 2 };
+  if (tier === 3) return { enemies: 2 };
+  return { enemies: 3 };
+}
+
+function retypeIceEnemies(level) {
+  if (!level.enemies.length) return level;
+  const used = new Set();
+  let changed = false;
+  const enemies = level.enemies.map((enemy) => {
+    const twins = ICE_TWINS[enemy.type] ?? [enemy.type];
+    const pick = twins.find((type) => !used.has(type)) ?? twins[0];
+    used.add(pick);
+    if (pick !== enemy.type) changed = true;
+    return { ...enemy, type: pick };
+  });
+  if (!changed) return level;
+  const next = clone(level);
+  next.enemies = enemies;
+  return next;
+}
+
+// The shared helper refuses to give away a hazard when the course only has three groups in total,
+// which left the first ice course with a bare lane. Ice keeps at least one hazard group of its own,
+// so the guard can be one notch looser here — and `keep()` still has the last word.
+function swapHazardForIceEnemy(level, groupIndex, type, index, catalog, config) {
+  if (groupIndex < 0 || groupIndex >= level.obstacles.length) return null;
+  if (level.obstacles.length <= 1) return null;
+  const [at] = level.obstacles[groupIndex];
+  const trial = clone(level);
+  trial.obstacles.splice(groupIndex, 1);
+  trial.enemies.push({ at: round(at), type });
+  return keep(catalog, trial, index, config) ? trial : null;
+}
+
+function applyIceVocabulary(level, index, catalog, config) {
+  const quota = iceVocabularyQuota(index, config);
+  let next = retypeIceEnemies(level);
+  let guard = 0;
+  while (enemyTypesOf(next).length < quota.enemies && guard < 4) {
+    guard++;
+    const missing = ICE_ENEMIES.filter((type) => !enemyTypesOf(next).includes(type))[0];
+    if (!missing) break;
+    const groups = next.obstacles
+      .map(([at, count], groupIndex) => ({ at, count, groupIndex }))
+      .filter(({ count }) => count === 1)
+      .sort((a, b) => a.at - b.at);
+    let replaced = null;
+    for (const group of groups) {
+      const trial = swapHazardForIceEnemy(next, group.groupIndex, missing, index, catalog, config);
+      if (trial) { replaced = trial; break; }
+    }
+    if (!replaced) break;
+    next = replaced;
+  }
+  return next;
+}
+
 function applyLavaVocabulary(level, index, catalog, config) {
   const brief = config.blueprint[index] ?? {};
   const vocabulary = brief.vocabulary ?? {};
@@ -1064,6 +1149,7 @@ function applyFeaturePass(catalog, base, index, config) {
   // 5. Wool vocabulary: per-group skins, new enemy silhouettes, sampled shard arcs and scenery.
   if (config.id === 'wool') level = applyWoolVocabulary(level, index, catalog, config);
   else if (config.id === 'lava') level = applyLavaVocabulary(level, index, catalog, config);
+  else if (config.id === 'ice') level = applyIceVocabulary(level, index, catalog, config);
 
   const copy = COPY[level.id];
   if (copy) {

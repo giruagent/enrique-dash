@@ -4,11 +4,13 @@ import { jumpTuning, motionTuning, portalEffects } from '../src/game-logic.js';
 import { levels, validateLevels } from '../src/levels.js';
 import { woolLevels } from '../src/levels-wool.js';
 import { lavaLevels } from '../src/levels-lava.js';
+import { iceLevels, SLICK_GRIP_CLEARANCE, SLICK_OPENING_GRIP } from '../src/levels-ice.js';
 import { playLevel } from './auto-player.mjs';
 import { analyzeLevel } from './level-report.mjs';
 import { beatWindows, courseSpeedTimeline, jumpHeightAt, jumpReach, jumpRiseTime } from './level-physics.mjs';
 import { woolBlueprint, woolTiers } from './wool-blueprint.mjs';
 import { lavaBlueprint, lavaTiers } from './lava-blueprint.mjs';
+import { iceBlueprint, iceTiers, iceTierFor, iceBridgeCap, iceOpenGapMinimum } from './ice-blueprint.mjs';
 
 const LEVELS_PATH = new URL('../src/levels.js', import.meta.url);
 const PLAN_PATH = new URL('../LEVEL_DESIGN_PLAN.md', import.meta.url);
@@ -16,6 +18,10 @@ const WOOL_LEVELS_PATH = new URL('../src/levels-wool.js', import.meta.url);
 const WOOL_PLAN_PATH = new URL('../LEVEL_DESIGN_PLAN_WOOL.md', import.meta.url);
 const LAVA_LEVELS_PATH = new URL('../src/levels-lava.js', import.meta.url);
 const LAVA_PLAN_PATH = new URL('../LEVEL_DESIGN_PLAN_LAVA.md', import.meta.url);
+const ICE_LEVELS_PATH = new URL('../src/levels-ice.js', import.meta.url);
+// The composed Ice Road plan is generated beside the authored design plan. docs/ICE-ROAD-PLAN.md
+// stays the human design document; this file is the build artefact the composer owns.
+const ICE_PLAN_PATH = new URL('../LEVEL_DESIGN_PLAN_ICE.md', import.meta.url);
 const INTRO_SECONDS = 1.2;
 const OUTRO_SECONDS = 1.2;
 const COMBO_MAX = .8;
@@ -116,6 +122,8 @@ const WOOL_INTRO = 'Run `npm run levels:compose:wool` to deterministically rebui
 
 const LAVA_INTRO = 'Run `npm run levels:compose:lava` to deterministically rebuild every Lava Road layout from its level-id seed and the lava blueprint. The composer keeps each course\'s identity, palette, music, speed and length, lays deliberate combo beats and full reaction rests against the real portal speed profile, and writes each signature and design hook from the layout it actually built. It rejects any layout that the unchanged auto-player cannot finish without a death, a dead-band violation or a short first-beat telegraph. See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the shared physics and checks.';
 
+const ICE_INTRO = 'Run `npm run levels:compose:ice` to deterministically rebuild every Ice Road layout from its level-id seed and the ice blueprint. The composer keeps each course\'s identity, palette, music, speed and length, lays deliberate combo beats and full reaction rests against the real portal speed profile, places the slick ponds only on wide grip straights, and rejects any layout that the unchanged auto-player cannot finish without a death, a dead-band violation or a short first-beat telegraph. See [the level verification pipeline](docs/LEVEL_PIPELINE.md) for the shared physics and checks.';
+
 export const campaignConfigs = {
   core: {
     id: 'core',
@@ -176,6 +184,24 @@ export const campaignConfigs = {
     planIntro: LAVA_INTRO,
     planComposeCommand: 'npm run levels:compose:lava',
     tierTable: lavaTiers,
+  },
+  ice: {
+    id: 'ice',
+    levels: iceLevels,
+    blueprint: iceBlueprint,
+    levelsPath: ICE_LEVELS_PATH,
+    planPath: ICE_PLAN_PATH,
+    levelsLabel: 'src/levels-ice.js',
+    exportName: 'iceLevels',
+    header: '',
+    tierFor: iceTierFor,
+    bridgeCap: iceBridgeCap,
+    openGapMinimum: iceOpenGapMinimum,
+    platformKinds: {},
+    planTitle: '# Enrique Dash — Ice Road Course Plan',
+    planIntro: ICE_INTRO,
+    planComposeCommand: 'npm run levels:compose:ice',
+    tierTable: iceTiers,
   },
 };
 
@@ -312,6 +338,43 @@ function article(word) {
   return /^[aeiou]/i.test(word) ? 'an' : 'a';
 }
 
+// Ice Road ponds live on long grip straights, never beside a takeoff that has to be precise. The
+// widest clear interval after the opening grip strip gets one pond, and the 3.0-unit clearance is
+// checked against every gap and hazard edge before it is accepted.
+function placeSlick(layout, width = 6) {
+  const blockers = beatWindows(layout)
+    .filter(({ kind }) => kind === 'hazard' || kind === 'gap' || kind === 'enemy')
+    .map(({ courseStart, courseEnd }) => ({ start: courseStart, end: courseEnd }))
+    .sort((a, b) => a.start - b.start);
+  const intervals = [];
+  let cursor = SLICK_OPENING_GRIP;
+  for (const blocker of blockers) {
+    if (blocker.end <= cursor) continue;
+    if (blocker.start > cursor) intervals.push([cursor, blocker.start]);
+    cursor = Math.max(cursor, blocker.end);
+  }
+  intervals.push([cursor, layout.length - 2]);
+  const usable = intervals
+    .map(([start, end]) => ({ start, end, span: end - start }))
+    .filter(({ span }) => span >= width + SLICK_GRIP_CLEARANCE * 2)
+    .sort((a, b) => b.span - a.span || a.start - b.start);
+  if (!usable.length) return false;
+  const [interval] = usable;
+  const at = round(interval.start + (interval.span - width) / 2);
+  const slick = { at, width };
+  const clearances = [];
+  for (const gap of layout.gaps) {
+    clearances.push(slick.at >= gap.at + gap.width ? slick.at - (gap.at + gap.width) : gap.at - (slick.at + slick.width));
+  }
+  for (const [hazardAt, count] of layout.obstacles) {
+    const end = hazardAt + (count - 1) * 1.28;
+    clearances.push(slick.at >= end ? slick.at - end : hazardAt - (slick.at + slick.width));
+  }
+  if (clearances.some((clearance) => clearance < SLICK_GRIP_CLEARANCE)) return false;
+  layout.slick = [slick];
+  return true;
+}
+
 function phraseCopy(level) {
   const beats = beatWindows(level)
     .filter(({ kind }) => kind === 'hazard' || kind === 'gap' || kind === 'enemy')
@@ -324,7 +387,7 @@ function phraseCopy(level) {
     }
   }
   const style = level.hazardStyle.replaceAll('-', ' ');
-  if (!pair) return `A ${style} run of ${plural(level.obstacles.length, 'hazard group')} over ${plural(level.gaps.length, 'open gap')}, every landing clear.`;
+  if (!pair) return `${article(style) === 'an' ? 'An' : 'A'} ${style} run of ${plural(level.obstacles.length, 'hazard group')} over ${plural(level.gaps.length, 'open gap')}, every landing clear.`;
   const [previous, next] = pair;
   if (previous.kind === 'gap' && next.kind === 'hazard') {
     return `An open gap into ${article(next.count === 2 ? 'double' : style)} ${next.count === 2 ? 'double ' : ''}${style} group.`;
@@ -583,6 +646,7 @@ export function buildCandidate(base, brief, index, totalBeats, variant, options 
     portals: [],
     enemies: [],
     collectibles: [],
+    slick: [],
   };
   const beats = [];
   const portalFractions = new Map();
@@ -719,6 +783,11 @@ export function buildCandidate(base, brief, index, totalBeats, variant, options 
 
   for (const beat of beats) addBeat(layout, beat);
 
+  if (options.id === 'ice' && !placeSlick(layout)) {
+    if (process.env.COMPOSE_DEBUG) console.log(base.id, variant, 'slick rejection: no grip straight wide enough');
+    return null;
+  }
+
   if (layout.gaps.length < requiredBridges) return null;
   const bridgeAts = new Set(beats.filter((beat) => beat.bridge).map((beat) => round(beat.at)));
   if (bridgeAts.size < requiredBridges) {
@@ -760,6 +829,7 @@ function acceptable(candidate, brief, index, options = {}) {
   if (!(metrics.tightestMargin >= .35)) return false;
   if (tier >= 3 && compoundCount(level) < 1) return false;
   if (featureTypes(level).size < 3) return false;
+  if (options.id === 'ice' && (!level.slick || level.slick.length === 0)) return false;
 
   const bridgeCap = (options.bridgeCap ?? coreBridgeCap)(index);
   const bridges = bridgedGapCount(level);
@@ -841,7 +911,7 @@ function formatValue(value) {
 // every block from the composed objects, so a stale fragment cannot survive.
 const LEVEL_FIELD_ORDER = [
   'id', 'name', 'zone', 'campaign', 'color', 'background', 'floor', 'speed', 'length',
-  'checkpointMinimumLength', 'environment', 'scenery', 'lavaGaps', 'palette', 'signature', 'designHook',
+  'checkpointMinimumLength', 'environment', 'scenery', 'lavaGaps', 'slick', 'palette', 'signature', 'designHook',
   'hazardStyle', 'obstacles', 'gaps', 'platforms', 'portals', 'enemies', 'collectibles', 'decor', 'music',
 ];
 

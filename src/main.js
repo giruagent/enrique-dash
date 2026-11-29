@@ -3,11 +3,11 @@ import packageInfo from '../package.json';
 import { levelValidationError } from './levels.js';
 import { campaigns } from './campaigns.js';
 import { createLossCue, playOneShot, primeOneShot, stopOneShot } from './audio-cues.js';
-import { activeEffects, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, parseProgress, portalEffects, portalLabel, safeCheckpointDistance, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy, stepPlayerMotion, visibleHalfWidth } from './game-logic.js';
+import { activeEffects, advanceRunner, canConsumeJumpBuffer, courseMedal, effectCopy, emptyProgress, enemyTuning, finishGateDistance, getEnemyProfile, getObstacleProfile, isCollectibleContact, isGamePaused, isObstacleCollision, jumpTuning, levelProgressPercent, mergeRunProgress, motionTuning, parseProgress, portalEffects, portalLabel, safeCheckpointDistance, shouldAcceptJumpInput, shouldHandleGameplayKey, shouldSpawnCourseFeatures, shouldStompEnemy, stepPlayerMotion, visibleHalfWidth } from './game-logic.js';
 import { MusicEngine } from './music.js';
 import { createSfxEngine, nextStreak, shardChimeDegree } from './sfx.js';
 import { isNewBest, medalFor, medalLabel, streakLabel } from './medals.js';
-import { ENEMY_VISUALS } from './accessibility.js';
+import { enemyVisuals } from './accessibility.js';
 import './style.css';
 
 const stage = document.querySelector('#game-canvas');
@@ -26,6 +26,7 @@ const overlayMedal = document.querySelector('#overlay-medal');
 const overlayMedalLabel = document.querySelector('#overlay-medal-label');
 const overlayBest = document.querySelector('#overlay-best');
 const finishChip = document.querySelector('#finish-chip');
+const slipChip = document.querySelector('#slip-chip');
 const effectHud = document.querySelector('#effect-hud');
 effectHud.hidden = true;
 const damageVignette = document.querySelector('#damage-vignette');
@@ -63,6 +64,7 @@ let sceneStarted = false;
 let scenePromise = null;
 let floor, floorMaterial, trackEdgeMaterial, sceneryGroup, grid, hemisphereLight, directionalLight;
 let running = false, started = false, dead = false, completed = false, distance = 0, runBestDistance = 0, attempt = 1;
+let carry = 0, slipped = false, lastSlipped = false;
 let checkpointDistance = null, checkpointPassed = false, attemptStart = 0;
 let simulationTime = 0, graphicsUnavailable = false;
 let musicEnabled = true, pseudoFullscreen = false, activeAnimation = '', animationTime = 0;
@@ -82,6 +84,8 @@ const enemies = [];
 const collectibles = [];
 const finishGates = [];
 const checkpointFlags = [];
+// Ice ponds are a surface, not a platform: this group is render-only and scrolls with the course.
+const surfacePatches = [];
 // Decorative scenery lives outside every collision list: none of these arrays is ever read by the
 // gameplay update. Arch groups scroll with the course; pom-poms are a still, warm-lit backdrop.
 const sceneryObjects = [];
@@ -221,8 +225,9 @@ function initScene() {
   scene = new THREE.Scene();
   const palette = level.palette ?? null;
   const lava = level.scenery === 'lava';
+  const ice = level.scenery === 'ice';
   scene.background = new THREE.Color(palette?.sky ?? level.background);
-  scene.fog = new THREE.Fog(palette?.sky ?? level.background, lava ? 12 : palette ? 14 : 15, lava ? 38 : palette ? 44 : 47);
+  scene.fog = new THREE.Fog(palette?.sky ?? level.background, ice ? 13 : lava ? 12 : palette ? 14 : 15, ice ? 42 : lava ? 38 : palette ? 44 : 47);
   camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
   camera.position.set(0, 5.6, 15);
   camera.lookAt(0, 0, 0);
@@ -237,14 +242,14 @@ function initScene() {
   renderer.setSize(stage.clientWidth, stage.clientHeight);
   stage.appendChild(renderer.domElement);
   hemisphereLight = new THREE.HemisphereLight(
-    lava ? 0xFFB27A : palette ? 0xFFF3E2 : 0x99c5ff,
-    lava ? 0x2A0B08 : palette ? 0x5A4436 : 0x251c4a,
-    lava ? 1.1 : palette ? 1.5 : 2,
+    lava ? 0xFFB27A : ice ? 0xB9E3FF : palette ? 0xFFF3E2 : 0x99c5ff,
+    lava ? 0x2A0B08 : ice ? 0x0C1B2A : palette ? 0x5A4436 : 0x251c4a,
+    lava ? 1.1 : ice ? 1.35 : palette ? 1.5 : 2,
   );
   scene.add(hemisphereLight);
   directionalLight = new THREE.DirectionalLight(
-    lava ? 0xFF8A4A : palette ? 0xFFF6EA : 0xffffff,
-    lava ? 1.4 : palette ? 1.6 : 2.2,
+    lava ? 0xFF8A4A : ice ? 0xD9F2FF : palette ? 0xFFF6EA : 0xffffff,
+    lava ? 1.4 : ice ? 1.5 : palette ? 1.6 : 2.2,
   );
   directionalLight.position.set(lava ? -5 : palette ? -4 : -3, lava ? 8 : palette ? 9 : 8, lava ? 6 : palette ? 8 : 7);
   scene.add(directionalLight);
@@ -273,11 +278,16 @@ function initScene() {
   player.userData.jumpBufferTimer = 0;
   player.userData.supportY = laneY;
   player.userData.effects = { dashTimer: 0, gravityTimer: 0, shieldCharges: 0, phaseTimer: 0 };
+  // Presentation only: the whole runner visual leans here while carry is live. player.position
+  // remains the single collision point, so leaning can never move the hitbox.
+  const playerRender = new THREE.Group();
+  player.add(playerRender);
+  player.userData.renderGroup = playerRender;
   const playerAccent = palette?.accent ?? level.color;
   const fallbackMaterial = new THREE.MeshStandardMaterial({ color: playerAccent, emissive: playerAccent, emissiveIntensity: .55 });
   const fallback = new THREE.Mesh(new THREE.BoxGeometry(.78, .78, .78), fallbackMaterial);
   fallback.position.y = .4;
-  player.add(fallback);
+  playerRender.add(fallback);
   player.userData.fallback = fallback;
   scene.add(player);
   effectHalo = new THREE.Mesh(
@@ -369,7 +379,7 @@ async function loadCharacter() {
     playerSprite = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), spriteMaterial);
     // The supplied sprite-map foot anchor stays aligned with the track surface.
     playerSprite.position.set(0, 3.6 * (232 / 256 - .5), .12);
-    player.add(playerSprite);
+    player.userData.renderGroup.add(playerSprite);
     player.userData.fallback.visible = false;
     playAnimation('idle');
   } catch (error) {
@@ -463,19 +473,34 @@ function update(dt) {
   effects.gravityTimer = Math.max(0, effects.gravityTimer - dt);
   effects.phaseTimer = Math.max(0, effects.phaseTimer - dt);
   const speed = level.speed * (effects.dashTimer > 0 ? portalEffects.dash.speedMultiplier : 1);
-  distance += dt * speed;
+  // One delta per frame. Everything that belongs to the world moves by exactly the distance the
+  // runner advanced, so carrying can never slide the course under the runner.
+  const runner = advanceRunner({
+    x: distance,
+    speed,
+    carry,
+    slick: level.slick ?? [],
+    airborne: !player.userData.grounded,
+    dt,
+  });
+  const deltaX = runner.x - distance;
+  distance = runner.x;
+  carry = runner.carry;
+  slipped = runner.slipped;
   runBestDistance = Math.max(runBestDistance, distance);
 
-  moveFeatureGroup(obstacles, dt, speed, removeObstacle);
-  moveFeatureGroup(gaps, dt, speed, removeGap);
-  moveFeatureGroup(platforms, dt, speed, removeMeshFeature);
-  moveFeatureGroup(portals, dt, speed, removeMeshFeature);
-  moveFeatureGroup(enemies, dt, speed, removeMeshFeature);
-  moveFeatureGroup(collectibles, dt, speed, removeMeshFeature);
-  moveFeatureGroup(finishGates, dt, speed, removeMeshFeature);
-  moveFeatureGroup(checkpointFlags, dt, speed, removeMeshFeature);
-  moveFeatureGroup(sceneryObjects, dt, speed, removeMeshFeature);
-  updateScenery(dt);
+  moveFeatureGroup(obstacles, deltaX, removeObstacle, dt);
+  moveFeatureGroup(gaps, deltaX, removeGap, dt);
+  moveFeatureGroup(platforms, deltaX, removeMeshFeature, dt);
+  moveFeatureGroup(portals, deltaX, removeMeshFeature, dt);
+  moveFeatureGroup(enemies, deltaX, removeMeshFeature, dt);
+  moveFeatureGroup(collectibles, deltaX, removeMeshFeature, dt);
+  moveFeatureGroup(surfacePatches, deltaX, removeMeshFeature, dt);
+  moveFeatureGroup(finishGates, deltaX, removeMeshFeature, dt);
+  moveFeatureGroup(checkpointFlags, deltaX, removeMeshFeature, dt);
+  moveFeatureGroup(sceneryObjects, deltaX, removeMeshFeature, dt);
+  updateScenery(deltaX);
+  updateSlipPresentation(speed);
   triggerPortals();
   updateCheckpoint();
   const fallVelocity = Math.max(0, -player.userData.vy);
@@ -522,6 +547,17 @@ function update(dt) {
         gravity: -3,
       });
     }
+    // Landing with carry throws a wider, colder spray: the same pooled particles, no new system.
+    if (carry > motionTuning.slip.resting) {
+      burstFeedback({
+        position: { x: player.position.x, y: player.position.y, z: 0 },
+        count: 8,
+        colour: level.palette?.slick ?? 0xe8f6ff,
+        speed: 1.6,
+        life: .5,
+        gravity: -4,
+      });
+    }
   }
   consumeBufferedJump();
   if (result.fell) {
@@ -560,6 +596,17 @@ function update(dt) {
   if (distance >= level.length) finish();
 }
 
+// The whole read of the mechanic: a forward lean on the render group only, the SLIP chip, and one
+// polite announcement when the carry crosses the readable threshold.
+function updateSlipPresentation(speed) {
+  const cap = speed * motionTuning.slip.gain;
+  const lean = cap > 0 ? Math.min(carry / cap, 1) * .18 : 0;
+  if (player?.userData.renderGroup) player.userData.renderGroup.rotation.z = -lean;
+  if (slipChip) slipChip.hidden = !slipped;
+  if (slipped && !lastSlipped) gameStatus.textContent = 'Slipping!';
+  lastSlipped = slipped;
+}
+
 // The left edge of the visible world, two units behind it. Recomputed per frame because the camera
 // follows the runner and the aspect changes with the window.
 function cullBehindX() {
@@ -569,10 +616,10 @@ function cullBehindX() {
   return camera.position.x - halfWidth - 2;
 }
 
-function moveFeatureGroup(group, dt, speed, removeFeature) {
+function moveFeatureGroup(group, deltaX, removeFeature, dt = 0) {
   for (let index = group.length - 1; index >= 0; index--) {
     const feature = group[index];
-    feature.mesh.position.x -= speed * dt;
+    feature.mesh.position.x -= deltaX;
     feature.center = feature.mesh.position.x;
     if (feature.decorations) {
       for (const decoration of feature.decorations) decoration.position.x = feature.center;
@@ -757,7 +804,7 @@ function triggerPortals() {
 // keeps a dark enemy readable against a dark lane without changing a single collision number, and it
 // costs one extra draw per enemy (there are at most four on screen).
 function createEnemyObject(type) {
-  const visuals = ENEMY_VISUALS[type] ?? ENEMY_VISUALS.crawler;
+  const visuals = enemyVisuals(type, level.campaign) ?? { body: 0x9FB0C4, rim: 0xF2F7FF };
   const group = buildEnemyObject(type, visuals);
   // Two cues, because one was not enough on a near-black lane: a back-side shell that peeks around
   // the silhouette, and a flat glowing marker on the ground under the enemy. The marker is the one
@@ -1030,7 +1077,7 @@ function updatePortalAnnouncement(dt) {
 
 
 function hazardMaterial() {
-  const color = GAMEPLAY_COLORS.hazard;
+  const color = level.palette?.hazard ?? GAMEPLAY_COLORS.hazard;
   return new THREE.MeshStandardMaterial({
     color,
     emissive: color,
@@ -1167,6 +1214,42 @@ function createLavaHazard(profile) {
   return group;
 }
 
+function createIceHazard(profile) {
+  const core = hazardMaterial();
+  const casing = new THREE.MeshStandardMaterial({
+    color: 0x9fe8ff,
+    emissive: 0x7fd8ff,
+    emissiveIntensity: .45,
+    metalness: .25,
+    roughness: .18,
+    transparent: true,
+    opacity: .48,
+    depthWrite: false,
+    flatShading: true,
+  });
+  const group = new THREE.Group();
+  // A translucent blue casing with a warm core inside: the silhouette is an icicle fence, but the
+  // danger signal stays the same warm red as every other hazard in the game.
+  const shell = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .54, profile.height * 1.04, 5), casing);
+  group.add(shell);
+  const spike = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .28, profile.height * .92, 5), core);
+  spike.position.y = .02;
+  group.add(spike);
+  for (const side of [-1, 1]) {
+    const shard = new THREE.Mesh(new THREE.ConeGeometry(profile.width * .16, profile.height * .62, 4), casing);
+    shard.position.set(side * profile.width * .34, -profile.height * .16, .06);
+    shard.rotation.z = side * .28;
+    group.add(shard);
+  }
+  const ring = new THREE.Mesh(
+    new THREE.CylinderGeometry(profile.width * .52, profile.width * .6, .07, 6),
+    new THREE.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: .7 }),
+  );
+  ring.position.y = -profile.height / 2 + .035;
+  group.add(ring);
+  return group;
+}
+
 function spawnObstacles() {
   for (const [distanceAlongTrack, count, style] of level.obstacles) {
     const profile = getObstacleProfile(level, [distanceAlongTrack, count, style]);
@@ -1176,6 +1259,8 @@ function spawnObstacles() {
         mesh = createWoolHazard(profile);
       } else if (['magma-spike', 'obsidian-block', 'fire-jet', 'cinder-beam'].includes(profile.shape)) {
         mesh = createLavaHazard(profile);
+      } else if (profile.shape === 'icicle-fence') {
+        mesh = createIceHazard(profile);
       } else {
         let geometry;
         switch (profile.shape) {
@@ -1432,6 +1517,181 @@ function buildEnemyObject(type, visuals) {
     group.userData.wings = wings;
     return group;
   }
+  // --- Ice Road fauna. Each one is a silhouette first: the profile is unchanged, so the verifier
+  // never sees anything new, but at a glance you know what is coming at you on a pale blue lane.
+  if (type === 'snow-owl') {
+    const body = new THREE.Group();
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(.3, 10, 8), material);
+    chest.scale.set(.9, 1.05, .8);
+    body.add(chest);
+    const faceMaterial = new THREE.MeshStandardMaterial({ color: 0xE8F6FF, flatShading: true, roughness: .7 });
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(.2, 9, 7), faceMaterial);
+    mask.position.set(0, .18, .14);
+    mask.scale.set(1.05, .85, .7);
+    body.add(mask);
+    const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0xFFC24A });
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.055, 7, 6), eyeMaterial);
+      eye.position.set(side * .085, .2, .27);
+      body.add(eye);
+    }
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(.05, .13, 4), new THREE.MeshStandardMaterial({ color: 0xFFB03A, flatShading: true }));
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, .13, .3);
+    body.add(beak);
+    group.add(body);
+    const wings = [];
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Mesh(new THREE.CircleGeometry(.3, 6), material);
+      wing.rotation.y = Math.PI / 2;
+      wing.scale.set(1.1, .5, 1);
+      wing.position.x = side * .26;
+      group.add(wing);
+      wings.push(wing);
+    }
+    group.userData.wings = wings;
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'icicle-bat') {
+    const body = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.OctahedronGeometry(.22, 0), material);
+    torso.scale.set(.8, 1.3, .8);
+    body.add(torso);
+    const earMaterial = new THREE.MeshBasicMaterial({ color: visuals.rim });
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(.06, .18, 4), earMaterial);
+      ear.position.set(side * .1, .3, 0);
+      ear.rotation.z = side * .25;
+      body.add(ear);
+    }
+    group.add(body);
+    const wings = [];
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Group();
+      for (let jag = 0; jag < 3; jag++) {
+        const spar = new THREE.Mesh(new THREE.ConeGeometry(.075, .34, 3), material);
+        spar.rotation.z = side * (Math.PI / 2 + .2);
+        spar.position.set(side * (.18 + jag * .14), -.05 - jag * .06, 0);
+        wing.add(spar);
+      }
+      group.add(wing);
+      wings.push(wing);
+    }
+    group.userData.wings = wings;
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'frost-slime') {
+    const body = new THREE.Group();
+    const blob = new THREE.Mesh(new THREE.SphereGeometry(.4, 10, 7), material);
+    blob.scale.set(1.05, .72, .95);
+    body.add(blob);
+    // The frozen core is what makes it read as ice and not as a puddle.
+    const core = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(.19, 0),
+      new THREE.MeshStandardMaterial({ color: 0xDFF6FF, emissive: 0x9FE8FF, emissiveIntensity: .7, flatShading: true, roughness: .3 }),
+    );
+    body.add(core);
+    const eyeMaterial = new THREE.MeshBasicMaterial({ color: 0x0B1620 });
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 5), eyeMaterial);
+      eye.position.set(side * .13, .1, .33);
+      body.add(eye);
+    }
+    group.add(body);
+    group.userData.body = body;
+    group.userData.core = core;
+    return group;
+  }
+  if (type === 'penguin-sentry') {
+    const body = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.24, .3, 5, 9), material);
+    torso.scale.set(1, 1, .85);
+    body.add(torso);
+    const belly = new THREE.Mesh(
+      new THREE.SphereGeometry(.2, 9, 7),
+      new THREE.MeshStandardMaterial({ color: 0xF4FBFF, flatShading: true, roughness: .8 }),
+    );
+    belly.scale.set(.85, 1.05, .55);
+    belly.position.set(0, -.02, .13);
+    body.add(belly);
+    const beakMaterial = new THREE.MeshStandardMaterial({ color: 0xFF9A3C, flatShading: true, roughness: .6 });
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(.07, .16, 4), beakMaterial);
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, .2, .24);
+    body.add(beak);
+    for (const side of [-1, 1]) {
+      const flipper = new THREE.Mesh(new THREE.BoxGeometry(.06, .26, .16), material);
+      flipper.position.set(side * .27, .02, 0);
+      flipper.rotation.z = side * .22;
+      body.add(flipper);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(.14, .05, .2), beakMaterial);
+      foot.position.set(side * .1, -.32, .08);
+      body.add(foot);
+    }
+    group.add(body);
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'snowman-brute') {
+    const body = new THREE.Group();
+    const tiers = [
+      { radius: .34, y: -.24 },
+      { radius: .26, y: .12 },
+      { radius: .2, y: .4 },
+    ];
+    for (const tier of tiers) {
+      const snowball = new THREE.Mesh(new THREE.SphereGeometry(tier.radius, 9, 7), material);
+      snowball.position.y = tier.y;
+      body.add(snowball);
+    }
+    const coal = new THREE.MeshBasicMaterial({ color: 0x14202C });
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 5), coal);
+      eye.position.set(side * .07, .45, .17);
+      body.add(eye);
+    }
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.04, .18, 4), new THREE.MeshStandardMaterial({ color: 0xFF9A3C, flatShading: true }));
+    nose.rotation.x = Math.PI / 2;
+    nose.position.set(0, .4, .26);
+    body.add(nose);
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(.3, .035, .035), new THREE.MeshStandardMaterial({ color: 0x6B4A32, flatShading: true }));
+      arm.position.set(side * .28, .14, 0);
+      arm.rotation.z = side * .5;
+      body.add(arm);
+    }
+    group.add(body);
+    group.userData.body = body;
+    return group;
+  }
+  if (type === 'crystal-wisp') {
+    const body = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(.16, 0), material);
+    body.add(core);
+    const shardMaterial = new THREE.MeshStandardMaterial({
+      color: visuals.rim,
+      emissive: visuals.body,
+      emissiveIntensity: .9,
+      flatShading: true,
+      roughness: .25,
+      transparency: 1,
+      transparent: true,
+      opacity: .92,
+    });
+    for (let index = 0; index < 3; index++) {
+      const angle = (index / 3) * Math.PI * 2;
+      const shard = new THREE.Mesh(new THREE.OctahedronGeometry(.1, 0), shardMaterial);
+      shard.position.set(Math.cos(angle) * .3, Math.sin(angle * 2) * .12, Math.sin(angle) * .3);
+      shard.scale.set(.7, 1.5, .7);
+      body.add(shard);
+    }
+    group.add(body);
+    group.userData.body = body;
+    group.userData.core = core;
+    return group;
+  }
   const mesh = type === 'drone'
     ? new THREE.Mesh(new THREE.OctahedronGeometry(.43, 0), material)
     : new THREE.Mesh(new THREE.DodecahedronGeometry(.42, 0), material);
@@ -1673,7 +1933,7 @@ function seedEmber(ember, initial) {
   ember.mesh.visible = true;
 }
 
-function updateLavaEmbers(dt) {
+function updateLavaEmbers(dt, deltaX) {
   for (const ember of lavaEmbers) {
     if (reducedMotion) {
       ember.material.opacity = .55;
@@ -1681,7 +1941,7 @@ function updateLavaEmbers(dt) {
     }
     ember.life -= dt;
     ember.mesh.position.y += ember.rise * dt;
-    ember.mesh.position.x -= ember.drift * level.speed * dt;
+    ember.mesh.position.x -= ember.drift * deltaX;
     const ratio = Math.max(0, ember.life / ember.maxLife);
     // Fade in over the first fifth of life, then out; the quad stays tiny so it reads as a spark.
     ember.material.opacity = Math.min(1, (1 - ratio) * 5) * Math.min(1, ratio * 2.2) * .8;
@@ -1690,7 +1950,7 @@ function updateLavaEmbers(dt) {
   }
 }
 
-function updateScenery(dt) {
+function updateScenery(deltaX) {
   if (reducedMotion) return;
   for (const pomPom of pomPoms) {
     const span = 46;
@@ -1698,7 +1958,7 @@ function updateScenery(dt) {
     pomPom.mesh.position.x = x;
     pomPom.mesh.position.y = pomPom.baseY + Math.sin(simulationTime * 1.1 + pomPom.phase) * .045;
   }
-  if (lavaEmbers.length) updateLavaEmbers(dt);
+  if (lavaEmbers.length) updateLavaEmbers(deltaX / Math.max(level.speed, .001), deltaX);
 }
 
 function spawnCourseFeatures() {
@@ -1752,6 +2012,40 @@ function spawnCourseFeatures() {
       return rail;
     });
     gaps.push({ center, width: definition.width, mesh: hole, decorations: rails });
+  }
+
+  for (const definition of level.slick ?? []) {
+    // Frozen pond: a polished plane with an accent rim and two sheen streaks. It is render-only;
+    // the shared simulation reads `level.slick` directly, so the ice cannot drift from the paint.
+    const center = definition.at - 3 + definition.width / 2;
+    const slickColor = level.palette?.slick ?? 0x2e5f7e;
+    const material = new THREE.MeshStandardMaterial({
+      color: slickColor,
+      emissive: slickColor,
+      emissiveIntensity: .22,
+      metalness: .5,
+      roughness: .16,
+    });
+    const surface = new THREE.Mesh(new THREE.PlaneGeometry(definition.width, 2.66), material);
+    surface.rotation.x = -Math.PI / 2;
+    surface.position.set(center, laneY + .014, 0);
+    scene.add(surface);
+    const decorations = [];
+    const rimMaterial = new THREE.MeshBasicMaterial({ color: level.palette?.accent ?? 0x7fd8ff, transparent: true, opacity: .8 });
+    for (const z of [-1.32, 1.32]) {
+      const rim = new THREE.Mesh(new THREE.BoxGeometry(definition.width, .03, .06), rimMaterial.clone());
+      rim.position.set(center, laneY + .026, z);
+      scene.add(rim);
+      decorations.push(rim);
+    }
+    const sheenMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .3, depthWrite: false });
+    for (const [z, scale] of [[-.62, .82], [.58, .58]]) {
+      const sheen = new THREE.Mesh(new THREE.BoxGeometry(definition.width * scale, .008, .05), sheenMaterial.clone());
+      sheen.position.set(center, laneY + .028, z);
+      scene.add(sheen);
+      decorations.push(sheen);
+    }
+    surfacePatches.push({ center, width: definition.width, mesh: surface, decorations });
   }
 
   for (const definition of level.platforms ?? []) {
@@ -2020,11 +2314,15 @@ function resumeCourseFromCheckpoint() {
       if (feature.center <= player.position.x + 1e-6) drop(feature, index, group);
     }
   };
-  for (const group of [obstacles, gaps, platforms, portals, enemies, collectibles, finishGates, checkpointFlags, sceneryObjects]) {
+  for (const group of [obstacles, gaps, platforms, portals, enemies, collectibles, surfacePatches, finishGates, checkpointFlags, sceneryObjects]) {
     shiftGroup(group);
   }
   distance = shift;
   runBestDistance = shift;
+  carry = 0;
+  slipped = false;
+  lastSlipped = false;
+  if (slipChip) slipChip.hidden = true;
   updateProgress(levelProgressPercent(distance, level.length));
   updateFinishChip();
   player.position.set(-3, laneY, 0);
@@ -2034,6 +2332,7 @@ function resumeCourseFromCheckpoint() {
   player.userData.jumpBufferTimer = 0;
   player.userData.supportY = laneY;
   player.userData.effects = { dashTimer: 0, gravityTimer: 0, shieldCharges: 0, phaseTimer: 0 };
+  if (player.userData.renderGroup) player.userData.renderGroup.rotation.z = 0;
   updateEffectHud(0);
   updateEffectVisuals();
 }
@@ -2079,6 +2378,21 @@ function renderScenery() {
       if (index % 4 === 0) {
         const pool = addPart(new THREE.BoxGeometry(1.9, .035, .42), accent, x, groundY + .02, -6.8);
         pool.rotation.y = .2;
+      }
+    } else if (level.scenery === 'ice') {
+      // Polar night: faceted iceberg spires with a bright cap, and an aurora ribbon high behind the
+      // lane. Scenery only; nothing here is ever added to a collision list.
+      const spire = addPart(new THREE.ConeGeometry(.46 + (index % 3) * .16, height * 1.1, 5), muted, x, groundY + height * .5);
+      spire.rotation.z = (index % 2 ? 1 : -1) * .07;
+      addPart(new THREE.ConeGeometry(.2, height * .3, 4), accent, x + .18, groundY + height * 1.06, -5.2);
+      if (index % 3 === 0) {
+        const cap = addPart(new THREE.OctahedronGeometry(.24, 0), accent, x - .42, groundY + height * .44, -4.9);
+        cap.scale.y = 1.7;
+      }
+      if (index % 4 === 0) {
+        const ribbon = addPart(new THREE.TorusGeometry(2.6, .035, 4, 22, Math.PI * .85), accent, x, groundY + height * 1.5, -7.4);
+        ribbon.rotation.z = .3;
+        ribbon.rotation.y = .2;
       }
     } else if (environment === 'wool-meadow' || environment === 'wool-button-bush') {
       // Soft thimble mounds and stitch flowers, kept low so the empty
@@ -2161,25 +2475,26 @@ function renderScenery() {
 function updateTheme() {
   const palette = level.palette ?? null;
   const lava = level.scenery === 'lava';
+  const ice = level.scenery === 'ice';
   const accent = palette?.accent ?? level.color;
   document.documentElement.style.setProperty('--level-accent', `#${accent.toString(16).padStart(6, '0')}`);
   if (!scene || !floorMaterial || !trackEdgeMaterial) return;
   const sky = palette?.sky ?? level.background;
   scene.background.setHex(sky);
   scene.fog.color.setHex(sky);
-  scene.fog.near = lava ? 12 : palette ? 14 : 15;
-  scene.fog.far = lava ? 38 : palette ? 44 : 47;
+  scene.fog.near = ice ? 13 : lava ? 12 : palette ? 14 : 15;
+  scene.fog.far = ice ? 42 : lava ? 38 : palette ? 44 : 47;
   floorMaterial.color.setHex(palette?.lane ?? level.floor);
   trackEdgeMaterial.color.setHex(accent);
   if (grid) grid.visible = !palette;
   if (hemisphereLight) {
-    hemisphereLight.color.setHex(lava ? 0xFFB27A : palette ? 0xFFF3E2 : 0x99c5ff);
-    hemisphereLight.groundColor.setHex(lava ? 0x2A0B08 : palette ? 0x5A4436 : 0x251c4a);
-    hemisphereLight.intensity = lava ? 1.1 : palette ? 1.5 : 2;
+    hemisphereLight.color.setHex(lava ? 0xFFB27A : ice ? 0xB9E3FF : palette ? 0xFFF3E2 : 0x99c5ff);
+    hemisphereLight.groundColor.setHex(lava ? 0x2A0B08 : ice ? 0x0C1B2A : palette ? 0x5A4436 : 0x251c4a);
+    hemisphereLight.intensity = lava ? 1.1 : ice ? 1.35 : palette ? 1.5 : 2;
   }
   if (directionalLight) {
-    directionalLight.color.setHex(lava ? 0xFF8A4A : palette ? 0xFFF6EA : 0xffffff);
-    directionalLight.intensity = lava ? 1.4 : palette ? 1.6 : 2.2;
+    directionalLight.color.setHex(lava ? 0xFF8A4A : ice ? 0xD9F2FF : palette ? 0xFFF6EA : 0xffffff);
+    directionalLight.intensity = lava ? 1.4 : ice ? 1.5 : palette ? 1.6 : 2.2;
     directionalLight.position.set(lava ? -5 : palette ? -4 : -3, lava ? 8 : palette ? 9 : 8, lava ? 6 : palette ? 8 : 7);
   }
   const fallbackMaterial = player?.userData.fallback?.material;
@@ -2216,6 +2531,7 @@ function showOverlay(title, instructions, showNext = false) {
 function courseLabel(campaign, index) {
   if (campaign.id === 'wool') return `W1-${String(index + 1).padStart(2, '0')}`;
   if (campaign.id === 'lava') return `L1-${String(index + 1).padStart(2, '0')}`;
+  if (campaign.id === 'ice') return `I1-${String(index + 1).padStart(2, '0')}`;
   return String(index + 1).padStart(2, '0');
 }
 
@@ -2362,6 +2678,7 @@ function crash(reason = 'Tap or press Space to try this level again.') {
   showOverlay('One more try.', overlayReason);
   message.textContent = fromCheckpoint ? 'RUN ENDED — RETRY FROM THE CHECKPOINT' : 'RUN ENDED — TRY AGAIN';
   gameStatus.textContent = fromCheckpoint ? `Run ended. ${overlayReason}` : `Run ended. ${reason}`;
+  if (slipChip) slipChip.hidden = true;
   syncPauseButton();
   playSfx('death');
   flashDamage();
@@ -2391,6 +2708,7 @@ function finish() {
   showMedal(medal, best);
   message.textContent = totalShards ? `LEVEL COMPLETE · SHARDS ${collectedCount}/${totalShards}` : 'LEVEL COMPLETE';
   gameStatus.textContent = `${level.name} complete.`;
+  if (slipChip) slipChip.hidden = true;
   syncPauseButton();
   playSfx('finish');
   burstFeedback({
@@ -2419,6 +2737,9 @@ function reset({ keepAttempt = false } = {}) {
   simulationTime = 0;
   distance = 0;
   runBestDistance = 0;
+  carry = 0;
+  slipped = false;
+  lastSlipped = false;
   runRecorded = false;
   shardStreak = 0;
   lastShardAt = -Infinity;
@@ -2442,7 +2763,9 @@ function reset({ keepAttempt = false } = {}) {
     player.userData.jumpBufferTimer = 0;
     player.userData.supportY = laneY;
     player.userData.effects = { dashTimer: 0, gravityTimer: 0, shieldCharges: 0, phaseTimer: 0 };
+    if (player.userData.renderGroup) player.userData.renderGroup.rotation.z = 0;
   }
+  if (slipChip) slipChip.hidden = true;
   updateEffectHud(0);
   updateEffectVisuals();
   while (obstacles.length) removeObstacle(obstacles[obstacles.length - 1]);
@@ -2451,6 +2774,7 @@ function reset({ keepAttempt = false } = {}) {
   while (portals.length) removeMeshFeature(portals[portals.length - 1], portals.length - 1, portals);
   while (enemies.length) removeMeshFeature(enemies[enemies.length - 1], enemies.length - 1, enemies);
   while (collectibles.length) removeMeshFeature(collectibles[collectibles.length - 1], collectibles.length - 1, collectibles);
+  while (surfacePatches.length) removeMeshFeature(surfacePatches[surfacePatches.length - 1], surfacePatches.length - 1, surfacePatches);
   while (finishGates.length) removeMeshFeature(finishGates[finishGates.length - 1], finishGates.length - 1, finishGates);
   while (checkpointFlags.length) removeMeshFeature(checkpointFlags[checkpointFlags.length - 1], checkpointFlags.length - 1, checkpointFlags);
   while (sceneryObjects.length) removeMeshFeature(sceneryObjects[sceneryObjects.length - 1], sceneryObjects.length - 1, sceneryObjects);
@@ -2523,7 +2847,7 @@ function renderLevelCards() {
     if (percent > 0) details.push(`best ${percent} percent`);
     if (totalShards > 0) details.push(`${shards} of ${totalShards} shards`);
     if (medal) details.push(`${medal} medal`);
-    const playLabel = activeCampaign.id === 'wool' || activeCampaign.id === 'lava'
+    const playLabel = activeCampaign.id === 'wool' || activeCampaign.id === 'lava' || activeCampaign.id === 'ice'
       ? `Play ${courseLabel(activeCampaign, index)}`
       : `Play level ${index + 1}`;
     button.setAttribute('aria-label', `${playLabel}: ${item.name}${details.length ? `, ${details.join(', ')}` : ''}`);
@@ -2720,6 +3044,8 @@ if (import.meta.env.DEV) {
   window.__enriqueDashDebug = () => ({
     levelId: level.id,
     distance,
+    carry,
+    slipped,
     // Dev-only probe: what the pickup test sees for the shards closest to the runner.
     nearShards: collectibles
       .filter((shard) => Math.abs(shard.center - player.position.x) < 2.5)
@@ -2742,6 +3068,7 @@ if (import.meta.env.DEV) {
       portals: portals.length,
       enemies: enemies.length,
       collectibles: collectibles.length,
+      surfacePatches: surfacePatches.length,
       finishGates: finishGates.length,
       checkpointFlags: checkpointFlags.length,
       sceneryObjects: sceneryObjects.length,
@@ -2759,6 +3086,7 @@ if (import.meta.env.DEV) {
       portals: portals.map(({ center }) => center),
       enemies: enemies.map(({ center }) => center),
       collectibles: collectibles.map(({ center }) => center),
+      surfacePatches: surfacePatches.map(({ center, width }) => ({ center, width })),
       finishGates: finishGates.map(({ center }) => center),
       checkpointFlags: checkpointFlags.map(({ center }) => center),
       sceneryObjects: sceneryObjects.map(({ center }) => center),

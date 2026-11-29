@@ -168,6 +168,10 @@ export const motionTuning = Object.freeze({
   // cushion, about 0.59 s of extra air. The step clamps it under the normal jump so a pad can
   // never out-jump the runner's own jump.
   bounceVelocity: 8.4,
+  // Ice Road: the road can add carry on top of the authored speed. It is capped at 14 % of the
+  // current speed, builds at 3.2 u/s² and bleeds off at 5 u/s². The resting band is what the HUD
+  // and the spray read, so a rounding crumb never flashes the SLIP chip.
+  slip: Object.freeze({ gain: .14, rampUp: 3.2, rampDown: 5, resting: .02 }),
 });
 
 // Asymmetric gravity: a brisk rise, then a faster fall. The multiplier is chosen
@@ -405,6 +409,49 @@ export function stepPlayerMotion(player, dt, course, options = {}) {
   };
 }
 
+// Ice Road's one new verb. `slick` is a list of { at, width } ponds in course distance, the same
+// coordinate space as gaps. The carry lives in this shared step, never in the renderer, so the game
+// and every tool that calls the same functions inherit one physics.
+export function slickAt(x, slick = []) {
+  if (!Number.isFinite(x) || !Array.isArray(slick)) return false;
+  return slick.some(({ at, width }) => (
+    Number.isFinite(at)
+    && Number.isFinite(width)
+    && width > 0
+    && x >= at
+    && x <= at + width
+  ));
+}
+
+// The carry value this frame is heading for: the cap on slick, zero on grip. It moves toward that
+// target at rampUp/rampDown per second and is clamped to [0, speed * gain], so two ponds in a row
+// can never stack.
+export function slipTarget({ speed, slick, carry = 0, dt = 0 }) {
+  const maximum = Math.max(0, Number.isFinite(speed) ? speed : 0) * motionTuning.slip.gain;
+  const current = Math.min(maximum, Math.max(0, Number.isFinite(carry) ? carry : 0));
+  const step = Math.max(0, Number.isFinite(dt) ? dt : 0);
+  if (slick) return Math.min(maximum, current + motionTuning.slip.rampUp * step);
+  return Math.max(0, current - motionTuning.slip.rampDown * step);
+}
+
+// The one place horizontal advance happens. On slick and grounded the carry follows slipTarget; in
+// the air it is frozen (that is what makes an ice takeoff travel further); with zero carry this is
+// bit-identical to x + speed * dt.
+export function advanceRunner({ x, speed, carry = 0, slick = [], airborne = false, dt = 0 }) {
+  const base = Number.isFinite(x) ? x : 0;
+  const velocity = Number.isFinite(speed) ? speed : 0;
+  const step = Number.isFinite(dt) ? dt : 0;
+  const currentCarry = Number.isFinite(carry) ? carry : 0;
+  const nextCarry = airborne
+    ? currentCarry
+    : slipTarget({ speed: velocity, slick: slickAt(base, slick), carry: currentCarry, dt: step });
+  return {
+    x: base + (velocity + nextCarry) * step,
+    carry: nextCarry,
+    slipped: nextCarry > motionTuning.slip.resting,
+  };
+}
+
 const hazardProfiles = Object.freeze({
   spike: Object.freeze({ shape: 'spike', width: 1.14, height: .95, clearanceHeight: .95 }),
   vent: Object.freeze({ shape: 'cylinder', width: .82, height: .82, clearanceHeight: .82 }),
@@ -439,6 +486,9 @@ const hazardProfiles = Object.freeze({
   'obsidian-block': Object.freeze({ shape: 'obsidian-block', width: .86, height: .9, clearanceHeight: .9 }),
   'fire-jet': Object.freeze({ shape: 'fire-jet', width: .82, height: .82, clearanceHeight: .82 }),
   'cinder-beam': Object.freeze({ shape: 'cinder-beam', width: 1.35, height: .16, offsetY: 1.05, clearanceHeight: 1.15 }),
+  // Ice Road skins. An icicle fence is an icicle spike in a translucent blue casing; the collision
+  // box is the original spike box, so every spacing rule still applies unchanged.
+  'icicle-fence': Object.freeze({ shape: 'icicle-fence', width: 1.14, height: .95, clearanceHeight: .95 }),
 });
 
 export function getHazardProfile(style = 'spike') {
@@ -499,6 +549,14 @@ export const enemyProfiles = Object.freeze({
   'ember-moth': flyerEnemy,
   // A flame that hops in place: same ground body as a cinder, so the verifier sees nothing new.
   'spark-hopper': groundEnemy,
+  // Ice Road silhouettes borrow the same shipped collision profiles. The owl and the bat fly, the
+  // slime, penguin and snowman walk, and the wisp uses the ember-moth's flight box.
+  'snow-owl': flyerEnemy,
+  'icicle-bat': flyerEnemy,
+  'frost-slime': groundEnemy,
+  'penguin-sentry': groundEnemy,
+  'snowman-brute': groundEnemy,
+  'crystal-wisp': flyerEnemy,
 });
 
 export function getEnemyProfile(type = 'crawler') {
