@@ -124,7 +124,7 @@ test('long courses use safeCheckpointDistance and resume attempts from the check
   assert.match(main, /checkpointPassed/);
 });
 
-test('the shelf has four campaign tabs with pressed state and arrow-key navigation', async () => {
+test('the shelf has four campaign tabs with a tablist and arrow-key navigation', async () => {
   const switcher = html.match(/<div[^>]*id="campaign-switcher"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
   assert.notEqual(switcher, '');
   assert.match(switcher, /role="tablist"/);
@@ -139,7 +139,6 @@ test('the shelf has four campaign tabs with pressed state and arrow-key navigati
   assert.match(switcher, /WOOL ROAD/);
   assert.match(switcher, /LAVA ROAD/);
   assert.match(switcher, /ICE ROAD/);
-  assert.equal((switcher.match(/aria-pressed=/g) ?? []).length, 4);
   assert.match(styles, /\.campaign-switcher\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   assert.match(styles, /@media\s*\(min-width:\s*560px\)[^{]*\{\s*\.campaign-switcher\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(styles, /\.campaign-tab\s*\{[^}]*min-height:\s*44px/);
@@ -147,6 +146,8 @@ test('the shelf has four campaign tabs with pressed state and arrow-key navigati
   assert.match(main, /campaignSwitcher/);
   assert.match(main, /ArrowLeft/);
   assert.match(main, /ArrowRight/);
+  assert.match(main, /Home/);
+  assert.match(main, /End/);
 });
 
 test('chapter headers render only for campaigns that define chapters', async () => {
@@ -342,4 +343,252 @@ test('a start reconciles music only after its await and only when it is still cu
   assert.notEqual(resetBody, '');
   assert.match(resetBody, /startGeneration \+= 1;/);
   assert.match(main, /reconcileStartMusic, safeCheckpointDistance, shouldAbandonStart/);
+});
+
+// QA-07: the campaign switcher is a tab widget, not a group of toggle buttons.
+test('campaign tabs expose aria-selected, a roving tabindex and a labelled tabpanel', async () => {
+  const switcher = html.match(/<div[^>]*id="campaign-switcher"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
+  assert.notEqual(switcher, '');
+  assert.doesNotMatch(switcher, /aria-pressed=/, 'tabs must not announce a pressed toggle state');
+
+  const tabs = switcher.match(/<button[^>]*class="campaign-tab"[^>]*>/g) ?? [];
+  assert.equal(tabs.length, 4, 'the shelf needs exactly four campaign tabs');
+  const ids = new Set();
+  let selectedCount = 0;
+  for (const tab of tabs) {
+    const id = tab.match(/\bid="([^"]+)"/)?.[1];
+    assert.ok(id, 'every tab needs an id so the panel can point at it');
+    ids.add(id);
+    const selected = tab.match(/\baria-selected="([^"]+)"/)?.[1];
+    assert.ok(selected === 'true' || selected === 'false', `${id} needs aria-selected`);
+    assert.match(tab, /aria-controls="level-list"/, `${id} must control the course shelf`);
+    const tabindex = tab.match(/\btabindex="(-?\d+)"/)?.[1];
+    assert.equal(tabindex, selected === 'true' ? '0' : '-1', `${id} needs a roving tabindex`);
+    if (selected === 'true') selectedCount += 1;
+  }
+  assert.equal(selectedCount, 1, 'exactly one campaign tab is selected');
+  assert.equal(ids.size, tabs.length, 'every tab id must be unique');
+
+  const activeTabId = tabs
+    .map((tab) => ({
+      id: tab.match(/\bid="([^"]+)"/)?.[1],
+      selected: tab.match(/\baria-selected="([^"]+)"/)?.[1] === 'true',
+    }))
+    .find((tab) => tab.selected)?.id;
+
+  const panel = html.match(/<div[^>]*id="level-list"[^>]*>/)?.[0] ?? '';
+  assert.notEqual(panel, '');
+  assert.match(panel, /role="tabpanel"/);
+  assert.match(panel, new RegExp(`aria-labelledby="${activeTabId}"`), 'the panel must be named by the active tab');
+
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  const updater = main.match(/function updateCampaignSwitcher\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.notEqual(updater, '');
+  assert.match(updater, /setAttribute\('aria-selected', String\(selected\)\)/);
+  assert.doesNotMatch(updater, /setAttribute\('aria-pressed'/, 'the updater must not announce a pressed toggle state');
+  assert.match(updater, /button\.tabIndex = selected \? 0 : -1/, 'the updater must keep the roving tabindex in sync');
+  assert.match(updater, /panel\.setAttribute\('aria-labelledby', activeTabId\)/, 'the panel label must follow the selected tab');
+  assert.match(styles, /\.campaign-tab\[aria-selected="true"\]/);
+  assert.doesNotMatch(styles, /\.campaign-tab\[aria-pressed/, 'the selected style must key off aria-selected');
+});
+
+// QA-06: resolve real font sizes from style.css, including media overrides, instead of trusting
+// that a particular declaration string is still present.
+function stripCssComments(css) {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function findClosingBrace(css, openIndex) {
+  let depth = 0;
+  for (let index = openIndex; index < css.length; index += 1) {
+    if (css[index] === '{') depth += 1;
+    else if (css[index] === '}') {
+      depth -= 1;
+      if (depth === 0) return index;
+    }
+  }
+  return css.length - 1;
+}
+
+function parseDeclarations(body) {
+  const declarations = new Map();
+  for (const chunk of body.split(';')) {
+    const colon = chunk.indexOf(':');
+    if (colon === -1) continue;
+    const property = chunk.slice(0, colon).trim().toLowerCase();
+    const value = chunk.slice(colon + 1).trim();
+    if (property) declarations.set(property, value);
+  }
+  return declarations;
+}
+
+function parseCssRules(css, media = null) {
+  const rules = [];
+  let index = 0;
+  while (index < css.length) {
+    const open = css.indexOf('{', index);
+    if (open === -1) break;
+    const prelude = css.slice(index, open).trim();
+    const close = findClosingBrace(css, open);
+    const body = css.slice(open + 1, close);
+    if (prelude.startsWith('@media')) {
+      const condition = prelude.slice('@media'.length).trim();
+      rules.push(...parseCssRules(body, media ? `${media} and ${condition}` : condition));
+    } else if (!prelude.startsWith('@')) {
+      rules.push({
+        selectors: prelude.split(',').map((selector) => selector.trim()).filter(Boolean),
+        media,
+        declarations: parseDeclarations(body),
+      });
+    }
+    index = close + 1;
+  }
+  return rules;
+}
+
+function mediaApplies(media, context) {
+  if (!media) return true;
+  if (media.includes(',')) return media.split(',').some((part) => mediaApplies(part.trim(), context));
+  const features = [...media.matchAll(/\(\s*([a-z-]+)\s*:\s*([^)]+)\)/g)];
+  return features.every(([, name, raw]) => {
+    const value = raw.trim();
+    if (name === 'max-width') return context.width <= Number.parseFloat(value);
+    if (name === 'min-width') return context.width >= Number.parseFloat(value);
+    if (name === 'pointer') return value === 'coarse' ? context.coarse === true : context.coarse !== true;
+    if (name === 'forced-colors') return false;
+    return true;
+  });
+}
+
+function compoundMatches(compound, subject) {
+  if (compound.includes(':')) return false;
+  const id = compound.match(/#([A-Za-z0-9_-]+)/)?.[1];
+  if (id && id !== subject.id) return false;
+  const tag = compound.match(/^[a-z][a-z0-9-]*/i)?.[0]?.toLowerCase();
+  if (tag && tag !== subject.tag) return false;
+  const classes = [...compound.matchAll(/\.([A-Za-z0-9_-]+)/g)].map((match) => match[1]);
+  return classes.every((className) => subject.classes.includes(className));
+}
+
+function selectorMatches(selector, subject) {
+  const compounds = selector.replace(/>/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!compoundMatches(compounds[compounds.length - 1], subject)) return false;
+  let ancestorIndex = subject.ancestors.length - 1;
+  for (let part = compounds.length - 2; part >= 0; part -= 1) {
+    let matched = false;
+    while (ancestorIndex >= 0) {
+      if (compoundMatches(compounds[part], subject.ancestors[ancestorIndex])) {
+        matched = true;
+        ancestorIndex -= 1;
+        break;
+      }
+      ancestorIndex -= 1;
+    }
+    if (!matched) return false;
+  }
+  return true;
+}
+
+function selectorSpecificity(selector) {
+  const ids = (selector.match(/#/g) ?? []).length;
+  const classes = (selector.match(/[.[]/g) ?? []).length;
+  const tags = selector.replace(/>/g, ' ').trim().split(/\s+/)
+    .filter((compound) => /^[a-z]/i.test(compound)).length;
+  return ids * 10000 + classes * 100 + tags;
+}
+
+function resolveCssProperty(rules, subject, property, context) {
+  let winner = null;
+  rules.forEach((rule, order) => {
+    if (!mediaApplies(rule.media, context)) return;
+    for (const selector of rule.selectors) {
+      if (!selectorMatches(selector, subject)) continue;
+      const value = rule.declarations.get(property);
+      if (value === undefined) continue;
+      const specificity = selectorSpecificity(selector);
+      if (!winner || specificity > winner.specificity || (specificity === winner.specificity && order >= winner.order)) {
+        winner = { value, specificity, order };
+      }
+    }
+  });
+  return winner?.value;
+}
+
+const cssRules = parseCssRules(stripCssComments(styles));
+const supportedWidths = [320, 359, 360, 375, 480, 560, 768, 1024];
+
+function element(tag, classes, ancestors = []) {
+  return { tag, id: null, classes, ancestors };
+}
+
+test('essential HUD, overlay and course-card text never drops below its legibility floor', async () => {
+  const main = await readFile(new URL('./main.js', import.meta.url), 'utf8');
+  const source = `${html}\n${main}`;
+  const targets = [
+    {
+      name: 'HUD labels', min: 12, className: 'hud-label',
+      subject: element('span', ['hud-label'], [element('div', ['game-hud'])]),
+    },
+    {
+      name: 'HUD values', min: 12, className: 'hud-value',
+      subject: element('span', ['hud-value'], [element('div', ['game-hud'])]),
+    },
+    {
+      name: 'overlay instructions', min: 13, className: 'game-overlay',
+      subject: element('p', [], [element('div', ['game-wrap']), element('div', ['game-overlay'])]),
+    },
+    {
+      name: 'ice rule instruction', min: 13, className: 'overlay-ice-rule',
+      subject: element('span', ['overlay-ice-rule'], [element('p', [], []), element('div', ['game-overlay'])]),
+    },
+    {
+      name: 'course-card percent', min: 10, className: 'level-card-percent',
+      subject: element('span', ['level-card-percent'], [element('button', ['level-card'])]),
+    },
+    {
+      name: 'course-card shards', min: 10, className: 'level-card-shards',
+      subject: element('span', ['level-card-shards'], [element('button', ['level-card'])]),
+    },
+    {
+      name: 'course-card zone', min: 10, className: 'level-card-zone',
+      subject: element('span', ['level-card-zone'], [element('button', ['level-card'])]),
+    },
+    {
+      name: 'chapter line', min: 10, className: 'level-chapter',
+      subject: element('h3', ['level-chapter'], [element('div', ['level-list'])]),
+    },
+  ];
+  for (const target of targets) {
+    assert.ok(source.includes(target.className), `${target.className} must still exist in the page source`);
+  }
+
+  for (const width of supportedWidths) {
+    for (const coarse of [false, true]) {
+      for (const target of targets) {
+        const value = resolveCssProperty(cssRules, target.subject, 'font-size', { width, coarse });
+        assert.notEqual(value, undefined, `${target.name}: no font-size declaration matches at ${width}px`);
+        assert.match(value, /px$/, `${target.name}: expected a pixel size, got ${value}`);
+        const size = Number.parseFloat(value);
+        assert.ok(size >= target.min, `${target.name} is ${value} at ${width}px${coarse ? ' coarse' : ''}, below ${target.min}px`);
+      }
+    }
+  }
+});
+
+test('coarse-pointer controls keep a 44px minimum height at every supported width', () => {
+  const controls = [
+    { name: 'play button', subject: element('button', ['play-button']) },
+    { name: 'next-level button', subject: element('button', ['next-level-button'], [element('div', ['game-overlay'])]) },
+    { name: 'game controls', subject: element('button', [], [element('div', ['game-bottom', 'game-controls'])]) },
+    { name: 'course card', subject: element('button', ['level-card'], [element('div', ['level-list'])]) },
+  ];
+  for (const width of [320, 375, 480, 560, 768, 1024]) {
+    for (const control of controls) {
+      const value = resolveCssProperty(cssRules, control.subject, 'min-height', { width, coarse: true });
+      assert.notEqual(value, undefined, `${control.name}: no min-height declaration matches at ${width}px`);
+      const height = Number.parseFloat(value);
+      assert.ok(Number.isFinite(height), `${control.name}: expected a pixel height, got ${value}`);
+      assert.ok(height >= 44, `${control.name} is ${value} at ${width}px on a coarse pointer, below 44px`);
+    }
+  }
 });
