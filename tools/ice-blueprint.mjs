@@ -40,7 +40,7 @@ export const iceBlueprint = [
   { id: 'ice-11-blizzard-basin', target: .82, phrase: [2, 1], rest: 1.9, portals: ['float'], shards: 2 },
   { id: 'ice-12-icicle-hollow', target: .80, phrase: [2, 2], rest: 2.0, portals: ['spring'], shards: 2 , vocabulary: {"drift": 1} },
   { id: 'ice-13-cold-snap', target: 0.84, phrase: [2, 2], rest: 2.0, portals: ['dash'], shards: 2 },
-  { id: 'ice-14-aurora-arch', target: .91, phrase: [3, 2], rest: 1.85, portals: ['float', 'dash'], shards: 3 },
+  { id: 'ice-14-aurora-arch', target: 0.84, phrase: [2, 2], rest: 2.0, portals: ['float', 'dash'], shards: 3 , vocabulary: {"carryGap": 1} },
   { id: 'ice-15-whiteout-wall', target: .94, phrase: [3, 2], rest: 1.8, portals: ['spring', 'float'], shards: 2 },
   // Chapter 4 — THE SUMMIT.
   { id: 'ice-16-the-summit-steps', target: .97, phrase: [3, 2], rest: 1.8, portals: ['float', 'dash'], shards: 3 },
