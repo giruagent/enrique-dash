@@ -535,8 +535,12 @@ export function shouldStompEnemy(
 export function isCollectibleContact(playerX, collectibleX, playerHeight, collectibleHeight, options = {}) {
   const {
     horizontalRadius = .9,
-    bodyHeight = 1.1,
-    verticalSlack = .45,
+    // The pickup is a volume around the runner, not a point on their feet: the body reaches 1.35 and
+    // the window opens .75 further, so a shard floating at head height or on a jump arc is taken
+    // whether the player runs through it or leaps over it. Shards used to sit above the reachable
+    // band, which read as "it did not collect unless I jumped".
+    bodyHeight = 1.35,
+    verticalSlack = .75,
   } = options;
   if (![playerX, collectibleX, playerHeight, collectibleHeight].every(Number.isFinite)) return false;
   if (Math.abs(playerX - collectibleX) > horizontalRadius) return false;
