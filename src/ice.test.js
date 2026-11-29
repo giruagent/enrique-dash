@@ -16,6 +16,7 @@ import {
   SLICK_OPENING_GRIP,
   slickGapClearance,
   validateLevels as validateIceLevels,
+  validateCarryGaps,
 } from './levels-ice.js';
 
 const SPEED = 8;
@@ -117,8 +118,8 @@ test('the one-delta contract: every world group moves by the runner delta, never
 });
 
 test('ice course 1 validates, opens on grip and keeps the grip-zone invariant', () => {
-  assert.equal(iceLevels.length, 2);
-  assert.equal(validateIceLevels(iceLevels, { expected: 2 }), true);
+  assert.equal(iceLevels.length, 3);
+  assert.equal(validateIceLevels(iceLevels, { expected: 3 }), true);
   const level = iceLevels[0];
   assert.equal(level.id, 'ice-01-frostline-pass');
   assert.equal(level.name, 'Frostline Pass');
@@ -239,4 +240,38 @@ test('Snowdrift Bend arrives at the drift sliding and leaves it gripping', () =>
   const after = result.samples.find((sample) => sample.at > drift.at + drift.width);
   assert.ok(before.carry > motionTuning.slip.resting, `carry before the drift was ${before.carry}`);
   assert.equal(after.carry, 0, 'the drift must wipe the carry');
+});
+
+test('Rime Ridge has a carry gap: crossable with the pond, deadly without it', () => {
+  const level = iceLevels[2];
+  const carryGaps = level.gaps.filter((gap) => gap.carry);
+  assert.equal(carryGaps.length, 1, 'the course must carry exactly one load-bearing gap');
+  const [gap] = carryGaps;
+  const pond = level.slick.find((slick) => Math.abs(slick.at + slick.width - gap.at) < .35);
+  assert.ok(pond, 'the pond has to end on the takeoff edge');
+
+  const gripReach = level.speed * .678;
+  const carryReach = gripReach * 1.14;
+  assert.ok(gap.width > gripReach, `gap ${gap.width} must beat the grip reach ${gripReach.toFixed(2)}`);
+  assert.ok(gap.width < carryReach, `gap ${gap.width} must stay inside the carry reach ${carryReach.toFixed(2)}`);
+
+  const withIce = playLevel(level);
+  assert.equal(withIce.completed, true);
+  assert.equal(withIce.deaths, 0);
+  const withoutIce = playLevel({ ...level, slick: [] });
+  assert.equal(withoutIce.completed, false, 'without the pond the wide gap has to be impossible');
+});
+
+test('a carry label without a consequence is rejected', () => {
+  const level = iceLevels[2];
+  const [gap] = level.gaps.filter((entry) => entry.carry);
+  const wideButFair = {
+    ...level,
+    gaps: level.gaps.map((entry) => (entry === gap ? { ...entry, width: 2.5 } : entry)),
+  };
+  // Narrow the gap and the pond stops being load-bearing, so the validator must complain.
+  assert.throws(
+    () => validateCarryGaps(wideButFair, { play: playLevel }),
+    /crossable without ice/,
+  );
 });

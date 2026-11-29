@@ -64,6 +64,34 @@ export const iceLevels = [
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 100, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
   },
+  {
+    ...emptyCourse, id: 'ice-03-rime-ridge',
+    name: 'Rime Ridge',
+    zone: 'FROSTLINE PASS',
+    campaign: 'ice',
+    color: 8378623,
+    background: 793386,
+    floor: 1782343,
+    speed: 8.1,
+    length: 86,
+    checkpointMinimumLength: 78,
+    environment: 'ice-rime-ridge',
+    scenery: 'ice',
+    slick: [{ at: 20.73, width: 6 }],
+    drifts: [],
+    palette: { sky: 793386, lane: 1782343, accent: 8378623, platform: 15267583, slick: 3039102, hazard: 16735354 },
+    signature: 'A 5.8-unit gap at 26.73 with the pond ending on its edge: the grip jump falls 5.49 short, only the carry reaches 6.26.',
+    designHook: 'Rime Ridge is the first course where the ice is the answer: the wide gap at 26.73 is deliberately wider than the grip reach, and the pond is laid right up to the takeoff edge.',
+    hazardStyle: 'icicle-fence',
+    obstacles: [[43.74, 1], [61.29, 1], [76.28, 1]],
+    gaps: [{ at: 26.73, width: 5.8, carry: true }, { at: 53.77, width: 2.5 }, { at: 68.76, width: 2.5 }],
+    platforms: [],
+    portals: [],
+    enemies: [{ at: 9.72, type: 'frost-slime' }],
+    collectibles: [{ at: 8.6, height: 1.85 }],
+    decor: { arches: ['checkpoint', 'finish'] },
+    music: { bpm: 104, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 2, 4], motif: [0, null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null] },
+  },
 ];
 
 // The grip-zone invariant is what keeps an ice course honest: every takeoff that has to be precise
@@ -75,7 +103,9 @@ export const SLICK_OPENING_GRIP = 12;
 export function slickGapClearance(level) {
   let minimum = Infinity;
   for (const slick of level.slick ?? []) {
-    for (const gap of level.gaps ?? []) {
+    // A carry gap is the one place a pond is *meant* to end on the edge: the jump only reaches the
+    // far side because the takeoff happens on ice. It is verified the other way round instead.
+    for (const gap of (level.gaps ?? []).filter((entry) => !entry.carry)) {
       const clearance = slick.at >= gap.at + gap.width
         ? slick.at - (gap.at + gap.width)
         : gap.at - (slick.at + slick.width);
@@ -83,6 +113,20 @@ export function slickGapClearance(level) {
     }
   }
   return minimum;
+}
+
+// A carry gap is load-bearing by construction: with the pond the jump clears it, without the pond the
+// runner must fall in. Both halves are asserted, so "carry" is never a label without a consequence.
+export function validateCarryGaps(level, { play }) {
+  const carryGaps = (level.gaps ?? []).filter((gap) => gap.carry);
+  for (const gap of carryGaps) {
+    const pond = (level.slick ?? []).find((slick) => Math.abs(slick.at + slick.width - gap.at) < .35);
+    if (!pond) throw new Error(`${level.name}: the carry gap at ${gap.at} needs a pond ending on its edge.`);
+    const withIce = play(level);
+    if (!withIce.completed) throw new Error(`${level.name}: the carry gap is not crossable with the pond.`);
+    const withoutIce = play({ ...level, slick: [] });
+    if (withoutIce.completed) throw new Error(`${level.name}: the carry gap at ${gap.at} is crossable without ice, so the pond is decoration.`);
+  }
 }
 
 export function validateLevels(list, { expected = 20 } = {}) {
