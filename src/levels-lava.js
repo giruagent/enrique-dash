@@ -58,6 +58,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -503,7 +507,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 16731438, platform: 3811878 },
-    signature: "Slagworks: 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.", designHook: "Slagworks lays out 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, 2 spring and float portals, ember moth, cinder and spark hopper hold 119.1, 11.3 and 45, 7 shards in 2 arcs.",
+    signature: 'Slagworks: 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.',
     designHook: 'Slagworks lays out 10 magma spike groups, 4 open gaps, 2 portals (spring and float), 1 drone and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[19.9, 2, 'magma-spike'], [66.26, 1, 'obsidian-block'], [83.54, 1, 'fire-jet'], [92.15, 1, 'cinder-beam'], [109.44, 1, 'magma-spike'], [110.44, 1, 'obsidian-block'], [120.1, 1, 'fire-jet'], [128.72, 1, 'cinder-beam']],
@@ -514,5 +518,32 @@ export const lavaLevels = [
     collectibles: [{ at: 9.92, height: 1.85 }, { at: 27.75, height: 1.65 }, { at: 87.75, height: 1.65 }, { at: 34.15, height: 1.38, arc: 2 }, { at: 35.8, height: 1.85 }, { at: 58.36, height: 1.38, arc: 2 }, { at: 60, height: 1.85 }],
     decor: { arches: ['checkpoint', 'finish'] },
     music: { bpm: 142, root: 61, scale: [0, 3, 5, 7, 10], progression: [0, 2, 3, 4], motif: [null, 3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0] },
+  },
+  {
+    ...emptyCourse, id: 'lava-18-cinder-crown',
+    name: 'Cinder Crown',
+    zone: 'THE CRUCIBLE',
+    campaign: 'lava',
+    color: 14709803,
+    background: 2755336,
+    floor: 2365976,
+    speed: 9.5,
+    length: 144,
+    checkpointMinimumLength: 144,
+    environment: 'lava-18-cinder-crown',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 14709803, platform: 3811878 },
+    signature: "Cinder Crown: 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, a geyser over the burn, and ember moth on the lane.", designHook: "Cinder Crown lays out 8 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, a geyser at 82.5, 2 float and spring portals, ember moth, cinder and spark hopper hold 115.2, 11.4 and 33.9, 2 shards in one arc.",
+    designHook: 'Cinder Crown lays out 10 magma spike groups, 4 open gaps, 2 portals (float and spring), 1 drone and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[12.4, 2, 'magma-spike'], [51.37, 1, 'obsidian-block'], [68.84, 1, 'fire-jet'], [77.55, 1, 'cinder-beam'], [97.72, 1, 'magma-spike'], [106.43, 1, 'obsidian-block'], [123.89, 1, 'fire-jet'], [132.6, 1, 'cinder-beam']],
+    gaps: [{ at: 25.2, width: 2.5 }, { at: 42.67, width: 2.5 }, { at: 60.13, width: 2.5 }, { at: 89.01, width: 2.5 }],
+    platforms: [{ at: 16, width: 4.5, height: 0.45, kind: 'hover' }, { at: 126, width: 4.5, height: 0.45, kind: 'hover' }, { at: 82.5, width: 3, height: 0.35, kind: 'bounce', skin: 'geyser' }],
+    portals: [{ at: 34.96, type: 'float' }, { at: 78.92, type: 'spring' }],
+    enemies: [{ at: 115.18, type: 'ember-moth', height: 1.05 }, { at: 11.4, type: 'cinder' }, { at: 33.91, type: 'spark-hopper' }],
+    collectibles: [{ at: 23.75, height: 1.38, arc: 2 }, { at: 25.41, height: 1.85 }],
+    decor: { arches: ['checkpoint', 'finish'] },
+    music: { bpm: 144, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 3, 4, 2], motif: [3, 5, null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null] },
   },
 ];
