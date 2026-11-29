@@ -38,6 +38,10 @@
 // explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery
 // explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
+// Lava Road is a third campaign. Its courses carry their palette and scenery
+// explicitly so a lava course can never inherit a core or wool environment by accident.
 // Lava Road is a third campaign. Its courses carry their palette and scenery explicitly so a lava
 // course can never inherit a core or wool environment by accident.
 const pentatonicMajor = [0, 2, 4, 7, 9];
@@ -348,7 +352,7 @@ export const lavaLevels = [
     scenery: 'lava',
     lavaGaps: true,
     palette: { sky: 2755336, lane: 2365976, accent: 16742959, platform: 3811878 },
-    signature: "Caldera Climb: 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, a geyser over the burn, and ember moth on the lane.", designHook: "Caldera Climb lays out 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 4 lava gaps, a geyser at 35.5, 2 spring and float portals, ember moth and cinder hold 108.5 and 10.7, 5 shards in one arc.",
+    signature: 'Caldera Climb: 5 hazard groups across magma spike, obsidian block, fire jet and cinder beam, a geyser over the burn, and ember moth on the lane.',
     designHook: 'Caldera Climb lays out 6 magma spike groups, 4 open gaps, 2 portals (spring and float), 1 drone and 1 shard.',
     hazardStyle: 'magma-spike',
     obstacles: [[44.5, 1, 'magma-spike'], [59.8, 1, 'obsidian-block'], [71.9, 1, 'fire-jet'], [84, 1, 'cinder-beam'], [92.16, 1, 'magma-spike']],
@@ -359,5 +363,32 @@ export const lavaLevels = [
     collectibles: [{ at: 9.38, height: 1.85 }, { at: 51.75, height: 1.65 }, { at: 23.95, height: 1.7 }, { at: 38.2, height: 1.21, arc: 2 }, { at: 39.83, height: 1.48 }],
     decor: { arches: ['finish'] },
     music: { bpm: 130, root: 61, scale: [0, 3, 5, 7, 10], progression: [0, 3, 4, 2], motif: [null, 3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3, 5] },
+  },
+  {
+    ...emptyCourse, id: 'lava-13-ember-arcade',
+    name: 'Ember Arcade',
+    zone: 'MAGMA FALLS',
+    campaign: 'lava',
+    color: 10365733,
+    background: 2755336,
+    floor: 2365976,
+    speed: 9,
+    length: 124,
+    checkpointMinimumLength: 124,
+    environment: 'lava-13-ember-arcade',
+    scenery: 'lava',
+    lavaGaps: true,
+    palette: { sky: 2755336, lane: 2365976, accent: 10365733, platform: 3811878 },
+    signature: "Ember Arcade: 4 hazard groups across magma spike, obsidian block, fire jet and cinder beam, and ember moth on the lane.", designHook: "Ember Arcade lays out 4 hazard groups across magma spike, obsidian block, fire jet and cinder beam, 5 lava gaps, 2 dash and float portals, ember moth and cinder hold 112.4 and 27.4, 2 shards in one arc.",
+    designHook: 'Ember Arcade lays out 5 magma spike groups, 5 open gaps, 2 portals (dash and float), 1 drone and 1 shard.',
+    hazardStyle: 'magma-spike',
+    obstacles: [[44.1, 2, 'magma-spike'], [66.68, 1, 'obsidian-block'], [83.41, 1, 'fire-jet'], [91.89, 1, 'cinder-beam']],
+    gaps: [{ at: 10.8, width: 4.9 }, { at: 56.45, width: 2.5 }, { at: 75.16, width: 2.5 }, { at: 95.67, width: 2.5 }, { at: 104.15, width: 2.5 }],
+    platforms: [{ at: 18, width: 4.5, height: 0.45, kind: 'kerb' }, { at: 10.8, width: 2.5, height: 0.5, kind: 'island' }],
+    portals: [{ at: 34.44, type: 'dash' }, { at: 70.24, type: 'float' }],
+    enemies: [{ at: 112.4, type: 'ember-moth', height: 1.05 }, { at: 27.45, type: 'cinder' }],
+    collectibles: [{ at: 12.9, height: 1.35, arc: 2 }, { at: 14.25, height: 1.44 }],
+    decor: { arches: ['finish'] },
+    music: { bpm: 132, root: 57, scale: [0, 3, 5, 7, 10], progression: [0, 2, 4, 3], motif: [3, 2, null, 5, null, 3, 0, null, 2, 3, null, 0, null, 3, 5, null] },
   },
 ];
