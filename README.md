@@ -1,6 +1,6 @@
 # Enrique Dash
 
-**Current test version: 3.1.5** — a touch-first Three.js rhythm platformer with twenty core courses, twenty Wool Road courses and the first Lava Road course. This is a test build: course data and mechanics are in place, while end-to-end playtesting of every course and physical iPad/iPhone validation remain in progress. The exact package version is visible in the page header, footer, and game HUD, including fullscreen.
+**Current test version: 3.1.6** — a touch-first Three.js rhythm platformer with twenty core courses, twenty Wool Road courses and the first Lava Road course. This is a test build: course data and mechanics are in place, while end-to-end playtesting of every course and physical iPad/iPhone validation remain in progress. The exact package version is visible in the page header, footer, and game HUD, including fullscreen.
 
 ## Play locally
 
