@@ -28,7 +28,7 @@ export const iceBlueprint = [
   { id: 'ice-01-frostline-pass', target: .63, phrase: [1, 2], rest: 2.2, portals: [], shards: 1 },
   { id: 'ice-02-snowdrift-bend', target: .68, phrase: [1, 2], rest: 2.2, portals: [], shards: 1, vocabulary: { drift: 1 } },
   { id: 'ice-03-rime-ridge', target: .67, phrase: [1, 2], rest: 2.1, portals: [], shards: 1, vocabulary: { carryGap: 1 } },
-  { id: 'ice-04-sleet-steps', target: 0.461, phrase: [2, 2], rest: 2.1, portals: [], shards: 1 },
+  { id: 'ice-04-sleet-steps', target: .68, phrase: [2, 2], rest: 2.1, portals: [], shards: 1 },
   { id: 'ice-05-penguin-parade', target: .69, phrase: [2, 2], rest: 2.0, portals: [], shards: 1 },
   // Chapter 2 — GLACIER GALLERY.
   { id: 'ice-06-glacier-gallery', target: .71, phrase: [2, 2], rest: 2.0, portals: ['float'], shards: 1 },
